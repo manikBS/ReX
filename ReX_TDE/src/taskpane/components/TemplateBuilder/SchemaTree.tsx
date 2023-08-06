@@ -2,6 +2,8 @@ import React from "react";
 import { Box, SvgIcon, SvgIconProps, Typography, alpha, styled } from "@mui/material";
 import TreeItem, { TreeItemProps, treeItemClasses } from "@mui/lab/TreeItem";
 import { TreeView } from "@mui/lab";
+import { useDispatch } from "react-redux";
+import { setCurrentSelection } from "../../../stateManagement/placeholdersSlice";
 
 interface ISchemaTreeProps {
   schemaDetails: {
@@ -81,9 +83,19 @@ const StyledTreeItemRoot = styled((props: TreeItemProps) => <TreeItem {...props}
 }));
 
 const SchemaTree: React.FC<ISchemaTreeProps> = ({ schemaDetails }) => {
-  const handleClick = (jsonPath) => {
-    // eslint-disable-next-line no-undef
-    console.log(jsonPath);
+  const dispatch = useDispatch();
+  const handleClick = (jsonPath, dataType: String, placeholderType: String) => {
+    console.log(jsonPath, dataType, placeholderType);
+    dispatch(
+      setCurrentSelection({
+        placeholderName: "",
+        jsonPath,
+        dataType,
+        placeholderType,
+        format: "",
+        toType: "",
+      })
+    );
   };
 
   function renderTree(jsonNode, isRoot, jsonPath): React.ReactNode {
@@ -114,7 +126,7 @@ const SchemaTree: React.FC<ISchemaTreeProps> = ({ schemaDetails }) => {
             key={localJsonPath}
             nodeId={localJsonPath}
             labelText={k + "[*]"}
-            onClick={() => handleClick(localJsonPath)}
+            onClick={() => handleClick(localJsonPath, v["items"].type, "Column")}
           />
         );
       } else {
@@ -124,18 +136,23 @@ const SchemaTree: React.FC<ISchemaTreeProps> = ({ schemaDetails }) => {
             key={localJsonPath}
             nodeId={localJsonPath}
             labelText={k}
-            onClick={() => handleClick(localJsonPath)}
+            onClick={() => handleClick(localJsonPath, v["type"], "Single Value")}
           />
         );
       }
     });
   }
 
-  return (
+  return null == schemaDetails ? (
     <>
-      <Typography variant="caption" gutterBottom>
-        Schema Tree
+      <Typography variant="h6" sx={{ opacity: 0.5, position: "relative", top: "35%" }}>
+        Looks like there is no schema binding.
+        <br />
+        Please add schema binding!!
       </Typography>
+    </>
+  ) : (
+    <>
       <TreeView
         aria-label="customized"
         defaultExpanded={["2"]}

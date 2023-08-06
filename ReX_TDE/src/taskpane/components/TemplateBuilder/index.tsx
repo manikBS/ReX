@@ -1,4 +1,4 @@
-import { Container, Divider, Grid, InputAdornment, TextField, Typography } from "@mui/material";
+import { Box, Container, Divider, Grid, InputAdornment, TextField, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import ConstructionIcon from "@mui/icons-material/Construction";
 import Schema from "../Schema";
@@ -55,15 +55,24 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
         </Grid>
       </Grid>
       <Divider variant="middle" />
-      <Grid container spacing={2}>
-        <Grid item xs={10}>
-          <Schema schemaDetails={schemaDetails} updateSchemaDetails={updateSchemaDetails} />
-        </Grid>
-      </Grid>
+      <Typography variant="caption" gutterBottom>
+        Schema Binding
+      </Typography>
+      <Schema schemaDetails={schemaDetails} updateSchemaDetails={updateSchemaDetails} />
       <Divider variant="middle" />
-      <SchemaTree schemaDetails={schemaDetails} />
+      <Typography variant="caption" gutterBottom>
+        Schema Tree
+      </Typography>
+      <Box sx={{ height: "40vh", flexGrow: 1, overflowY: "auto" }}>
+        <SchemaTree schemaDetails={schemaDetails} />
+      </Box>
       <Divider variant="middle" />
-      <PlaceHolder />
+      <Typography variant="caption" gutterBottom>
+        Placeholders
+      </Typography>
+      <Box sx={{ height: "30vh", flexGrow: 1, overflowY: "auto" }}>
+        <PlaceHolder />
+      </Box>
     </Container>
   );
 };

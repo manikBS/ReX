@@ -29,6 +29,7 @@ const theme = createTheme({
       styleOverrides: {
         root: {
           textTransform: "none",
+          borderRadius: "0px",
         },
       },
     },
@@ -55,6 +56,13 @@ const theme = createTheme({
     MuiInputBase: {
       defaultProps: {
         margin: "dense",
+      },
+      styleOverrides: {
+        input: {
+          paddingBottom: "2px",
+          paddingTop: "1px",
+          height: "1.2em",
+        },
       },
     },
     MuiInputLabel: {
@@ -86,6 +94,11 @@ const theme = createTheme({
       defaultProps: {
         margin: "dense",
       },
+      styleOverrides: {
+        root: {
+          display: "flex",
+        },
+      },
     },
     MuiToolbar: {
       defaultProps: {
@@ -106,6 +119,50 @@ const theme = createTheme({
       styleOverrides: {
         scroller: {
           height: "fit-content",
+        },
+      },
+    },
+    MuiTableCell: {
+      defaultProps: {
+        size: "small",
+        padding: "none",
+      },
+      styleOverrides: {
+        root: {
+          fontSize: "0.65rem",
+        },
+      },
+    },
+    MuiCard: {
+      styleOverrides: {
+        root: {
+          borderRadius: "0px",
+        },
+      },
+    },
+    MuiPaper: {
+      styleOverrides: {
+        root: {
+          borderRadius: "0px",
+        },
+      },
+    },
+    MuiCardContent: {
+      styleOverrides: {
+        root: {
+          paddingTop: "4px",
+          paddingBottom: "4px",
+          paddingLeft: "8px",
+          paddingRight: "8px",
+        },
+      },
+    },
+    MuiCardActions: {
+      styleOverrides: {
+        root: {
+          padding: 0,
+          paddingLeft: "8px",
+          paddingBottom: "4px",
         },
       },
     },

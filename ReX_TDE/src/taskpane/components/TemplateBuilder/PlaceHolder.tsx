@@ -1,84 +1,157 @@
-import React, { useState } from "react";
-import { TextField, Button, Paper, Typography, InputAdornment } from "@mui/material";
-import ConstructionIcon from "@mui/icons-material/Construction";
+import React, { useRef } from "react";
+import {
+  Card,
+  CardActions,
+  CardContent,
+  IconButton,
+  Table,
+  TableBody,
+  TableCell,
+  TableContainer,
+  TableRow,
+  TextField,
+  Tooltip,
+  Typography,
+} from "@mui/material";
+import ContentCopySharpIcon from "@mui/icons-material/ContentCopySharp";
+import ContentPasteGoSharpIcon from "@mui/icons-material/ContentPasteGoSharp";
+import { useDispatch, useSelector } from "react-redux";
+import { currentPlaceholderSelection, setCurrentSelectionField } from "../../../stateManagement/placeholdersSlice";
+import { addTextToSelectedCell, copyTextToClipboard } from "../../utils/officeFunctions";
 
+interface IPlaceholderProps {}
 
-const PlaceHolder = () => {
-  const [formData, setFormData] = useState({
-    firstName: "",
-    lastName: "",
-    email: "",
-    phone: "",
-    address: "",
-  });
-
-  const handleInputChange = (event) => {
-    const { name, value } = event.target;
-    setFormData((prevData) => ({
-      ...prevData,
-      [name]: value,
-    }));
+const PlaceHolder: React.FC<IPlaceholderProps> = () => {
+  const dispatch = useDispatch();
+  const currentSelection = useSelector(currentPlaceholderSelection);
+  const formRef = useRef(null);
+  const validateFields = () => {
+    const formFields = formRef.current.querySelectorAll("input");
+    var res = true;
+    formFields.forEach((field) => {
+      if (field.value.trim() === "") {
+        res = false;
+        // eslint-disable-next-line no-undef
+        console.log(field.name + " " + field.value + " is Empty!!");
+      }
+    });
+    return res;
   };
-
-  return (
-    <div>
-      <Typography variant="caption" gutterBottom>
-        Schema Tree
+  const handleSubmit = (placeholderName, action) => {
+    if (validateFields()) {
+      if (action === "paste") addTextToSelectedCell(placeholderName);
+      else if (action === "copy") copyTextToClipboard(placeholderName);
+    }
+  };
+  return null == currentSelection ? (
+    <>
+      <Typography variant="h6" sx={{ opacity: 0.5, position: "relative", top: "35%" }}>
+        Please select a placeholder in schema tree
       </Typography>
-      <Paper>
-        <TextField
-          InputProps={{
-            startAdornment: (
-              <InputAdornment position="start">
-                <ConstructionIcon />
-              </InputAdornment>
-            ),
-          }}
-          label="First Name"
-          name="firstName"
-          variant="standard"
-          size="small"
-          value={formData.firstName}
-          onChange={handleInputChange}
-        />
-        <TextField
-          fullWidth
-          label="Last Name"
-          name="lastName"
-          variant="standard"
-          size="small"
-          value={formData.lastName}
-          onChange={handleInputChange}
-        />
-        <TextField
-          fullWidth
-          label="Email"
-          name="email"
-          value={formData.email}
-          onChange={handleInputChange}
-          variant="standard"
-          size="small"
-        />
-        <TextField
-          fullWidth
-          label="Phone"
-          name="phone"
-          value={formData.phone}
-          onChange={handleInputChange}
-          variant="standard"
-          size="small"
-        />
-        <TextField
-          fullWidth
-          label="Address"
-          name="address"
-          value={formData.address}
-          onChange={handleInputChange}
-          variant="standard"
-          size="small"
-        />
-      </Paper>
-    </div>
+    </>
+  ) : (
+    <form ref={formRef}>
+      <Card variant="outlined">
+        <CardContent>
+          <TableContainer>
+            <Table>
+              <TableBody>
+                <TableRow>
+                  <TableCell>Placeholder Name</TableCell>
+                  <TableCell>
+                    <TextField
+                      onChange={(event) => dispatch(setCurrentSelectionField({ placeholderName: event.target.value }))}
+                      variant="standard"
+                      size="small"
+                      value={currentSelection.placeholderName}
+                      sx={{ marginTop: "0px", marginBottom: "2px" }}
+                    />
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>JSON Path</TableCell>
+                  <TableCell>
+                    <TextField
+                      variant="standard"
+                      size="small"
+                      disabled
+                      value={currentSelection.jsonPath}
+                      sx={{ marginTop: "0px", marginBottom: "2px" }}
+                    />
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>Data Type</TableCell>
+                  <TableCell>
+                    <TextField
+                      variant="standard"
+                      size="small"
+                      disabled
+                      value={currentSelection.dataType}
+                      sx={{ marginTop: "0px", marginBottom: "2px" }}
+                    />
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>Placeholder Type</TableCell>
+                  <TableCell>
+                    <TextField
+                      variant="standard"
+                      size="small"
+                      disabled
+                      value={currentSelection.placeholderType}
+                      sx={{ marginTop: "0px", marginBottom: "2px" }}
+                    />
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>Format</TableCell>
+                  <TableCell>
+                    <TextField
+                      onChange={(event) => dispatch(setCurrentSelectionField({ format: event.target.value }))}
+                      variant="standard"
+                      size="small"
+                      value={currentSelection.format}
+                      sx={{ marginTop: "0px", marginBottom: "2px" }}
+                    />
+                  </TableCell>
+                </TableRow>
+                <TableRow>
+                  <TableCell>To Type</TableCell>
+                  <TableCell>
+                    <TextField
+                      onChange={(event) => dispatch(setCurrentSelectionField({ toType: event.target.value }))}
+                      variant="standard"
+                      size="small"
+                      value={currentSelection.toType}
+                      sx={{ marginTop: "0px", marginBottom: "2px" }}
+                    />
+                  </TableCell>
+                </TableRow>
+              </TableBody>
+            </Table>
+          </TableContainer>
+        </CardContent>
+        <CardActions>
+          <Tooltip title="Paste it in the template">
+            <IconButton
+              sx={{ verticalAlign: "bottom", padding: 0 }}
+              onClick={() => handleSubmit(currentSelection.placeholderName, "paste")}
+            >
+              <ContentPasteGoSharpIcon />
+            </IconButton>
+          </Tooltip>
+          <Tooltip title="Copy to Clipboard">
+            <IconButton
+              sx={{ verticalAlign: "bottom", padding: 0 }}
+              onClick={() => handleSubmit(currentSelection.placeholderName, "copy")}
+            >
+              <ContentCopySharpIcon />
+            </IconButton>
+          </Tooltip>
+        </CardActions>
+      </Card>
+    </form>
   );
 };
 

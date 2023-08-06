@@ -5,11 +5,11 @@ import {
   DialogActions,
   DialogContent,
   DialogTitle,
+  Grid,
   IconButton,
   InputAdornment,
   TextField,
   Tooltip,
-  Typography,
 } from "@mui/material";
 import AddIcon from "@mui/icons-material/Add";
 import UpdateIcon from "@mui/icons-material/Update";
@@ -46,41 +46,42 @@ const Schema: React.FC<ISchemaProps> = ({ schemaDetails, updateSchemaDetails }) 
 
   return (
     <div>
-      <div>
-        <Typography variant="caption" gutterBottom>
-          Schema Binding
-        </Typography>
-      </div>
       {isAdded ? (
         <>
-          <TextField
-            id="selected-schema"
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <SchemaIcon />
-                </InputAdornment>
-              ),
-            }}
-            variant="standard"
-            size="small"
-            disabled
-            value={schemaDetails.schemaName}
-          />
-          <Tooltip title="Update Schema Binding">
-            <IconButton onClick={handleUpdateClick} sx={{ verticalAlign: "bottom", padding: 0 }}>
-              <IconButton>
-                <UpdateIcon />
-              </IconButton>
-            </IconButton>
-          </Tooltip>
-          <Tooltip title="Delete Schema Binding">
-            <IconButton onClick={handleDeleteClick} sx={{ verticalAlign: "bottom", padding: 0 }}>
-              <IconButton>
-                <DeleteForeverIcon />
-              </IconButton>
-            </IconButton>
-          </Tooltip>
+          <Grid container spacing={2}>
+            <Grid item xs={8}>
+              <TextField
+                id="selected-schema"
+                InputProps={{
+                  startAdornment: (
+                    <InputAdornment position="start">
+                      <SchemaIcon />
+                    </InputAdornment>
+                  ),
+                }}
+                variant="standard"
+                size="small"
+                disabled
+                value={schemaDetails.schemaName}
+              />
+            </Grid>
+            <Grid item xs={4}>
+              <Tooltip title="Update Schema Binding">
+                <IconButton onClick={handleUpdateClick} sx={{ verticalAlign: "bottom", padding: 0 }}>
+                  <IconButton>
+                    <UpdateIcon />
+                  </IconButton>
+                </IconButton>
+              </Tooltip>
+              <Tooltip title="Delete Schema Binding">
+                <IconButton onClick={handleDeleteClick} sx={{ verticalAlign: "bottom", padding: 0 }}>
+                  <IconButton>
+                    <DeleteForeverIcon />
+                  </IconButton>
+                </IconButton>
+              </Tooltip>
+            </Grid>
+          </Grid>
         </>
       ) : (
         <Tooltip title="Add Schema Binding">
