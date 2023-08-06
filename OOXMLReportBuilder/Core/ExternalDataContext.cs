@@ -1,23 +1,58 @@
-﻿using System;
-using System.IO;
-using Newtonsoft.Json;
+﻿using System.Xml;
+using System.Xml.Serialization;
 using Newtonsoft.Json.Linq;
-using Newtonsoft.Json.Serialization;
-using Newtonsoft.Json.Converters;
-using Newtonsoft.Json.Schema;
-using Newtonsoft.Json.Utilities;
-using JsonPath;
 
-namespace Renderer.Logic.SpreadsheetML.Utils;
+namespace OOXMLReportBuilder.Core;
 
 public class ExternalDataContext
 {
-    public ExternalDataContext(string json, )
+    [Serializable]
+    public class ReferenceData
     {
-        string json = File.ReadAllText("example.json");
+        [XmlElement("name")]
+        public string Name { get; set; }
+        
+        [XmlElement("path")]
+        public string Path { get; set; }
+        
+        [XmlElement("placeHolderType")]
+        public string PlaceHolderType { get; set; }
+
+        [XmlElement("toDataType")]
+        public string ToDataType { get; set; }
+        
+        [XmlElement("value")]
+        public object Value { get; set; }
+    }
+
+    private readonly JObject _externalData;
+    private readonly List<ReferenceData> _contextMetaData;
+    
+    public ExternalDataContext(string json, XmlElement contextMetaData)
+    {
         JObject jObject = JObject.Parse(json);
-        string jsonPath = "$.some.nested.field";
-        JToken? token = jObject.SelectToken(jsonPath);
-        Console.WriteLine(token);
+        _externalData = jObject;
+        XmlSerializer serializer = new XmlSerializer(typeof(List<ReferenceData>));
+        _contextMetaData = (List<ReferenceData>)serializer.Deserialize(new XmlNodeReader(contextMetaData))!;
+
+    }
+
+    public ReferenceData GetReferenceData(string placeHolder)
+    {
+        placeHolder = PlaceholderParser.TrimPlaceHolder(placeHolder);
+        ReferenceData? referenceData = _contextMetaData.Find(r => r.Name.Equals(placeHolder));
+        IEnumerable<JToken> result = _externalData.SelectTokens(referenceData.Path.Split("$.")[1]);
+
+        if (result == null)
+            return referenceData;
+        
+        if(referenceData.PlaceHolderType.Equals("single", StringComparison.CurrentCultureIgnoreCase))
+        {
+            referenceData.Value = result.First().ToString();
+        }else if (referenceData.PlaceHolderType.Equals("column", StringComparison.CurrentCultureIgnoreCase))
+        {
+            referenceData.Value = result.Select(r=>(string)r).ToList();
+        }
+        return referenceData;
     }
 }
