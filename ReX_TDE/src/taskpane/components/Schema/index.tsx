@@ -16,6 +16,9 @@ import UpdateIcon from "@mui/icons-material/Update";
 import DeleteForeverIcon from "@mui/icons-material/DeleteForever";
 import SchemaIcon from "@mui/icons-material/Schema";
 import SchemaForm from "./SchemaForm";
+import { useDispatch } from "react-redux";
+import { setCurrentSelection } from "../../../stateManagement/placeholdersSlice";
+import { deleteSchemaBinding, processRexSchemaBindingCustomXml } from "../../utils/officeFunctions";
 
 interface ISchemaProps {
   schemaDetails: {
@@ -28,6 +31,7 @@ interface ISchemaProps {
 }
 
 const Schema: React.FC<ISchemaProps> = ({ schemaDetails, updateSchemaDetails }) => {
+  const dispatch = useDispatch();
   const [isAdded, setIsAdded] = useState(schemaDetails ? true : false);
   const [isAddUpdateDialogOpen, setIsAddUpdateDialogOpen] = useState(false);
   const [isDeteteDialogOpen, setIsDeleteDialogOpen] = useState(false);
@@ -121,6 +125,9 @@ const Schema: React.FC<ISchemaProps> = ({ schemaDetails, updateSchemaDetails }) 
           <Button
             onClick={() => {
               setIsDeleteDialogOpen(false);
+              updateSchemaDetails(null);
+              dispatch(setCurrentSelection(null));
+              processRexSchemaBindingCustomXml(deleteSchemaBinding);
               setIsAdded(false);
             }}
           >

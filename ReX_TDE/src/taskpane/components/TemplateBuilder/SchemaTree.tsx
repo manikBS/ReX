@@ -159,7 +159,7 @@ const SchemaTree: React.FC<ISchemaTreeProps> = ({ schemaDetails }) => {
         defaultCollapseIcon={<MinusSquare />}
         defaultExpandIcon={<PlusSquare />}
         defaultEndIcon={<CloseSquare />}
-        sx={{ height: "40vh", flexGrow: 1, overflowY: "auto" }}
+        sx={{ height: "100%", flexGrow: 1, overflowY: "auto" }}
       >
         {schemaDetails ? renderTree(schemaDetails.schemaTree, true, "") : null}
       </TreeView>

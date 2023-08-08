@@ -17,7 +17,12 @@ import ContentCopySharpIcon from "@mui/icons-material/ContentCopySharp";
 import ContentPasteGoSharpIcon from "@mui/icons-material/ContentPasteGoSharp";
 import { useDispatch, useSelector } from "react-redux";
 import { currentPlaceholderSelection, setCurrentSelectionField } from "../../../stateManagement/placeholdersSlice";
-import { addTextToSelectedCell, copyTextToClipboard } from "../../utils/officeFunctions";
+import {
+  addPlaceHoldersToXml,
+  addTextToSelectedCell,
+  copyTextToClipboard,
+  processRexSchemaBindingCustomXml,
+} from "../../utils/officeFunctions";
 
 interface IPlaceholderProps {}
 
@@ -39,6 +44,7 @@ const PlaceHolder: React.FC<IPlaceholderProps> = () => {
   };
   const handleSubmit = (placeholderName, action) => {
     if (validateFields()) {
+      processRexSchemaBindingCustomXml(addPlaceHoldersToXml, [currentSelection]);
       if (action === "paste") addTextToSelectedCell(placeholderName);
       else if (action === "copy") copyTextToClipboard(placeholderName);
     }

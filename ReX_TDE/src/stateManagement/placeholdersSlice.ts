@@ -1,22 +1,17 @@
 import { createSlice } from "@reduxjs/toolkit";
 
+export type PlaceholderType = {
+  placeholderName: String;
+  jsonPath: String;
+  dataType: String;
+  placeholderType: String;
+  format: String;
+  toType: String;
+};
+
 type PlaceholderStateTypes = {
-  currentSelection: {
-    placeholderName: String;
-    jsonPath: String;
-    dataType: String;
-    placeholderType: String;
-    format: String;
-    toType: String;
-  };
-  placeholders: {
-    placeholderName: String;
-    jsonPath: String;
-    dataType: String;
-    placeholderType: String;
-    format: String;
-    toType: String;
-  }[];
+  currentSelection: PlaceholderType;
+  placeholders: PlaceholderType[];
 };
 const initialState: PlaceholderStateTypes = {
   currentSelection: null,

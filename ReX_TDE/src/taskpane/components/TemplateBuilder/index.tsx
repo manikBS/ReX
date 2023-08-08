@@ -4,6 +4,8 @@ import ConstructionIcon from "@mui/icons-material/Construction";
 import Schema from "../Schema";
 import SchemaTree from "./SchemaTree";
 import PlaceHolder from "./PlaceHolder";
+import { nanoid } from "@reduxjs/toolkit";
+import { createRexTemplateCustomXml } from "../../utils/officeFunctions";
 
 interface ITemplateBuilderProps {}
 
@@ -19,7 +21,7 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
   const [schemaDetails, setSchemaDetails] = useState<ISchemaDetails>(null);
 
   useEffect(() => {
-    //TODO: check the schemaid in the customxml file in the attached excel, if found fetch from the schemadetails list
+    createRexTemplateCustomXml(nanoid());
   }, []);
 
   const updateSchemaDetails = (details) => {
@@ -63,7 +65,7 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
       <Typography variant="caption" gutterBottom>
         Schema Tree
       </Typography>
-      <Box sx={{ height: "40vh", flexGrow: 1, overflowY: "auto" }}>
+      <Box sx={{ height: "38vh", flexGrow: 1, overflowY: "auto" }}>
         <SchemaTree schemaDetails={schemaDetails} />
       </Box>
       <Divider variant="middle" />

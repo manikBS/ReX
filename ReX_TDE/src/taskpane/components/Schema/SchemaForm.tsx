@@ -8,6 +8,7 @@ import FileUploadIcon from "@mui/icons-material/FileUpload";
 import CloudDoneIcon from "@mui/icons-material/CloudDone";
 import SchemaIcon from "@mui/icons-material/Schema";
 import GenerateSchema from "generate-schema";
+import { createSchemaBinding, processRexSchemaBindingCustomXml } from "../../utils/officeFunctions";
 
 interface ISchemaFormProps {
   schemaDetails: {
@@ -37,12 +38,14 @@ const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDet
 
   const createSchema = () => {
     console.log(schemaTree);
+    var schemaId = updateMode ? schemaDetails.schemaId : nanoid();
     updateSchemaDetails({
-      schemaId: updateMode ? schemaDetails.schemaId : nanoid(),
+      schemaId,
       schemaName,
       schemaSource: { type: activeTab, uri: selectedFile },
       schemaTree,
     });
+    processRexSchemaBindingCustomXml(createSchemaBinding, schemaId);
   };
 
   const handleTabChange = (_event, newValue) => {
