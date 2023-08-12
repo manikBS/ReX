@@ -101,6 +101,34 @@ export function addPlaceHoldersToXml(oldXml: string, placeholders: PlaceholderTy
   return updatedXml;
 }
 
+export async function getAllPlaceHolders() {
+  try {
+    var result = [];
+    await Excel.run(async (context) => {
+      const settings = context.workbook.settings;
+      const xmlPartIDSetting = settings.getItemOrNullObject("RexTemplateXmlPartId").load("value");
+      await context.sync();
+
+      if (xmlPartIDSetting.value) {
+        const customXmlPart = context.workbook.customXmlParts.getItem(xmlPartIDSetting.value);
+        const rexXml = customXmlPart.getXml();
+        await context.sync();
+
+        const rexSchemaBindingExists =
+          // eslint-disable-next-line office-addins/load-object-before-read
+          /<RexSchemaBinding>.*?<Placeholders>.*?<\/Placeholders>.*?<\/RexSchemaBinding>/s.test(rexXml.value);
+
+        // eslint-disable-next-line office-addins/load-object-before-read
+        if (rexSchemaBindingExists) result = convertXmlToJsonArray(rexXml.value);
+      }
+    });
+    return Promise.resolve(result);
+  } catch (error) {
+    console.error(error);
+  }
+  return Promise.resolve([]);
+}
+
 export async function processRexSchemaBindingCustomXml(
   processXml: (oldXml: string, ...args: any[]) => string,
   ...args: any[]
@@ -160,4 +188,16 @@ export async function copyTextToClipboard(placeholderName) {
   } catch (error) {
     console.error(error);
   }
+}
+function convertXmlToJsonArray(rexXml: string) {
+  var matches = rexXml.matchAll(/<Placeholder>(.*?)<\/Placeholder>/gms);
+  return Array.from(matches).map((m) => {
+    var innerM = m[1].matchAll(/<([^>]+)>([^<]+)<\/\1>/gms);
+    var res = {};
+    Array.from(innerM).forEach((im) => {
+      var [, tagName, tagValue] = im;
+      res[tagName] = tagValue;
+    });
+    return res;
+  });
 }

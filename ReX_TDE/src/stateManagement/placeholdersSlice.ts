@@ -31,6 +31,9 @@ const placeholderDetailsSlice = createSlice({
     addPlaceholder: (state, action) => {
       state.placeholders.push(action.payload);
     },
+    addAllPlaceholders: (state, action) => {
+      state.placeholders = action.payload;
+    },
   },
 });
 
@@ -38,6 +41,7 @@ export const currentPlaceholderSelection = (state) => state.placeholderDetails.c
 
 export const allPlaceholders = (state) => state.placeholderDetails.placeholders;
 
-export const { setCurrentSelection, setCurrentSelectionField, addPlaceholder } = placeholderDetailsSlice.actions;
+export const { setCurrentSelection, setCurrentSelectionField, addPlaceholder, addAllPlaceholders } =
+  placeholderDetailsSlice.actions;
 
 export default placeholderDetailsSlice.reducer;

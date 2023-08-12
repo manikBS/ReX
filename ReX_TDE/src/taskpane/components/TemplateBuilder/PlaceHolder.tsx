@@ -1,4 +1,4 @@
-import React, { useRef } from "react";
+import React from "react";
 import {
   Card,
   CardActions,
@@ -11,52 +11,28 @@ import {
   TableRow,
   TextField,
   Tooltip,
-  Typography,
 } from "@mui/material";
 import ContentCopySharpIcon from "@mui/icons-material/ContentCopySharp";
 import ContentPasteGoSharpIcon from "@mui/icons-material/ContentPasteGoSharp";
 import { useDispatch, useSelector } from "react-redux";
-import { currentPlaceholderSelection, setCurrentSelectionField } from "../../../stateManagement/placeholdersSlice";
-import {
-  addPlaceHoldersToXml,
-  addTextToSelectedCell,
-  copyTextToClipboard,
-  processRexSchemaBindingCustomXml,
-} from "../../utils/officeFunctions";
+import { allPlaceholders, setCurrentSelectionField, PlaceholderType } from "../../../stateManagement/placeholdersSlice";
+import { addTextToSelectedCell, copyTextToClipboard } from "../../utils/officeFunctions";
 
-interface IPlaceholderProps {}
+interface IPlaceholderProps {
+  readonly: boolean;
+}
 
-const PlaceHolder: React.FC<IPlaceholderProps> = () => {
+const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
   const dispatch = useDispatch();
-  const currentSelection = useSelector(currentPlaceholderSelection);
-  const formRef = useRef(null);
-  const validateFields = () => {
-    const formFields = formRef.current.querySelectorAll("input");
-    var res = true;
-    formFields.forEach((field) => {
-      if (field.value.trim() === "") {
-        res = false;
-        // eslint-disable-next-line no-undef
-        console.log(field.name + " " + field.value + " is Empty!!");
-      }
-    });
-    return res;
-  };
+  const selectedPlaceholders = useSelector(allPlaceholders);
+
   const handleSubmit = (placeholderName, action) => {
-    if (validateFields()) {
-      processRexSchemaBindingCustomXml(addPlaceHoldersToXml, [currentSelection]);
-      if (action === "paste") addTextToSelectedCell(placeholderName);
-      else if (action === "copy") copyTextToClipboard(placeholderName);
-    }
+    if (action === "paste") addTextToSelectedCell(placeholderName);
+    else if (action === "copy") copyTextToClipboard(placeholderName);
   };
-  return null == currentSelection ? (
-    <>
-      <Typography variant="h6" sx={{ opacity: 0.5, position: "relative", top: "35%" }}>
-        Please select a placeholder in schema tree
-      </Typography>
-    </>
-  ) : (
-    <form ref={formRef}>
+
+  const card = (pl: PlaceholderType) => {
+    return (
       <Card variant="outlined">
         <CardContent>
           <TableContainer>
@@ -69,8 +45,10 @@ const PlaceHolder: React.FC<IPlaceholderProps> = () => {
                       onChange={(event) => dispatch(setCurrentSelectionField({ placeholderName: event.target.value }))}
                       variant="standard"
                       size="small"
-                      value={currentSelection.placeholderName}
+                      disabled={readonly}
+                      value={pl.placeholderName}
                       sx={{ marginTop: "0px", marginBottom: "2px" }}
+                      defaultValue={pl.jsonPath}
                     />
                   </TableCell>
                 </TableRow>
@@ -81,7 +59,7 @@ const PlaceHolder: React.FC<IPlaceholderProps> = () => {
                       variant="standard"
                       size="small"
                       disabled
-                      value={currentSelection.jsonPath}
+                      value={pl.jsonPath}
                       sx={{ marginTop: "0px", marginBottom: "2px" }}
                     />
                   </TableCell>
@@ -93,7 +71,7 @@ const PlaceHolder: React.FC<IPlaceholderProps> = () => {
                       variant="standard"
                       size="small"
                       disabled
-                      value={currentSelection.dataType}
+                      value={pl.dataType}
                       sx={{ marginTop: "0px", marginBottom: "2px" }}
                     />
                   </TableCell>
@@ -105,7 +83,7 @@ const PlaceHolder: React.FC<IPlaceholderProps> = () => {
                       variant="standard"
                       size="small"
                       disabled
-                      value={currentSelection.placeholderType}
+                      value={pl.placeholderType}
                       sx={{ marginTop: "0px", marginBottom: "2px" }}
                     />
                   </TableCell>
@@ -117,7 +95,8 @@ const PlaceHolder: React.FC<IPlaceholderProps> = () => {
                       onChange={(event) => dispatch(setCurrentSelectionField({ format: event.target.value }))}
                       variant="standard"
                       size="small"
-                      value={currentSelection.format}
+                      disabled={readonly}
+                      value={pl.format}
                       sx={{ marginTop: "0px", marginBottom: "2px" }}
                     />
                   </TableCell>
@@ -129,7 +108,8 @@ const PlaceHolder: React.FC<IPlaceholderProps> = () => {
                       onChange={(event) => dispatch(setCurrentSelectionField({ toType: event.target.value }))}
                       variant="standard"
                       size="small"
-                      value={currentSelection.toType}
+                      disabled={readonly}
+                      value={pl.toType}
                       sx={{ marginTop: "0px", marginBottom: "2px" }}
                     />
                   </TableCell>
@@ -142,7 +122,7 @@ const PlaceHolder: React.FC<IPlaceholderProps> = () => {
           <Tooltip title="Paste it in the template">
             <IconButton
               sx={{ verticalAlign: "bottom", padding: 0 }}
-              onClick={() => handleSubmit(currentSelection.placeholderName, "paste")}
+              onClick={() => handleSubmit(pl.placeholderName, "paste")}
             >
               <ContentPasteGoSharpIcon />
             </IconButton>
@@ -150,15 +130,17 @@ const PlaceHolder: React.FC<IPlaceholderProps> = () => {
           <Tooltip title="Copy to Clipboard">
             <IconButton
               sx={{ verticalAlign: "bottom", padding: 0 }}
-              onClick={() => handleSubmit(currentSelection.placeholderName, "copy")}
+              onClick={() => handleSubmit(pl.placeholderName, "copy")}
             >
               <ContentCopySharpIcon />
             </IconButton>
           </Tooltip>
         </CardActions>
       </Card>
-    </form>
-  );
+    );
+  };
+
+  return <>{selectedPlaceholders.map((pl) => card(pl))}</>;
 };
 
 export default PlaceHolder;

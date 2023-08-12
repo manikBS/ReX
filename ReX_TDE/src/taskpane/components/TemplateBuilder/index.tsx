@@ -1,11 +1,15 @@
-import { Box, Container, Divider, Grid, InputAdornment, TextField, Typography } from "@mui/material";
+import { Box, Container, Divider, Grid, InputAdornment, Switch, TextField, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import ConstructionIcon from "@mui/icons-material/Construction";
 import Schema from "../Schema";
 import SchemaTree from "./SchemaTree";
-import PlaceHolder from "./PlaceHolder";
+import CurrentSelectionPlaceHolder from "./CurrentSelectionPlaceHolder";
 import { nanoid } from "@reduxjs/toolkit";
 import { createRexTemplateCustomXml } from "../../utils/officeFunctions";
+import { useDispatch } from "react-redux";
+import { addAllPlaceholders } from "../../../stateManagement/placeholdersSlice";
+import { getAllPlaceHolders } from "../../utils/officeFunctions";
+import PlaceHolder from "./PlaceHolder";
 
 interface ITemplateBuilderProps {}
 
@@ -17,11 +21,16 @@ interface ISchemaDetails {
 }
 
 const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
+  const dispatch = useDispatch();
   const [templateName, setTemplateName] = useState("");
   const [schemaDetails, setSchemaDetails] = useState<ISchemaDetails>(null);
+  const [showSelectedPlaceholders, setshowSelectedPlaceholders] = useState(false);
 
   useEffect(() => {
-    createRexTemplateCustomXml(nanoid());
+    (async () => {
+      createRexTemplateCustomXml(nanoid());
+      dispatch(addAllPlaceholders(await getAllPlaceHolders()));
+    })();
   }, []);
 
   const updateSchemaDetails = (details) => {
@@ -72,8 +81,13 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
       <Typography variant="caption" gutterBottom>
         Placeholders
       </Typography>
+      <Switch
+        size="small"
+        onChange={(event) => setshowSelectedPlaceholders(event.target.checked)}
+        checked={showSelectedPlaceholders}
+      />
       <Box sx={{ height: "30vh", flexGrow: 1, overflowY: "auto" }}>
-        <PlaceHolder />
+        {showSelectedPlaceholders ? <PlaceHolder readonly /> : <CurrentSelectionPlaceHolder />}
       </Box>
     </Container>
   );
