@@ -5,31 +5,31 @@ import Schema from "../Schema";
 import SchemaTree from "./SchemaTree";
 import CurrentSelectionPlaceHolder from "./CurrentSelectionPlaceHolder";
 import { nanoid } from "@reduxjs/toolkit";
-import { createRexTemplateCustomXml } from "../../utils/officeFunctions";
 import { useDispatch } from "react-redux";
 import { addAllPlaceholders } from "../../../stateManagement/placeholdersSlice";
-import { getAllPlaceHolders } from "../../utils/officeFunctions";
+import OfficeInteropManager from "../../utils/officeFunctions";
 import PlaceHolder from "./PlaceHolder";
+import { generateRandomName } from "../../utils/randomUtils";
 
 interface ITemplateBuilderProps {}
 
 interface ISchemaDetails {
-  schemaId: String;
-  schemaName: String;
-  schemaSource: { type: number; uri: String };
-  schemaTree: Object;
+  schemaId: string;
+  schemaName: string;
+  schemaSource: { type: number; uri: string };
+  schemaTree: object;
 }
 
 const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
   const dispatch = useDispatch();
-  const [templateName, setTemplateName] = useState("");
+  const [templateName, setTemplateName] = useState(generateRandomName());
   const [schemaDetails, setSchemaDetails] = useState<ISchemaDetails>(null);
   const [showSelectedPlaceholders, setshowSelectedPlaceholders] = useState(false);
 
   useEffect(() => {
     (async () => {
-      createRexTemplateCustomXml(nanoid());
-      dispatch(addAllPlaceholders(await getAllPlaceHolders()));
+      OfficeInteropManager.createRexTemplateSetting(nanoid());
+      dispatch(addAllPlaceholders(OfficeInteropManager.getAllPlaceHolders()));
     })();
   }, []);
 
@@ -41,55 +41,57 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
     setTemplateName(event.target.value);
   };
   return (
-    <Container>
-      <div>
-        <Typography variant="caption" gutterBottom>
-          Template Name
-        </Typography>
-      </div>
-      <Grid container spacing={2}>
-        <Grid item xs={10}>
-          <TextField
-            id="template-name"
-            onChange={handleNameChange}
-            InputProps={{
-              startAdornment: (
-                <InputAdornment position="start">
-                  <ConstructionIcon />
-                </InputAdornment>
-              ),
-            }}
-            variant="standard"
-            size="small"
-            value={templateName}
-          />
+    <>
+      <Container>
+        <div>
+          <Typography variant="caption" gutterBottom>
+            Template Name
+          </Typography>
+        </div>
+        <Grid container spacing={2}>
+          <Grid item xs={10}>
+            <TextField
+              id="template-name"
+              onChange={handleNameChange}
+              InputProps={{
+                startAdornment: (
+                  <InputAdornment position="start">
+                    <ConstructionIcon />
+                  </InputAdornment>
+                ),
+              }}
+              variant="standard"
+              size="small"
+              value={templateName}
+            />
+          </Grid>
         </Grid>
-      </Grid>
-      <Divider variant="middle" />
-      <Typography variant="caption" gutterBottom>
-        Schema Binding
-      </Typography>
-      <Schema schemaDetails={schemaDetails} updateSchemaDetails={updateSchemaDetails} />
-      <Divider variant="middle" />
-      <Typography variant="caption" gutterBottom>
-        Schema Tree
-      </Typography>
-      <Box sx={{ height: "38vh", flexGrow: 1, overflowY: "auto" }}>
-        <SchemaTree schemaDetails={schemaDetails} />
-      </Box>
-      <Divider variant="middle" />
-      <Typography variant="caption" gutterBottom>
-        Placeholders
-      </Typography>
-      <Switch
-        size="small"
-        onChange={(event) => setshowSelectedPlaceholders(event.target.checked)}
-        checked={showSelectedPlaceholders}
-      />
-      <Box sx={{ height: "30vh", flexGrow: 1, overflowY: "auto" }}>
-        {showSelectedPlaceholders ? <PlaceHolder readonly /> : <CurrentSelectionPlaceHolder />}
-      </Box>
-    </Container>
+        <Divider variant="middle" />
+        <Typography variant="caption" gutterBottom>
+          Schema Binding
+        </Typography>
+        <Schema schemaDetails={schemaDetails} updateSchemaDetails={updateSchemaDetails} />
+        <Divider variant="middle" />
+        <Typography variant="caption" gutterBottom>
+          Schema Tree
+        </Typography>
+        <Box sx={{ height: "38vh", flexGrow: 1, overflowY: "auto" }}>
+          <SchemaTree schemaDetails={schemaDetails} />
+        </Box>
+        <Divider variant="middle" />
+        <Typography variant="caption" gutterBottom>
+          Placeholders
+        </Typography>
+        <Switch
+          size="small"
+          onChange={(event) => setshowSelectedPlaceholders(event.target.checked)}
+          checked={showSelectedPlaceholders}
+        />
+        <Box sx={{ height: "30vh", flexGrow: 1, overflowY: "auto" }}>
+          {showSelectedPlaceholders ? <PlaceHolder readonly /> : <CurrentSelectionPlaceHolder />}
+        </Box>
+      </Container>
+    </>
   );
 };
 

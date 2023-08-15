@@ -11,12 +11,13 @@ import {
   TableRow,
   TextField,
   Tooltip,
+  Typography,
 } from "@mui/material";
 import ContentCopySharpIcon from "@mui/icons-material/ContentCopySharp";
 import ContentPasteGoSharpIcon from "@mui/icons-material/ContentPasteGoSharp";
 import { useDispatch, useSelector } from "react-redux";
 import { allPlaceholders, setCurrentSelectionField, PlaceholderType } from "../../../stateManagement/placeholdersSlice";
-import { addTextToSelectedCell, copyTextToClipboard } from "../../utils/officeFunctions";
+import OfficeInteropManager from "../../utils/officeFunctions";
 
 interface IPlaceholderProps {
   readonly: boolean;
@@ -27,8 +28,8 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
   const selectedPlaceholders = useSelector(allPlaceholders);
 
   const handleSubmit = (placeholderName, action) => {
-    if (action === "paste") addTextToSelectedCell(placeholderName);
-    else if (action === "copy") copyTextToClipboard(placeholderName);
+    if (action === "paste") OfficeInteropManager.addTextInTemplate(placeholderName);
+    else if (action === "copy") OfficeInteropManager.copyTextToClipboard(placeholderName);
   };
 
   const card = (pl: PlaceholderType) => {
@@ -140,7 +141,17 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
     );
   };
 
-  return <>{selectedPlaceholders.map((pl) => card(pl))}</>;
+  return (
+    <>
+      {selectedPlaceholders.length > 0 ? (
+        selectedPlaceholders.map((pl) => card(pl))
+      ) : (
+        <Typography variant="h6" sx={{ opacity: 0.5, position: "relative", top: "35%" }}>
+          No Placeholders in the Template.
+        </Typography>
+      )}
+    </>
+  );
 };
 
 export default PlaceHolder;

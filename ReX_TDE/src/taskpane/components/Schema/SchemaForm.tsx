@@ -8,14 +8,15 @@ import FileUploadIcon from "@mui/icons-material/FileUpload";
 import CloudDoneIcon from "@mui/icons-material/CloudDone";
 import SchemaIcon from "@mui/icons-material/Schema";
 import GenerateSchema from "generate-schema";
-import { createSchemaBinding, processRexSchemaBindingCustomXml } from "../../utils/officeFunctions";
+import OfficeInteropManager from "../../utils/officeFunctions";
+import { generateRandomName } from "../../utils/randomUtils";
 
 interface ISchemaFormProps {
   schemaDetails: {
-    schemaId: String;
-    schemaName: String;
-    schemaSource: { type: number; uri: String };
-    schemaTree: Object;
+    schemaId: string;
+    schemaName: string;
+    schemaSource: { type: number; uri: string };
+    schemaTree: object;
   };
   updateSchemaDetails: (schemaDetails: ISchemaFormProps["schemaDetails"]) => void;
 }
@@ -31,7 +32,7 @@ interface IRedashProps {}
 
 const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDetails }) => {
   const updateMode = schemaDetails ? true : false;
-  const [schemaName, setSchemaName] = useState(updateMode ? schemaDetails.schemaName : "");
+  const [schemaName, setSchemaName] = useState(updateMode ? schemaDetails.schemaName : generateRandomName());
   const [activeTab, setActiveTab] = useState(updateMode ? schemaDetails.schemaSource.type : 0);
   const [schemaTree, setSchemaTree] = useState(updateMode ? schemaDetails.schemaTree : null);
   const [selectedFile, setSelectedFile] = useState(updateMode ? schemaDetails.schemaSource.uri : "");
@@ -45,7 +46,7 @@ const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDet
       schemaSource: { type: activeTab, uri: selectedFile },
       schemaTree,
     });
-    processRexSchemaBindingCustomXml(createSchemaBinding, schemaId);
+    OfficeInteropManager.createRexSchemaBinding(schemaId, schemaName);
   };
 
   const handleTabChange = (_event, newValue) => {
@@ -103,6 +104,7 @@ const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDet
           indicatorColor="primary"
           textColor="primary"
           scrollButtons="auto"
+          variant="scrollable"
           sx={{ height: "10px" }}
         >
           <Tab icon={<ConstructionIcon />} iconPosition="start" label="Infer from JSON"></Tab>

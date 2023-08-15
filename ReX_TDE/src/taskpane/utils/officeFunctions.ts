@@ -1,203 +1,246 @@
+/* eslint-disable no-undef */
 import { PlaceholderType } from "../../stateManagement/placeholdersSlice";
 
-/* eslint-disable no-undef */
-export async function addTextToSelectedCell(placeholderName) {
-  try {
-    await Excel.run(async (context) => {
-      const activeCell = context.workbook.getActiveCell();
-      activeCell.values = [["<" + placeholderName + ">"]];
+abstract class OfficeInteropManager {
+  abstract stampRexTemplateId(templateId: string): void;
+  abstract stampRexSchemaId(schemaId: string): void;
+  abstract addTextInTemplate(placeholderName: string): void;
 
-      await context.sync();
-    });
-  } catch (error) {
-    console.error(error);
+  createRexTemplateSetting(templateId: string): string {
+    try {
+      this.stampRexTemplateId(templateId);
+      const rexTemplateSetting = Office.context.document.settings.get("RexTemplate");
+      if (!rexTemplateSetting) {
+        Office.context.document.settings.set("RexTemplate", { rexTemplateId: templateId });
+
+        Office.context.document.settings.saveAsync(function (asyncResult) {
+          console.log("Settings saved with status: " + asyncResult.status);
+        });
+        return templateId;
+      }
+
+      console.log("Rex Template settings is already created: ", rexTemplateSetting["rexTemplateId"]);
+      return rexTemplateSetting["rexTemplateId"];
+    } catch (error) {
+      console.error(error);
+    }
+    return "";
+  }
+
+  createRexSchemaBinding(schemaId: string, schemaName: string) {
+    try {
+      this.stampRexSchemaId(schemaId);
+      const rexTemplateSetting = Office.context.document.settings.get("RexTemplate");
+      if (rexTemplateSetting) {
+        let rsb = { rexSchemaId: schemaId, rexSchemaName: schemaName, placeHolders: [] };
+        rexTemplateSetting["rexSchemaBinding"] = rsb;
+
+        Office.context.document.settings.set("RexTemplate", rexTemplateSetting);
+
+        Office.context.document.settings.saveAsync(function (asyncResult) {
+          console.log("Settings saved with status: " + asyncResult.status);
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  deleteRexSchemaBinding() {
+    try {
+      this.stampRexSchemaId(null);
+      const rexTemplateSetting = Office.context.document.settings.get("RexTemplate");
+      if (rexTemplateSetting) {
+        delete rexTemplateSetting["rexSchemaBinding"];
+
+        Office.context.document.settings.set("RexTemplate", rexTemplateSetting);
+
+        Office.context.document.settings.saveAsync(function (asyncResult) {
+          console.log("Settings saved with status: " + asyncResult.status);
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  addPlaceholdersToSchemaBinding(placeholders: PlaceholderType[]) {
+    try {
+      const rexTemplateSetting = Office.context.document.settings.get("RexTemplate");
+      if (rexTemplateSetting) {
+        rexTemplateSetting["rexSchemaBinding"]["placeholders"].concat(placeholders);
+
+        Office.context.document.settings.set("RexTemplate", rexTemplateSetting);
+
+        Office.context.document.settings.saveAsync(function (asyncResult) {
+          console.log("Settings saved with status: " + asyncResult.status);
+        });
+      }
+    } catch (error) {
+      console.error(error);
+    }
+  }
+
+  getAllPlaceHolders(): PlaceholderType[] {
+    try {
+      const rexTemplateSetting = Office.context.document.settings.get("RexTemplate");
+      if (rexTemplateSetting) {
+        return rexTemplateSetting["rexSchemaBinding"]["placeholders"];
+      }
+    } catch (error) {
+      console.error(error);
+    }
+    return [];
+  }
+
+  async copyTextToClipboard(placeholderName) {
+    try {
+      await navigator.clipboard.writeText("<" + placeholderName + ">");
+    } catch (error) {
+      console.error(error);
+    }
   }
 }
 
-export async function createRexTemplateCustomXml(templateId: String) {
-  try {
-    await Excel.run(async (context) => {
-      const settings = context.workbook.settings;
-      const xmlPartIDSetting = settings.getItemOrNullObject("RexTemplateXmlPartId").load("value");
+class DocumentInteropManager extends OfficeInteropManager {
+  async stampRexTemplateId(templateId: string) {
+    await Word.run(async (context) => {
+      const document = context.document;
+      const customProperties = document.properties.customProperties;
+
+      customProperties.add("RexTemplateId", templateId);
+
       await context.sync();
+    });
+  }
+  async stampRexSchemaId(schemaId: string) {
+    await Word.run(async (context) => {
+      const document = context.document;
+      const customProperties = document.properties.customProperties;
 
-      if (!xmlPartIDSetting.value) {
-        const originalXml = `<RexTemplate xmlns='http://schemas.rex.com/template/1.0'>
-            <TemplateId>${templateId}</TemplateId>
-          </RexTemplate>`;
-        const customXmlPart = context.workbook.customXmlParts.add(originalXml);
-        customXmlPart.load("id");
+      customProperties.add("RexSchemaId", schemaId);
+
+      await context.sync();
+    });
+  }
+  async addTextInTemplate(placeholderName: string) {
+    Word.run(async (context) => {
+      var document = context.document;
+      var range = document.getSelection();
+
+      range.insertText(placeholderName, Word.InsertLocation.replace);
+
+      return context.sync();
+    }).catch((error) => {
+      console.error(error);
+    });
+  }
+}
+
+class WorkbookInteropManager extends OfficeInteropManager {
+  async stampRexTemplateId(templateId: string) {
+    await Excel.run(async (context) => {
+      const sheet = context.workbook.worksheets.getActiveWorksheet();
+      await context.sync();
+      // eslint-disable-next-line office-addins/load-object-before-read
+      const customProperties = sheet.customProperties;
+
+      customProperties.add("RexTemplateId", templateId);
+
+      await context.sync();
+    });
+  }
+  async stampRexSchemaId(schemaId: string) {
+    await Excel.run(async (context) => {
+      const sheet = context.workbook.worksheets.getActiveWorksheet();
+      await context.sync();
+      // eslint-disable-next-line office-addins/load-object-before-read
+      const customProperties = sheet.customProperties;
+
+      customProperties.add("RexSchemaId", schemaId);
+
+      await context.sync();
+    });
+  }
+  async addTextInTemplate(placeholderName: string): Promise<void> {
+    try {
+      await Excel.run(async (context) => {
+        const activeCell = context.workbook.getActiveCell();
+        activeCell.values = [["<" + placeholderName + ">"]];
 
         await context.sync();
-
-        settings.add("RexTemplateXmlPartId", customXmlPart.id);
-
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+  async createRexTemplateCustomXml(templateId: String) {
+    try {
+      await Excel.run(async (context) => {
+        const settings = context.workbook.settings;
+        const xmlPartIDSetting = settings.getItemOrNullObject("RexTemplateXmlPartId").load("value");
         await context.sync();
+
+        if (!xmlPartIDSetting.value) {
+          const originalXml = `<RexTemplate xmlns='http://schemas.rex.com/template/1.0'>
+              <TemplateId>${templateId}</TemplateId>
+            </RexTemplate>`;
+          const customXmlPart = context.workbook.customXmlParts.add(originalXml);
+          customXmlPart.load("id");
+
+          await context.sync();
+
+          settings.add("RexTemplateXmlPartId", customXmlPart.id);
+
+          await context.sync();
+        }
+      });
+    } catch (error) {
+      console.error(error);
+    }
+  }
+}
+
+class PresentationInteropManager extends OfficeInteropManager {
+  async stampRexTemplateId(templateId: string) {
+    await PowerPoint.run(async (context) => {
+      const customProperties = context.presentation.tags;
+      customProperties.add("RexTemplateId", templateId);
+
+      await context.sync();
+    });
+  }
+  async stampRexSchemaId(schemaId: string) {
+    await PowerPoint.run(async (context) => {
+      const customProperties = context.presentation.tags;
+      customProperties.add("RexSchemaId", schemaId);
+
+      await context.sync();
+    });
+  }
+  async addTextInTemplate(placeholderName: string) {
+    Office.context.document.setSelectedDataAsync(placeholderName, (asyncResult) => {
+      if (asyncResult.status === Office.AsyncResultStatus.Failed) {
+        console.error(asyncResult.error.message);
       }
     });
-  } catch (error) {
-    console.error(error);
   }
 }
 
-export function createSchemaBinding(oldXml: string, schemaId: string) {
-  var updatedXml = oldXml;
-  const rexSchemaBindingExists = /<RexSchemaBinding>.*?<\/RexSchemaBinding>/s.test(oldXml);
-
-  if (!rexSchemaBindingExists) {
-    updatedXml = oldXml.replace(
-      /<\/RexTemplate>/s,
-      `<RexSchemaBinding>
-        <SchemaId>${schemaId}</SchemaId>
-        <Placeholders>
-        </Placeholders>
-      </RexSchemaBinding></RexTemplate>`
-    );
-  } else {
-    updatedXml = oldXml.replace(
-      /<RexSchemaBinding>.*?<\/RexSchemaBinding>/s,
-      `<RexSchemaBinding>
-        <SchemaId>${schemaId}</SchemaId>
-        <Placeholders>
-        </Placeholders>
-      </RexSchemaBinding>`
-    );
+const officeInteropManager = (() => {
+  console.log("+++++++++++++++++++++++")
+  const applicationType = Office.context.host;
+  switch (applicationType) {
+    case Office.HostType.Word:
+      return new DocumentInteropManager();
+    case Office.HostType.Excel:
+      return new WorkbookInteropManager();
+    case Office.HostType.PowerPoint:
+      return new PresentationInteropManager();
+    default:
+      console.error("Unsupported Office application");
+      throw new Error("Unsupported Office application");
   }
-  return updatedXml;
-}
+})();
 
-export function deleteSchemaBinding(oldXml: string) {
-  var updatedXml = oldXml;
-  const rexSchemaBindingExists = /<RexSchemaBinding>.*?<\/RexSchemaBinding>/s.test(oldXml);
-
-  if (rexSchemaBindingExists) {
-    updatedXml = oldXml.replace(/<RexSchemaBinding>.*?<\/RexSchemaBinding>/s, "");
-  } else {
-    console.log("schema binding doesnt exist");
-  }
-  return updatedXml;
-}
-
-export function addPlaceHoldersToXml(oldXml: string, placeholders: PlaceholderType[]) {
-  var updatedXml = oldXml;
-
-  const placeholdersXml = placeholders.map((ph) => {
-    let xml = "<Placeholder>";
-    Object.entries(ph).forEach(([key, value]) => {
-      xml += `<${key}>${value}</${key}>`;
-    });
-    xml += "</Placeholder>";
-    return xml;
-  });
-  const rexSchemaBindingExists = /<RexSchemaBinding>.*?<Placeholders>.*?<\/Placeholders>.*?<\/RexSchemaBinding>/s.test(
-    oldXml
-  );
-
-  if (rexSchemaBindingExists) {
-    updatedXml = oldXml.replace(/<\/Placeholders>/s, `${placeholdersXml}</Placeholders>`);
-  } else {
-    console.error("Cannot add placeholders as no schema bimnnding is present");
-  }
-  return updatedXml;
-}
-
-export async function getAllPlaceHolders() {
-  try {
-    var result = [];
-    await Excel.run(async (context) => {
-      const settings = context.workbook.settings;
-      const xmlPartIDSetting = settings.getItemOrNullObject("RexTemplateXmlPartId").load("value");
-      await context.sync();
-
-      if (xmlPartIDSetting.value) {
-        const customXmlPart = context.workbook.customXmlParts.getItem(xmlPartIDSetting.value);
-        const rexXml = customXmlPart.getXml();
-        await context.sync();
-
-        const rexSchemaBindingExists =
-          // eslint-disable-next-line office-addins/load-object-before-read
-          /<RexSchemaBinding>.*?<Placeholders>.*?<\/Placeholders>.*?<\/RexSchemaBinding>/s.test(rexXml.value);
-
-        // eslint-disable-next-line office-addins/load-object-before-read
-        if (rexSchemaBindingExists) result = convertXmlToJsonArray(rexXml.value);
-      }
-    });
-    return Promise.resolve(result);
-  } catch (error) {
-    console.error(error);
-  }
-  return Promise.resolve([]);
-}
-
-export async function processRexSchemaBindingCustomXml(
-  processXml: (oldXml: string, ...args: any[]) => string,
-  ...args: any[]
-) {
-  try {
-    await Excel.run(async (context) => {
-      const settings = context.workbook.settings;
-      const xmlPartIDSetting = settings.getItemOrNullObject("RexTemplateXmlPartId").load("value");
-      await context.sync();
-
-      if (xmlPartIDSetting.value) {
-        const customXmlPart = context.workbook.customXmlParts.getItem(xmlPartIDSetting.value);
-        const rexXml = customXmlPart.getXml();
-        await context.sync();
-        // eslint-disable-next-line office-addins/load-object-before-read
-        var precessedXml = processXml(rexXml.value, ...args);
-
-        customXmlPart.setXml(precessedXml);
-
-        await context.sync();
-      }
-    });
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-export async function updatePlaceholderReference(placeholderName) {
-  try {
-    await Excel.run(async (context) => {
-      const activeCell = context.workbook.getActiveCell();
-      activeCell.values = [["<" + placeholderName + ">"]];
-
-      await context.sync();
-    });
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-export async function getPlaceholderReference(placeholderName) {
-  try {
-    await Excel.run(async (context) => {
-      const activeCell = context.workbook.getActiveCell();
-      activeCell.values = [["<" + placeholderName + ">"]];
-
-      await context.sync();
-    });
-  } catch (error) {
-    console.error(error);
-  }
-}
-
-export async function copyTextToClipboard(placeholderName) {
-  try {
-    await navigator.clipboard.writeText("<" + placeholderName + ">");
-  } catch (error) {
-    console.error(error);
-  }
-}
-function convertXmlToJsonArray(rexXml: string) {
-  var matches = rexXml.matchAll(/<Placeholder>(.*?)<\/Placeholder>/gms);
-  return Array.from(matches).map((m) => {
-    var innerM = m[1].matchAll(/<([^>]+)>([^<]+)<\/\1>/gms);
-    var res = {};
-    Array.from(innerM).forEach((im) => {
-      var [, tagName, tagValue] = im;
-      res[tagName] = tagValue;
-    });
-    return res;
-  });
-}
+export default officeInteropManager;

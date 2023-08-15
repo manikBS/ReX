@@ -4,7 +4,11 @@ import React from "react";
 interface ITemplateBuilderProps {}
 
 const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
-  return <Container>Not Enough Resource to complete this!!!!!!!!!!!!!!!!!!!!!!!!</Container>;
+  return (
+    <Container>
+      <div>Not Enough Resource to complete this!!!!!!!!!!!!!!!!!!!!!!!!</div>
+    </Container>
+  );
 };
 
 export default TemplateBuilder;

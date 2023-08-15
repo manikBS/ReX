@@ -88,7 +88,7 @@ const SchemaTree: React.FC<ISchemaTreeProps> = ({ schemaDetails }) => {
     console.log(jsonPath, dataType, placeholderType);
     dispatch(
       setCurrentSelection({
-        placeholderName: "",
+        placeholderName: jsonPath,
         jsonPath,
         dataType,
         placeholderType,

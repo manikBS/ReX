@@ -22,14 +22,11 @@ import {
   setCurrentSelectionField,
   addPlaceholder,
 } from "../../../stateManagement/placeholdersSlice";
-import {
-  addPlaceHoldersToXml,
-  addTextToSelectedCell,
-  copyTextToClipboard,
-  processRexSchemaBindingCustomXml,
-} from "../../utils/officeFunctions";
+import OfficeInteropManager from "../../utils/officeFunctions";
 
 interface IPlaceholderProps {}
+
+const requiredPFields = ["placeHolderName", "jsonPath", "placeHolderType"];
 
 const CurrentSelectionPlaceHolder: React.FC<IPlaceholderProps> = () => {
   const dispatch = useDispatch();
@@ -45,7 +42,7 @@ const CurrentSelectionPlaceHolder: React.FC<IPlaceholderProps> = () => {
     const formFields = formRef.current.querySelectorAll("input");
     var res = true;
     formFields.forEach((field) => {
-      if (field.value.trim() === "") {
+      if (requiredPFields.includes(field.name) && field.value.trim() === "") {
         res = false;
         // eslint-disable-next-line no-undef
         console.log(field.name + " " + field.value + " is Empty!!");
@@ -57,11 +54,11 @@ const CurrentSelectionPlaceHolder: React.FC<IPlaceholderProps> = () => {
   const handleSubmit = (placeholderName, action) => {
     if (validateNullFields()) {
       if (!validateIfElementExists(placeholderName)) {
-        processRexSchemaBindingCustomXml(addPlaceHoldersToXml, [currentSelection]);
+        OfficeInteropManager.addPlaceholdersToSchemaBinding([currentSelection]);
         dispatch(addPlaceholder(currentSelection));
       }
-      if (action === "paste") addTextToSelectedCell(placeholderName);
-      else if (action === "copy") copyTextToClipboard(placeholderName);
+      if (action === "paste") OfficeInteropManager.addTextInTemplate(placeholderName);
+      else if (action === "copy") OfficeInteropManager.copyTextToClipboard(placeholderName);
     }
   };
 
@@ -82,12 +79,12 @@ const CurrentSelectionPlaceHolder: React.FC<IPlaceholderProps> = () => {
                   <TableCell>Placeholder Name</TableCell>
                   <TableCell>
                     <TextField
+                      name="placeHolderName"
                       onChange={(event) => dispatch(setCurrentSelectionField({ placeholderName: event.target.value }))}
                       variant="standard"
                       size="small"
                       value={currentSelection.placeholderName}
                       sx={{ marginTop: "0px", marginBottom: "2px" }}
-                      defaultValue={currentSelection.jsonPath}
                     />
                   </TableCell>
                 </TableRow>
@@ -95,6 +92,7 @@ const CurrentSelectionPlaceHolder: React.FC<IPlaceholderProps> = () => {
                   <TableCell>JSON Path</TableCell>
                   <TableCell>
                     <TextField
+                      name="jsonPath"
                       variant="standard"
                       size="small"
                       disabled
@@ -107,6 +105,7 @@ const CurrentSelectionPlaceHolder: React.FC<IPlaceholderProps> = () => {
                   <TableCell>Data Type</TableCell>
                   <TableCell>
                     <TextField
+                      name="dataType"
                       variant="standard"
                       size="small"
                       disabled
@@ -119,6 +118,7 @@ const CurrentSelectionPlaceHolder: React.FC<IPlaceholderProps> = () => {
                   <TableCell>Placeholder Type</TableCell>
                   <TableCell>
                     <TextField
+                      name="placeHolderType"
                       variant="standard"
                       size="small"
                       disabled

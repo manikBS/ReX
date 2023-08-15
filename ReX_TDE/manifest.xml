@@ -15,7 +15,7 @@
   <Hosts>
     <Host Name="Workbook"/>
     <Host Name="Document"/>
-    <Host Name="Presentation "/>
+    <Host Name="Presentation"/>
   </Hosts>
   <DefaultSettings>
     <SourceLocation DefaultValue="https://localhost:3000/taskpane.html"/>

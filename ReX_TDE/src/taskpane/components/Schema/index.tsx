@@ -18,14 +18,14 @@ import SchemaIcon from "@mui/icons-material/Schema";
 import SchemaForm from "./SchemaForm";
 import { useDispatch } from "react-redux";
 import { setCurrentSelection } from "../../../stateManagement/placeholdersSlice";
-import { deleteSchemaBinding, processRexSchemaBindingCustomXml } from "../../utils/officeFunctions";
+import OfficeInteropManager from "../../utils/officeFunctions";
 
 interface ISchemaProps {
   schemaDetails: {
-    schemaId: String;
-    schemaName: String;
-    schemaSource: { type: number; uri: String };
-    schemaTree: Object;
+    schemaId: string;
+    schemaName: string;
+    schemaSource: { type: number; uri: string };
+    schemaTree: object;
   };
   updateSchemaDetails: (schemaDetails: ISchemaProps["schemaDetails"]) => void;
 }
@@ -127,7 +127,7 @@ const Schema: React.FC<ISchemaProps> = ({ schemaDetails, updateSchemaDetails }) 
               setIsDeleteDialogOpen(false);
               updateSchemaDetails(null);
               dispatch(setCurrentSelection(null));
-              processRexSchemaBindingCustomXml(deleteSchemaBinding);
+              OfficeInteropManager.deleteRexSchemaBinding();
               setIsAdded(false);
             }}
           >
