@@ -1,5 +1,10 @@
 /* eslint-disable no-undef */
 import { PlaceholderType } from "../../stateManagement/placeholdersSlice";
+import { ISchemaDetails } from "../components/TemplateBuilder";
+
+interface ISchemaDetailsSettings extends ISchemaDetails {
+  placeholders?: PlaceholderType[];
+}
 
 abstract class OfficeInteropManager {
   abstract stampRexTemplateId(templateId: string): void;
@@ -27,12 +32,18 @@ abstract class OfficeInteropManager {
     return "";
   }
 
-  createRexSchemaBinding(schemaId: string, schemaName: string) {
+  createRexSchemaBinding(schemaDatails: ISchemaDetailsSettings) {
     try {
-      this.stampRexSchemaId(schemaId);
+      this.stampRexSchemaId(schemaDatails.schemaId);
       const rexTemplateSetting = Office.context.document.settings.get("RexTemplate");
       if (rexTemplateSetting) {
-        let rsb = { rexSchemaId: schemaId, rexSchemaName: schemaName, placeHolders: [] };
+        let rsb = {
+          schemaId: schemaDatails.schemaId,
+          schemaName: schemaDatails.schemaName,
+          schemaTree: schemaDatails.schemaTree,
+          schemaSource: schemaDatails.schemaSource,
+          placeholders: [],
+        };
         rexTemplateSetting["rexSchemaBinding"] = rsb;
 
         Office.context.document.settings.set("RexTemplate", rexTemplateSetting);
@@ -68,7 +79,8 @@ abstract class OfficeInteropManager {
     try {
       const rexTemplateSetting = Office.context.document.settings.get("RexTemplate");
       if (rexTemplateSetting) {
-        rexTemplateSetting["rexSchemaBinding"]["placeholders"].concat(placeholders);
+        const pls = rexTemplateSetting["rexSchemaBinding"]["placeholders"];
+        rexTemplateSetting["rexSchemaBinding"]["placeholders"] = pls.concat(placeholders);
 
         Office.context.document.settings.set("RexTemplate", rexTemplateSetting);
 
@@ -81,16 +93,16 @@ abstract class OfficeInteropManager {
     }
   }
 
-  getAllPlaceHolders(): PlaceholderType[] {
+  getSchemaDetailsFromSettings(): ISchemaDetailsSettings {
     try {
       const rexTemplateSetting = Office.context.document.settings.get("RexTemplate");
       if (rexTemplateSetting) {
-        return rexTemplateSetting["rexSchemaBinding"]["placeholders"];
+        return rexTemplateSetting["rexSchemaBinding"];
       }
     } catch (error) {
       console.error(error);
     }
-    return [];
+    return null;
   }
 
   async copyTextToClipboard(placeholderName) {
@@ -128,7 +140,7 @@ class DocumentInteropManager extends OfficeInteropManager {
       var document = context.document;
       var range = document.getSelection();
 
-      range.insertText(placeholderName, Word.InsertLocation.replace);
+      range.insertText("<" + placeholderName + ">", Word.InsertLocation.replace);
 
       return context.sync();
     }).catch((error) => {
@@ -174,31 +186,6 @@ class WorkbookInteropManager extends OfficeInteropManager {
       console.error(error);
     }
   }
-  async createRexTemplateCustomXml(templateId: String) {
-    try {
-      await Excel.run(async (context) => {
-        const settings = context.workbook.settings;
-        const xmlPartIDSetting = settings.getItemOrNullObject("RexTemplateXmlPartId").load("value");
-        await context.sync();
-
-        if (!xmlPartIDSetting.value) {
-          const originalXml = `<RexTemplate xmlns='http://schemas.rex.com/template/1.0'>
-              <TemplateId>${templateId}</TemplateId>
-            </RexTemplate>`;
-          const customXmlPart = context.workbook.customXmlParts.add(originalXml);
-          customXmlPart.load("id");
-
-          await context.sync();
-
-          settings.add("RexTemplateXmlPartId", customXmlPart.id);
-
-          await context.sync();
-        }
-      });
-    } catch (error) {
-      console.error(error);
-    }
-  }
 }
 
 class PresentationInteropManager extends OfficeInteropManager {
@@ -219,7 +206,7 @@ class PresentationInteropManager extends OfficeInteropManager {
     });
   }
   async addTextInTemplate(placeholderName: string) {
-    Office.context.document.setSelectedDataAsync(placeholderName, (asyncResult) => {
+    Office.context.document.setSelectedDataAsync("<" + placeholderName + ">", (asyncResult) => {
       if (asyncResult.status === Office.AsyncResultStatus.Failed) {
         console.error(asyncResult.error.message);
       }
@@ -228,7 +215,7 @@ class PresentationInteropManager extends OfficeInteropManager {
 }
 
 const officeInteropManager = (() => {
-  console.log("+++++++++++++++++++++++")
+  console.log("+++++++++++++++++++++++");
   const applicationType = Office.context.host;
   switch (applicationType) {
     case Office.HostType.Word:

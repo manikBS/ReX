@@ -13,7 +13,7 @@ import { generateRandomName } from "../../utils/randomUtils";
 
 interface ITemplateBuilderProps {}
 
-interface ISchemaDetails {
+export interface ISchemaDetails {
   schemaId: string;
   schemaName: string;
   schemaSource: { type: number; uri: string };
@@ -29,7 +29,16 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
   useEffect(() => {
     (async () => {
       OfficeInteropManager.createRexTemplateSetting(nanoid());
-      dispatch(addAllPlaceholders(OfficeInteropManager.getAllPlaceHolders()));
+      const sd = OfficeInteropManager.getSchemaDetailsFromSettings();
+      if (sd !== null) {
+        dispatch(addAllPlaceholders(sd.placeholders));
+        setSchemaDetails({
+          schemaId: sd.schemaId,
+          schemaName: sd.schemaName,
+          schemaSource: sd.schemaSource,
+          schemaTree: sd.schemaTree,
+        });
+      }
     })();
   }, []);
 

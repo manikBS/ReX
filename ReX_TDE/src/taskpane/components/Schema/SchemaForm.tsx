@@ -40,13 +40,14 @@ const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDet
   const createSchema = () => {
     console.log(schemaTree);
     var schemaId = updateMode ? schemaDetails.schemaId : nanoid();
-    updateSchemaDetails({
+    var sd = {
       schemaId,
       schemaName,
       schemaSource: { type: activeTab, uri: selectedFile },
       schemaTree,
-    });
-    OfficeInteropManager.createRexSchemaBinding(schemaId, schemaName);
+    };
+    OfficeInteropManager.createRexSchemaBinding(sd);
+    updateSchemaDetails(sd);
   };
 
   const handleTabChange = (_event, newValue) => {

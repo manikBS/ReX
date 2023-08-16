@@ -1,4 +1,4 @@
-import React, { useState } from "react";
+import React, { useEffect, useState } from "react";
 import {
   Button,
   Dialog,
@@ -32,9 +32,13 @@ interface ISchemaProps {
 
 const Schema: React.FC<ISchemaProps> = ({ schemaDetails, updateSchemaDetails }) => {
   const dispatch = useDispatch();
-  const [isAdded, setIsAdded] = useState(schemaDetails ? true : false);
+  const [isAdded, setIsAdded] = useState(schemaDetails != null);
   const [isAddUpdateDialogOpen, setIsAddUpdateDialogOpen] = useState(false);
   const [isDeteteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
+  useEffect(() => {
+    setIsAdded(schemaDetails != null);
+  }, [schemaDetails]);
 
   const handleAddClick = () => {
     setIsAddUpdateDialogOpen(true);
