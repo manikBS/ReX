@@ -6,7 +6,7 @@ export const enum Modes {
 }
 
 const initialState = {
-  appMode: Modes.Templates,
+  appMode: Modes.TemplateBuilder,
 };
 
 const appModeSlice = createSlice({

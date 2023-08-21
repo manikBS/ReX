@@ -215,7 +215,6 @@ class PresentationInteropManager extends OfficeInteropManager {
 }
 
 const officeInteropManager = (() => {
-  console.log("+++++++++++++++++++++++");
   const applicationType = Office.context.host;
   switch (applicationType) {
     case Office.HostType.Word:

@@ -8,7 +8,7 @@ import { Provider } from "react-redux";
 import { store } from "./../stateManagement/store";
 import { rexThemeSpec } from "./rexTheme.js";
 
-const theme = createTheme(rexThemeSpec);
+const theme = createTheme(rexThemeSpec(Office.context.host));
 
 let isOfficeInitialized = false;
 

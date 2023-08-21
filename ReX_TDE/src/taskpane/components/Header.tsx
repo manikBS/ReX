@@ -19,7 +19,7 @@ const Header: React.FC<HeaderProps> = () => {
     <div>
       <AppBar position="static">
         <Toolbar>
-          <img src={require("./../../../assets/icon-64.png")} alt="Logo" style={{ height: 40, marginRight: 16 }} />
+          <img src={require("./../../../assets/icon-64.png")} alt="Logo" style={{ height: 30, marginRight: 16 }} />
           <Typography variant="h6" component="div" sx={{ flexGrow: 1, maxWidth: "fit-content" }}>
             ReX
           </Typography>

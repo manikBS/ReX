@@ -6,8 +6,6 @@ import { Modes, appMode } from "./../../stateManagement/modeSlice";
 import { useSelector } from "react-redux";
 import Templates from "./Templates";
 
-/* global console, Excel, require  */
-
 export interface AppProps {
   title: string;
   isOfficeInitialized: boolean;
@@ -16,28 +14,6 @@ export interface AppProps {
 const App: React.FC<AppProps> = (props) => {
   const { title, isOfficeInitialized } = props;
   const nav = useSelector(appMode);
-
-  const click = async () => {
-    try {
-      await Excel.run(async (context) => {
-        /**
-         * Insert your Excel code here
-         */
-        const range = context.workbook.getSelectedRange();
-
-        // Read the range address
-        range.load("address");
-
-        // Update the fill color
-        range.format.fill.color = "yellow";
-
-        await context.sync();
-        console.log(`The range address was ${range.address}.`);
-      });
-    } catch (error) {
-      console.error(error);
-    }
-  };
 
   if (!isOfficeInitialized) {
     return (
