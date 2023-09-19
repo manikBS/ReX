@@ -9,33 +9,30 @@ namespace OOXMLReportBuilder.Core;
 
 public class Application
 {
-    string filePath = "C:\\Users\\somay\\OneDrive\\Desktop\\ExcelTest12.xlsx";
     private readonly ExternalDataContext _externalDataContext;
+    private readonly OpenXmlPackage _openXmlPackage;
 
-    public Application(ExternalDataContext externalDataContext)
+    public Application(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage)
     {
         _externalDataContext = externalDataContext;
+        _openXmlPackage = openXmlPackage;
     }
 
-    public void a()
+    public OpenXmlPackage a()
     {
-        using (SpreadsheetDocument spreadsheetDocument = SpreadsheetDocument.Open(filePath, true))
-        {
-            // Get the workbook part of the document.
-            WorkbookPart workbookPart = spreadsheetDocument.WorkbookPart;
+        SpreadsheetDocument spreadsheetDocument = (SpreadsheetDocument)_openXmlPackage;
+        WorkbookPart workbookPart = spreadsheetDocument.WorkbookPart;
+        
+        WorksheetPart worksheetPart = workbookPart.WorksheetParts.First();
 
-            // Get the first worksheet.
-            WorksheetPart worksheetPart = workbookPart.WorksheetParts.First();
-
-            WorksheetPartResolver worksheetPartResolver = new WorksheetPartResolver();
-            worksheetPartResolver.FindAndReplace(ref worksheetPart, _externalDataContext, spreadsheetDocument);
-            
-            
-            OpenXmlValidator validator = new OpenXmlValidator();
-            var a = validator.Validate(spreadsheetDocument);
-
-            var asdfg = 454678;
-        }
+        WorksheetPartResolver worksheetPartResolver = new WorksheetPartResolver();
+        worksheetPartResolver.FindAndReplace(ref worksheetPart, _externalDataContext, spreadsheetDocument);
+        
+        
+        OpenXmlValidator validator = new OpenXmlValidator();
+        validator.Validate(spreadsheetDocument);
+        
+        return spreadsheetDocument;
     }
     
 }

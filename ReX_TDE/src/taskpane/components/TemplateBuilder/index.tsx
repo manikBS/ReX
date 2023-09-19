@@ -10,6 +10,7 @@ import { addAllPlaceholders } from "../../../stateManagement/placeholdersSlice";
 import OfficeInteropManager from "../../utils/officeFunctions";
 import PlaceHolder from "./PlaceHolder";
 import { generateRandomName } from "../../utils/randomUtils";
+import Footer from "./Footer";
 
 interface ITemplateBuilderProps {}
 
@@ -96,9 +97,10 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
           onChange={(event) => setshowSelectedPlaceholders(event.target.checked)}
           checked={showSelectedPlaceholders}
         />
-        <Box sx={{ height: "30vh", flexGrow: 1, overflowY: "auto" }}>
+        <Box sx={{ height: "28vh", flexGrow: 1, overflowY: "auto" }}>
           {showSelectedPlaceholders ? <PlaceHolder readonly /> : <CurrentSelectionPlaceHolder />}
         </Box>
+        <Footer />
       </Container>
     </>
   );

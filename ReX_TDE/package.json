@@ -31,6 +31,7 @@
     "@mui/lab": "^5.0.0-alpha.138",
     "@mui/material": "^5.14.3",
     "@reduxjs/toolkit": "^1.9.5",
+    "@types/wicg-file-system-access": "^2020.9.6",
     "clsx": "^2.0.0",
     "core-js": "^3.9.1",
     "es6-promise": "^4.2.8",

@@ -42,11 +42,11 @@ public class WorksheetPartResolver
                     if (PlaceholderParser.CheckValidParser(valToreplace))
                     {
                         ExternalDataContext.ReferenceData reff = externalDataContext.GetReferenceData(valToreplace);
-                        if (reff != null && reff.PlaceHolderType.Equals("single", StringComparison.CurrentCultureIgnoreCase))
+                        if (reff != null && reff.PlaceHolderType.Equals("Single Value", StringComparison.CurrentCultureIgnoreCase))
                         {
                             modifiedCells.Add(CreateCell(c, (string)reff.Value, reff.ToDataType));
                         }
-                        else if (reff != null && reff.PlaceHolderType.Equals("column", StringComparison.CurrentCultureIgnoreCase))
+                        else if (reff != null && reff.PlaceHolderType.Equals("Column Value", StringComparison.CurrentCultureIgnoreCase))
                         {
                             List<string> vals = (List<string>)reff.Value;
                             int rNum = int.Parse(regex.Match(c.CellReference.Value).Groups[2].Value);

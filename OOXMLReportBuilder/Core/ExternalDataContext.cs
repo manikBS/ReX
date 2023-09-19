@@ -1,5 +1,7 @@
 ﻿using System.Xml;
 using System.Xml.Serialization;
+using DocumentFormat.OpenXml.Packaging;
+using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
 namespace OOXMLReportBuilder.Core;
@@ -9,32 +11,37 @@ public class ExternalDataContext
     [Serializable]
     public class ReferenceData
     {
-        [XmlElement("name")]
+        [XmlElement("placeholderName")]
+        [JsonProperty("placeholderName")]
         public string Name { get; set; }
         
-        [XmlElement("path")]
+        [XmlElement("jsonPath")]
+        [JsonProperty("jsonPath")]
         public string Path { get; set; }
         
-        [XmlElement("placeHolderType")]
+        [XmlElement("placeholderType")]
+        [JsonProperty("placeholderType")]
         public string PlaceHolderType { get; set; }
 
-        [XmlElement("toDataType")]
+        [XmlElement("toType")]
+        [JsonProperty("toType")]
         public string ToDataType { get; set; }
         
         [XmlElement("value")]
+        [JsonProperty("value")]
         public object Value { get; set; }
     }
 
     private readonly JObject _externalData;
     private readonly List<ReferenceData> _contextMetaData;
     
-    public ExternalDataContext(string json, XmlElement contextMetaData)
+    public ExternalDataContext(string dataString, string referenceDataString)
     {
-        JObject jObject = JObject.Parse(json);
-        _externalData = jObject;
-        XmlSerializer serializer = new XmlSerializer(typeof(List<ReferenceData>));
-        _contextMetaData = (List<ReferenceData>)serializer.Deserialize(new XmlNodeReader(contextMetaData))!;
-
+        JObject dataObject = JObject.Parse(dataString);
+        JObject refDataObject = JObject.Parse(referenceDataString);
+        JArray placeholders = (JArray)refDataObject["rexSchemaBinding"]["placeholders"];
+        _externalData = dataObject;
+        _contextMetaData = JsonConvert.DeserializeObject<List<ReferenceData>>(placeholders.ToString())!;
     }
 
     public ReferenceData GetReferenceData(string placeHolder)
@@ -46,10 +53,10 @@ public class ExternalDataContext
         if (result == null)
             return referenceData;
         
-        if(referenceData.PlaceHolderType.Equals("single", StringComparison.CurrentCultureIgnoreCase))
+        if(referenceData.PlaceHolderType.Equals("Single Value", StringComparison.CurrentCultureIgnoreCase))
         {
             referenceData.Value = result.First().ToString();
-        }else if (referenceData.PlaceHolderType.Equals("column", StringComparison.CurrentCultureIgnoreCase))
+        }else if (referenceData.PlaceHolderType.Equals("Column Value", StringComparison.CurrentCultureIgnoreCase))
         {
             referenceData.Value = result.Select(r=>(string)r).ToList();
         }

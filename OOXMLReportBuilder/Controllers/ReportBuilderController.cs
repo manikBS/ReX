@@ -1,6 +1,10 @@
 ﻿using System.Xml;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Office2013.WebExtension;
+using DocumentFormat.OpenXml.Packaging;
 using Microsoft.AspNetCore.Mvc;
 using OOXMLReportBuilder.Core;
+using OOXMLReportBuilder.Model;
 
 namespace OOXMLReportBuilder.Controllers;
 
@@ -14,11 +18,48 @@ public class ReportBuilderController : ControllerBase
     {
         _logger = logger;
     }
-
-    [HttpGet(Name = "Test")]
-    public void Get()
+    
+    [HttpGet("whoami")]
+    public String whoami()
     {
-        using (StreamReader reader = new StreamReader(@"C:\Users\somay\OneDrive\Documents\dev\OOXMLReportBuilder\OOXMLReportBuilder\Test.json"))
+        _logger.LogInformation("I am ReX!!!");
+        return "I am ReX!!!";
+    }
+
+    [HttpPost("generate")]
+    public IActionResult GenearteReport(IFormFile OfficeFile, IFormFile DataFile)
+    {
+        _logger.LogInformation("I am ReX!!!");
+        using (MemoryStream officeDataStream = new MemoryStream())
+        {
+            OfficeFile.CopyTo(officeDataStream);
+            OpenXmlPackage openXmlPackage = OfficeReportBuilder.GetOfficeReportBuilder(officeDataStream, OfficeFile.ContentType);
+            string referenceString = OfficeReportBuilder.GetPropertyValueByName(openXmlPackage, "RexTemplate");
+            
+            using (var dataStream = DataFile.OpenReadStream())
+            using (var dataReader = new StreamReader(dataStream))
+            {
+                string dataString = dataReader.ReadToEnd();
+                ExternalDataContext externalDataContext = new ExternalDataContext(dataString, referenceString);
+
+                Application application = new Application(externalDataContext, openXmlPackage);
+                OpenXmlPackage o = application.a();
+                var a = "drcfvgbhnjkm";
+
+                MemoryStream ms = new MemoryStream();
+                
+                o.Clone(ms);
+
+                // Reset the position of the MemoryStream to the beginning
+                ms.Seek(0, SeekOrigin.Begin);
+                return new FileStreamResult(ms, "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
+                {
+                    FileDownloadName = "example.xlsx" // Change the filename as needed
+                };
+            }
+        }
+
+        /*using (StreamReader reader = new StreamReader(@"C:\Users\somay\OneDrive\Documents\dev\OOXMLReportBuilder\OOXMLReportBuilder\Test.json"))
         {
             string jsonString = reader.ReadToEnd();
             XmlDocument document = new XmlDocument();
@@ -33,6 +74,6 @@ public class ReportBuilderController : ControllerBase
             application.a();
             
             var qwertyui = 5;
-        }
+        }*/
     }
 }
