@@ -20,4 +20,8 @@
       </Content>
     </ItemGroup>
 
+    <ItemGroup>
+      <Compile Remove="Core\Application.cs" />
+    </ItemGroup>
+
 </Project>

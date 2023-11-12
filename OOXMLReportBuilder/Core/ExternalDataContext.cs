@@ -39,9 +39,10 @@ public class ExternalDataContext
     {
         JObject dataObject = JObject.Parse(dataString);
         JObject refDataObject = JObject.Parse(referenceDataString);
-        JArray placeholders = (JArray)refDataObject["rexSchemaBinding"]["placeholders"];
+        JArray placeholders = (JArray)(refDataObject["rexSchemaBinding"]?["placeholders"] ?? new JArray());
         _externalData = dataObject;
-        _contextMetaData = JsonConvert.DeserializeObject<List<ReferenceData>>(placeholders.ToString())!;
+        _contextMetaData = JsonConvert.DeserializeObject<List<ReferenceData>>(placeholders.ToString()) ??
+                           new List<ReferenceData>();
     }
 
     public ReferenceData GetReferenceData(string placeHolder)
@@ -50,13 +51,10 @@ public class ExternalDataContext
         ReferenceData? referenceData = _contextMetaData.Find(r => r.Name.Equals(placeHolder));
         IEnumerable<JToken> result = _externalData.SelectTokens(referenceData.Path.Split("$.")[1]);
 
-        if (result == null)
-            return referenceData;
-        
         if(referenceData.PlaceHolderType.Equals("Single Value", StringComparison.CurrentCultureIgnoreCase))
         {
             referenceData.Value = result.First().ToString();
-        }else if (referenceData.PlaceHolderType.Equals("Column Value", StringComparison.CurrentCultureIgnoreCase))
+        }else if (referenceData.PlaceHolderType.Equals("Column", StringComparison.CurrentCultureIgnoreCase))
         {
             referenceData.Value = result.Select(r=>(string)r).ToList();
         }

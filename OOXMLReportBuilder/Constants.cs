@@ -1,0 +1,8 @@
+﻿namespace OOXMLReportBuilder;
+
+public static class Constants
+{
+        public const string ExcelContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
+        public const string PresentationContentType = "application/vnd.openxmlformats-officedocument.powerpointml.document";
+        public const string WordContentType = "application/vnd.openxmlformats-officedocument.wordml.document";
+}

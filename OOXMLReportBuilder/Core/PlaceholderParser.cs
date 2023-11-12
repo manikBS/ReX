@@ -4,11 +4,6 @@ using System.Text.RegularExpressions;
 namespace OOXMLReportBuilder.Core;
 public class PlaceholderParser
 {
-    public PlaceholderParser()
-    {
-
-    }
-
     internal static bool CheckValidParser(string valToreplace)
     {
         return valToreplace.StartsWith("<") && valToreplace.EndsWith(">");

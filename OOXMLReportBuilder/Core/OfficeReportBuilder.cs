@@ -1,33 +1,59 @@
 ﻿using DocumentFormat.OpenXml.Office2013.WebExtension;
 using DocumentFormat.OpenXml.Packaging;
+using OOXMLReportBuilder.Core.SheetML;
 
 namespace OOXMLReportBuilder.Core;
 
 public abstract class OfficeReportBuilder
 {
-    public static OpenXmlPackage GetOfficeReportBuilder(Stream stream, string fileType)
+    protected readonly ExternalDataContext ExternalDataContext;
+    protected readonly OpenXmlPackage OpenXmlPackage;
+
+    protected OfficeReportBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage)
     {
-        try
-        {
-            switch (fileType)
-            {
-                case OfficeFileType.Excel:
-                    return SpreadsheetDocument.Open(stream, true);
-                case OfficeFileType.Presentation:
-                    return PresentationDocument.Open(stream, true);
-                case OfficeFileType.Word:
-                    return WordprocessingDocument.Open(stream, true);
+        ExternalDataContext = externalDataContext;
+        OpenXmlPackage = openXmlPackage;
+    }
+    
+    protected OfficeReportBuilder(string dataString, OpenXmlPackage openXmlPackage)
+    {
+        ExternalDataContext = GetExternalDataContext(openXmlPackage, dataString);
+        OpenXmlPackage = openXmlPackage;
+    }
+
+    public abstract OpenXmlPackage GenerateReport();
+    
+    public static OfficeReportBuilder GetOfficeReportBuilder(Stream officeStream, Stream dataStream, string fileType)
+    {
+        string dataString = new StreamReader(dataStream).ReadToEnd();
+
+        try {
+            OpenXmlPackage openXmlPackage;
+            switch(fileType) {
+                case Constants.ExcelContentType: 
+                    openXmlPackage = SpreadsheetDocument.Open(officeStream, true);
+                    return new SpreadSheetBuilder(dataString, openXmlPackage);
+                case Constants.PresentationContentType:
+                    openXmlPackage = PresentationDocument.Open(officeStream, true);
+                    throw new ArgumentException("Not Implemented");
+                case Constants.WordContentType:
+                    openXmlPackage = WordprocessingDocument.Open(officeStream, true);
+                    throw new ArgumentException("Not Implemented");
                 default:
-                    throw new ApplicationException(
+                    throw new ArgumentOutOfRangeException(nameof(fileType), fileType,
                         "File Type needs to be one of \"Excel\", \"Presentation\", \"Word\"");
-            }
-        }
-        catch (Exception e)
-        {
+             };
+        } catch (Exception e) {
             throw new ApplicationException(e.Message);
         }
     }
-    
+
+    private static ExternalDataContext GetExternalDataContext(OpenXmlPackage openXmlPackage, string dataString)
+    {
+        var referenceString = GetPropertyValueByName(openXmlPackage, "RexTemplate") ?? String.Empty;
+        return new ExternalDataContext(dataString, referenceString);
+    }
+
     public static WebExtensionPart GetWebExtensionPart(OpenXmlPackage openXmlPackage)
     {
         return openXmlPackage.GetPartsOfType<WebExTaskpanesPart>().First()
@@ -41,11 +67,4 @@ public abstract class OfficeReportBuilder
             .Select(wp=> ((WebExtensionProperty)wp).Value!.Value).First();
 
     }
-}
-
-public static class OfficeFileType
-{
-    public const string Excel = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-    public const string Presentation = "application/vnd.openxmlformats-officedocument.powerpointml.document";
-    public const string Word = "application/vnd.openxmlformats-officedocument.wordml.document";
 }

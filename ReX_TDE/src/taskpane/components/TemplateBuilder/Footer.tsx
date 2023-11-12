@@ -37,7 +37,7 @@ const Footer: React.FC<IFooterProps> = () => {
     formData.append('DataFile', currentDataFile);
 
     try {
-      const response = await fetch('https://localhost:44354/ReportBuilder/generate', {
+      const response = await fetch('https://localhost:7069/ReportBuilder/generate', {
         method: 'POST',
         body: formData,
         headers: {
@@ -74,7 +74,7 @@ const Footer: React.FC<IFooterProps> = () => {
           <input ref={officeFileInputRef} type="file" onChange={handleOfficeFileChange} style={{ display: "none" }} />
           <TextField
             hiddenLabel
-            placeholder="Save current file and Select the saved file to disable Run button"
+            placeholder="Save current file and Select the saved file to enable Run button"
             value={currentOfficeFile ? currentOfficeFile.name : ""}
             onClick={()=>handleTextFieldClick(officeFileInputRef)}
             InputProps={{
