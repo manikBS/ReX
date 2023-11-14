@@ -22,7 +22,11 @@ public class ExternalDataContext
         [XmlElement("placeholderType")]
         [JsonProperty("placeholderType")]
         public string PlaceHolderType { get; set; }
-
+        
+        [XmlElement("dataType")]
+        [JsonProperty("dataType")]
+        public string DataType { get; set; }    
+            
         [XmlElement("toType")]
         [JsonProperty("toType")]
         public string ToDataType { get; set; }

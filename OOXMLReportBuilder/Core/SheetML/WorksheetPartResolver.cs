@@ -57,7 +57,7 @@ public class WorksheetPartResolver
                     {
                         var currCellRef = new RectCell(c.CellReference.Value);
                         var down = ShiftTable.GetDownShift(currCellRef, shiftTable);
-                        modifiedCells.Add(CreateCell(c, (string)reff.Value, reff.ToDataType, currCellRef.ShiftAndGet(down,0)));
+                        modifiedCells.Add(CreateCell(c, (string)reff.Value, reff.ToDataType, reff.DataType, currCellRef.ShiftAndGet(down,0)));
                     }
                     else if (reff != null && reff.PlaceHolderType.Equals("Column", StringComparison.CurrentCultureIgnoreCase))
                     {
@@ -65,21 +65,31 @@ public class WorksheetPartResolver
                         var currCellRef = new RectCell(c.CellReference.Value);
                         var down = ShiftTable.GetDownShift(currCellRef, shiftTable);
                         modifiedCells.AddRange(vals.Select((val, k) =>
-                            CreateCell(c, val, reff.ToDataType, currCellRef.ShiftAndGet(down + k, 0))));
+                            CreateCell(c, val, reff.ToDataType, reff.DataType, currCellRef.ShiftAndGet(down + k, 0))));
                     }
                 }
                 else
                 {
                     var currCellRef = new RectCell(c.CellReference.Value);
                     var down = ShiftTable.GetDownShift(currCellRef, shiftTable);
-                    modifiedCells.Add(ChangeCellReference(c, currCellRef.ShiftAndGet(down, 0)));
+                    var d = ChangeCellReference(c, currCellRef.ShiftAndGet(down, 0));
+                    if (d.CellFormula != null)
+                    {
+                        d = ChangeCellFormula(d, shiftTable);
+                    }
+                    modifiedCells.Add(d);
                 }
             }
             else
             {
                 var currCellRef = new RectCell(c.CellReference.Value);
                 var down = ShiftTable.GetDownShift(currCellRef, shiftTable);
-                modifiedCells.Add(ChangeCellReference(c, currCellRef.ShiftAndGet(down, 0)));
+                var d = ChangeCellReference(c, currCellRef.ShiftAndGet(down, 0));
+                if (d.CellFormula != null)
+                {
+                    d = ChangeCellFormula(d, shiftTable);
+                }
+                modifiedCells.Add(d);
             }
         }
         
@@ -115,6 +125,18 @@ public class WorksheetPartResolver
         
     }
 
+    private Cell ChangeCellFormula(Cell cell, SortedDictionary<string, Tuple<int, int>> shiftTable)
+    {
+        cell.CellFormula = new CellFormula(Regex.Replace(cell.CellFormula.InnerText, 
+            @"([a-zA-Z]+\d+)",
+            match => new RectCell(match.Value)
+                .ShiftAndGet(ShiftTable.GetDownShift(new RectCell(match.ToString()), shiftTable), 0).ToStr()));
+        
+        cell.CellFormula.CalculateCell = true;
+        cell.CellValue = null;
+        return cell;
+    }
+
     private Cell ChangeCellReference(Cell d, RectCell rectCellRef)
     {
         var c = (Cell) d.CloneNode(true);
@@ -122,26 +144,34 @@ public class WorksheetPartResolver
         return c;
     }
     
-    private Cell CreateCell(Cell d, string value, string toDataType, RectCell rectCellRef)
+    private Cell CreateCell(Cell d, string value, string? toDataType, string dataType, RectCell rectCellRef)
     {
         var c = ChangeCellReference(d, rectCellRef);
-        toDataType ??= "string";
-        switch (toDataType)
+
+        if (c.CellFormula != null)
         {
-            case "int":
-                c.DataType = CellValues.Number;
-                c.CellValue = new CellValue(value);
-                break;
-            case "string":
-                c.DataType = CellValues.InlineString;
-                c.CellValue = null;
-                c.InlineString = new InlineString(new Text(value));
-                break;
-            default:
-                c.DataType = CellValues.InlineString;
-                c.CellValue = null;
-                c.InlineString = new InlineString(new Text(value));
-                break;
+            var a = 123456;
+        }
+        else
+        {
+            toDataType = toDataType == "" ? dataType : toDataType;
+            switch (toDataType)
+            {
+                case "number":
+                    c.DataType = CellValues.Number;
+                    c.CellValue = new CellValue(value);
+                    break;
+                case "string":
+                    c.DataType = CellValues.InlineString;
+                    c.CellValue = null;
+                    c.InlineString = new InlineString(new Text(value));
+                    break;
+                default:
+                    c.DataType = CellValues.InlineString;
+                    c.CellValue = null;
+                    c.InlineString = new InlineString(new Text(value));
+                    break;
+            }
         }
         return c;
     }

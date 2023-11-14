@@ -93,9 +93,12 @@ public class RectCellRange
     }
 }
 
-class RowOrderComparer : IComparer<RectCellRange>
+public class RowOrderComparer : IComparer<RectCellRange>
 {
-    public int Compare(RectCellRange x, RectCellRange y) => x.Tl.Val.Item2 - y.Tl.Val.Item2;
+    public int Compare(RectCellRange x, RectCellRange y) => 
+        x.Tl.Val.Item2 - y.Tl.Val.Item2 == 0
+        ? x.Tl.Val.Item1 - y.Tl.Val.Item1
+        : x.Tl.Val.Item2 - y.Tl.Val.Item2;
 }
 
 class RowOrderStrComparer : IComparer<string>

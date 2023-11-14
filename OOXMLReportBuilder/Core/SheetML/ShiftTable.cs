@@ -41,19 +41,21 @@ public class ShiftTable
         var max = tableRange.GetTableHeaderCells().Max(hc => GetDownShift(hc, shiftTable));
         foreach (var tableHeaderCell in tableRange.GetTableHeaderCells())
         {
-            try
-            {
-                var sc = tableHeaderCell.ShiftAndGet(-1, 0);
-                var key = sc.ToStr();
-                var r = GetDownShift(tableHeaderCell, shiftTable);
-                shiftTable[key] = shiftTable.TryGetValue(key, out var k)
-                    ? new Tuple<int, int>(k.Item1 + max-r, k.Item2)
-                    : new Tuple<int, int>(max-r, 0);
-            }
-            catch (Exception e)
-            {
-                // ignored
-            }
+            var key = tableHeaderCell.ToStr();
+            var r = GetDownShift(tableHeaderCell, shiftTable);
+            shiftTable[key] = shiftTable.TryGetValue(key, out var k)
+                ? new Tuple<int, int>(k.Item1 + max-r, k.Item2)
+                : new Tuple<int, int>(max-r, 0);
+        }
+        
+        max = tableRange.GetTableBottomCells().Max(hc => GetDownShift(hc.ShiftAndGet(1,0), shiftTable));
+        foreach (var tableBottomCell in tableRange.GetTableBottomCells())
+        {
+            var key = tableBottomCell.ShiftAndGet(1,0).ToStr();
+            var r = GetDownShift(tableBottomCell.ShiftAndGet(1,0), shiftTable);
+            shiftTable[key] = shiftTable.TryGetValue(key, out var k)
+                ? new Tuple<int, int>(k.Item1 + max-r, k.Item2)
+                : new Tuple<int, int>(max-r, 0);
         }
     }
 

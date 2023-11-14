@@ -21,6 +21,8 @@ public class SpreadSheetBuilder : OfficeReportBuilder
 
         WorksheetPartResolver worksheetPartResolver = new WorksheetPartResolver();
         worksheetPartResolver.FindAndReplace(ExternalDataContext, spreadsheetDocument);
+
+        spreadsheetDocument.WorkbookPart!.DeletePart(spreadsheetDocument.WorkbookPart.CalculationChainPart!);
         
         OpenXmlValidator validator = new OpenXmlValidator();
         validator.Validate(spreadsheetDocument);
