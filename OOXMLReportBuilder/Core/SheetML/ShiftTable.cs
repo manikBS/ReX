@@ -1,4 +1,5 @@
 ﻿using System.Collections.Immutable;
+using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 
 namespace OOXMLReportBuilder.Core.SheetML;
@@ -65,5 +66,22 @@ public class ShiftTable
             .Select(itr => new RectCell(hc.Val.Item1, itr))
             .Where(c => shiftTable.ContainsKey(c.ToStr()))
             .Sum(c => shiftTable[c.ToStr()].Item1);
+    }
+    
+    public static Cell GetCellFromSheet(RectCell hc, SpreadsheetDocument spreadsheetDocument)
+    {
+        SharedStringTablePart s = spreadsheetDocument.WorkbookPart!.SharedStringTablePart!;
+        var sheet = spreadsheetDocument.WorkbookPart.WorksheetParts.First();
+        var sheetData = sheet.Worksheet.Elements<SheetData>().First();
+        var cells = sheetData.Elements<Row>().SelectMany(row => row.Elements<Cell>())
+            .Where(cell=>hc.ToStr().Equals(cell.CellReference.Value));
+        return cells.First();
+    }
+    
+    public static IEnumerable<Cell> GetCellsFromSheet(RectCellRange cr, SpreadsheetDocument spreadsheetDocument)
+    {
+        return Enumerable.Range(cr.Tl.Val.Item1, cr.Br.Val.Item1 - cr.Tl.Val.Item1 + 1).SelectMany(c => 
+         Enumerable.Range(cr.Tl.Val.Item2, cr.Br.Val.Item2 - cr.Tl.Val.Item2 + 1).Select(r =>
+             GetCellFromSheet(new RectCell(c, r), spreadsheetDocument)));
     }
 }

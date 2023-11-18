@@ -26,6 +26,8 @@ public class RectCell
             (Val.Item2 + down) > 0 ? Val.Item2 + down : throw new Exception("Invalid Cell"));
 
     public string ToStr() => IntToCol(val.Item1) + val.Item2;
+    
+    public string ToFStr() => "$" + IntToCol(val.Item1) + "$" + val.Item2;
 
     public static int ColToInt(string columnName) =>
         columnName.Aggregate(0, (result, c) => result * 26 + c - 'A' + 1);
@@ -48,6 +50,13 @@ public class RectCellRange
 {
     private RectCell tl;
     private RectCell br;
+    
+    public RectCellRange(string range)
+    {
+        var s = range.Split(":");
+        this.tl = new RectCell(s[0]);
+        this.br = new RectCell(s[1]);
+    }
     public RectCellRange(string tl, string br)
     {
         this.tl = new RectCell(tl);
@@ -91,6 +100,8 @@ public class RectCellRange
     {
         return tl.ToStr() + ":" + br.ToStr();
     }
+    
+    public string ToFStr() => tl.ToFStr() + ":" + br.ToFStr();
 }
 
 public class RowOrderComparer : IComparer<RectCellRange>

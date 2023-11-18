@@ -122,6 +122,9 @@ public class WorksheetPartResolver
         TableResolver tableResolver = new TableResolver();
         tableResolver.FindAndReplace(shiftTable, spreadsheetDocument);
         
+        ChartResolver chartResolver = new ChartResolver();
+        chartResolver.FindAndReplace(shiftTable, externalDataContext, spreadsheetDocument);
+        
         
     }
 
