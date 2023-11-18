@@ -1,8 +1,6 @@
-﻿using System.Xml.Linq;
-using DocumentFormat.OpenXml.Packaging;
+﻿using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Spreadsheet;
-using Chart = DocumentFormat.OpenXml.Drawing.Charts.Chart;
 using Formula = DocumentFormat.OpenXml.Drawing.Charts.Formula;
 using Run = DocumentFormat.OpenXml.Drawing.Run;
 using Text = DocumentFormat.OpenXml.Drawing.Text;
@@ -12,100 +10,102 @@ namespace OOXMLReportBuilder.Core.SheetML;
 
 public class ChartResolver
 {
-    public void FindAndReplace(SortedDictionary<string, Tuple<int, int>> shiftTable, ExternalDataContext externalDataContext, SpreadsheetDocument spreadsheetDocument)
+    public void FindAndReplace(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        WorksheetPart worksheetPart = spreadsheetDocument.WorkbookPart!.WorksheetParts.First();
-        var charts = worksheetPart.DrawingsPart?.ChartParts;
-        foreach (var chartPart in charts!)
+        foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
-            ReplaceChartTitles(chartPart, externalDataContext);
-
-            foreach (var element in chartPart.ChartSpace.Descendants<PlotArea>().FirstOrDefault()!.ChildElements)
+            var charts = worksheetPart.Item2.DrawingsPart?.ChartParts;
+            foreach (var chartPart in charts!)
             {
-                switch (element)
+                ReplaceChartTitles(chartPart, externalDataContext);
+
+                foreach (var element in chartPart.ChartSpace.Descendants<PlotArea>().FirstOrDefault()!.ChildElements)
                 {
-                    case AreaChart areaChart:
-                    case Area3DChart area3DChart:
-                        foreach (var ser in element.Elements<AreaChartSeries>())
-                        {
-                            ReplaceChartDetails(ser.Descendants<StringReference>(),
-                                ser.Descendants<NumberReference>(), externalDataContext, shiftTable, spreadsheetDocument);
-                        }
-                        break;
-                    case BarChart barChart:
-                    case Bar3DChart bar3DChart:
-                        foreach (var ser in element.Elements<BarChartSeries>())
-                        {
-                            ReplaceChartDetails(ser.Descendants<StringReference>(),
-                                ser.Descendants<NumberReference>(), externalDataContext, shiftTable, spreadsheetDocument);
-                        }
-                        break;
-                    case LineChart lineChart:
-                    case Line3DChart line3DChart:
-                    case StockChart stockChart:
-                        foreach (var ser in element.Elements<LineChartSeries>())
-                        {
-                            ReplaceChartDetails(ser.Descendants<StringReference>(),
-                                ser.Descendants<NumberReference>(), externalDataContext, shiftTable, spreadsheetDocument);
-                        }
-                        break;
-                    case DoughnutChart doughnutChart:
-                    case PieChart pieChart:
-                    case Pie3DChart pie3DChart:
-                    case OfPieChart ofPieChart:
-                        foreach (var ser in element.Elements<PieChartSeries>())
-                        {
-                            ReplaceChartDetails(ser.Descendants<StringReference>(),
-                                ser.Descendants<NumberReference>(), externalDataContext, shiftTable, spreadsheetDocument);
-                        }
-                        break;
+                    switch (element)
+                    {
+                        case AreaChart _:
+                        case Area3DChart _:
+                            foreach (var ser in element.Elements<AreaChartSeries>())
+                            {
+                                ReplaceChartDetails(ser.Descendants<StringReference>(),
+                                    ser.Descendants<NumberReference>(), processingContext);
+                            }
+                            break;
+                        case BarChart _:
+                        case Bar3DChart _:
+                            foreach (var ser in element.Elements<BarChartSeries>())
+                            {
+                                ReplaceChartDetails(ser.Descendants<StringReference>(),
+                                    ser.Descendants<NumberReference>(), processingContext);
+                            }
+                            break;
+                        case LineChart _:
+                        case Line3DChart _:
+                        case StockChart _:
+                            foreach (var ser in element.Elements<LineChartSeries>())
+                            {
+                                ReplaceChartDetails(ser.Descendants<StringReference>(),
+                                    ser.Descendants<NumberReference>(), processingContext);
+                            }
+                            break;
+                        case DoughnutChart _:
+                        case PieChart _:
+                        case Pie3DChart _:
+                        case OfPieChart _:
+                            foreach (var ser in element.Elements<PieChartSeries>())
+                            {
+                                ReplaceChartDetails(ser.Descendants<StringReference>(),
+                                    ser.Descendants<NumberReference>(), processingContext);
+                            }
+                            break;
+                    }
                 }
             }
         }
     }
 
-    private void ReplaceChartDetails(IEnumerable<StringReference> stringRefs, IEnumerable<NumberReference> numberRefs, 
-        ExternalDataContext externalDataContext, SortedDictionary<string, Tuple<int, int>> shiftTable, SpreadsheetDocument spreadsheetDocument)
+    private void ReplaceChartDetails(IEnumerable<StringReference> stringRefs, IEnumerable<NumberReference> numberRefs,
+        ProcessingContext processingContext)
     {
         foreach (var stringReference in stringRefs)
         {
-            var f = stringReference.Formula.Text;
-            var cellRef = f.Split("!")[1].Replace("$", "");
-            bool flag = f.Contains(":");
+            var f = stringReference.Formula.Text.Split("!");
+            var cellRef = f[1].Replace("$", "");
+            bool flag = f[1].Contains(':');
             if (flag)
             {
                 var kk = new RectCellRange(cellRef);
-                kk.Tl = kk.Tl.ShiftAndGet(ShiftTable.GetDownShift(kk.Tl, shiftTable), 0);
-                kk.Br = kk.Br.ShiftAndGet(ShiftTable.GetDownShift(kk.Br.ShiftAndGet(1,0), shiftTable), 0).ShiftAndGet(-1,0);
-                stringReference.Formula = new Formula(f.Split("!")[0] + "!" + kk.ToFStr());
+                kk.Tl = kk.Tl.ShiftAndGet(processingContext.GetDownShift(f[0], kk.Tl), 0);
+                kk.Br = kk.Br.ShiftAndGet(processingContext.GetDownShift(f[0], kk.Br.ShiftAndGet(1,0)), 0).ShiftAndGet(-1,0);
+                stringReference.Formula = new Formula(f[0] + "!" + kk.ToFStr());
                 stringReference.RemoveAllChildren<StringCache>();
             }
             else
             {
                 var repVal = new RectCell(cellRef).ShiftAndGet(
-                    ShiftTable.GetDownShift(new RectCell(cellRef), shiftTable), 0);
-                stringReference.Formula = new Formula(f.Split("!")[0] + "!" + repVal.ToFStr());
+                    processingContext.GetDownShift(f[0], new RectCell(cellRef)), 0);
+                stringReference.Formula = new Formula(f[0] + "!" + repVal.ToFStr());
             }
         }
         
         foreach (var numberReference in numberRefs)
         {
-            var f = numberReference.Formula.Text;
-            var cellRef = f.Split("!")[1].Replace("$", "");
-            bool flag = f.Contains(":");
+            var f = numberReference.Formula.Text.Split("!");
+            var cellRef = f[1].Replace("$", "");
+            bool flag = f[1].Contains(':');
             if (flag)
             {
                 var kk = new RectCellRange(cellRef);
-                kk.Tl = kk.Tl.ShiftAndGet(ShiftTable.GetDownShift(kk.Tl, shiftTable), 0);
-                kk.Br = kk.Br.ShiftAndGet(ShiftTable.GetDownShift(kk.Br.ShiftAndGet(1,0), shiftTable), 0).ShiftAndGet(-1,0);
-                numberReference.Formula = new Formula(f.Split("!")[0] + "!" + kk.ToFStr());
+                kk.Tl = kk.Tl.ShiftAndGet(processingContext.GetDownShift(f[0], kk.Tl), 0);
+                kk.Br = kk.Br.ShiftAndGet(processingContext.GetDownShift(f[0], kk.Br.ShiftAndGet(1,0)), 0).ShiftAndGet(-1,0);
+                numberReference.Formula = new Formula(f[0] + "!" + kk.ToFStr());
                 numberReference.RemoveAllChildren<NumberingCache>();
             }
             else
             {
                 var repVal = new RectCell(cellRef).ShiftAndGet(
-                    ShiftTable.GetDownShift(new RectCell(cellRef), shiftTable), 0).ToFStr();
-                numberReference.Formula = new Formula(f.Split("!")[0] + "!" + repVal);
+                    processingContext.GetDownShift(f[0], new RectCell(cellRef)), 0).ToFStr();
+                numberReference.Formula = new Formula(f[0] + "!" + repVal);
             }
         }
     }

@@ -4,38 +4,26 @@ namespace OOXMLReportBuilder.Core.SheetML;
 
 public class TableResolver
 {
-    public void FindAndReplace(SortedDictionary<string, Tuple<int, int>> shiftTable, SpreadsheetDocument spreadsheetDocument)
+    public void FindAndReplace(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         SharedStringTablePart s = spreadsheetDocument.WorkbookPart!.SharedStringTablePart!;
-        foreach (var worksheetPart in spreadsheetDocument.WorkbookPart.WorksheetParts)
+        foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
-            foreach (var tableDefinition in worksheetPart.GetPartsOfType<TableDefinitionPart>())
+            var sheetName = worksheetPart.Item1;
+            foreach (var tableDefinition in worksheetPart.Item2.GetPartsOfType<TableDefinitionPart>())
             {
                 var attributes = tableDefinition.Table.GetAttributes()
                     .Where(attr => attr.LocalName.Equals("ref"))
                     .Select(attr =>
                     {
-                        attr.Value = ChangeRange(attr.Value, shiftTable);
+                        attr.Value = processingContext.ModifyRange(sheetName, attr.Value);
                         return attr;
                     });
                 tableDefinition.Table.SetAttributes(attributes);
 
                 tableDefinition.Table.AutoFilter.Reference =
-                    ChangeRange(tableDefinition.Table.AutoFilter.Reference.Value, shiftTable);
+                    processingContext.ModifyRange(sheetName, tableDefinition.Table.AutoFilter.Reference.Value);
             }
         }
-    }
-
-    private string? ChangeRange(string? referenceValue, SortedDictionary<string, Tuple<int, int>> shiftTable)
-    {
-        var a = referenceValue.Split(":");
-        var TableRange = new RectCellRange(a[0], a[1]);
-        TableRange.Tl = TableRange.Tl.ShiftAndGet(ShiftTable.GetDownShift(TableRange.Tl, shiftTable),0);
-        
-        int ar = TableRange.GetTableBottomCells().Select(c=>c.ShiftAndGet(1,0))
-            .Max(c => ShiftTable.GetDownShift(c, shiftTable));
-        TableRange.Br = TableRange.Br.ShiftAndGet(ar,0);
-
-        return TableRange.ToStr();
     }
 }

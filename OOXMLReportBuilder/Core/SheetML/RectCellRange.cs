@@ -5,6 +5,7 @@ namespace OOXMLReportBuilder.Core.SheetML;
 
 public class RectCell
 {
+    private readonly string sheet;
     private readonly Tuple<int, int> val;
 
     public RectCell(int col, int row)
@@ -102,33 +103,4 @@ public class RectCellRange
     }
     
     public string ToFStr() => tl.ToFStr() + ":" + br.ToFStr();
-}
-
-public class RowOrderComparer : IComparer<RectCellRange>
-{
-    public int Compare(RectCellRange x, RectCellRange y) => 
-        x.Tl.Val.Item2 - y.Tl.Val.Item2 == 0
-        ? x.Tl.Val.Item1 - y.Tl.Val.Item1
-        : x.Tl.Val.Item2 - y.Tl.Val.Item2;
-}
-
-class RowOrderStrComparer : IComparer<string>
-{
-    public int Compare(string x, string y)
-    {
-        var cellx = new RectCell(x);
-        var celly = new RectCell(y);
-        return cellx.Val.Item1 - celly.Val.Item1 == 0
-            ? cellx.Val.Item2 - celly.Val.Item2
-            : cellx.Val.Item1 - celly.Val.Item1;
-    }
-}
-
-class RowOrderCellComparer : IComparer<Cell>
-{
-    public int Compare(Cell x, Cell y)
-    {
-        return new RowOrderStrComparer()
-            .Compare(x.CellReference.Value, y.CellReference.Value);
-    }
 }

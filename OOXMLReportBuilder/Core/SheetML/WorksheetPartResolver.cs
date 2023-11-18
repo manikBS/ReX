@@ -1,35 +1,33 @@
 ﻿using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
-using System.Collections;
 using System.Text.RegularExpressions;
 
 namespace OOXMLReportBuilder.Core.SheetML;
 
 public class WorksheetPartResolver
 {
-    public void FindAndReplace(ExternalDataContext externalDataContext, SpreadsheetDocument spreadsheetDocument)
+    public void FindAndReplace(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        SharedStringTablePart s = spreadsheetDocument.WorkbookPart!.SharedStringTablePart!;
-        foreach (var worksheetPart in spreadsheetDocument.WorkbookPart.WorksheetParts)
+        var ssItems = SheetUtils.GetSharedStringItems(spreadsheetDocument);
+        foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
-            var tableRefDict = GetTableRefDictonary(worksheetPart);
-            var ssItems = s.SharedStringTable.Elements<SharedStringItem>();
-            foreach (var sheetEle in worksheetPart.Worksheet.Elements())
+            var sheetName = worksheetPart.Item1;
+            
+            foreach (var sheetEle in worksheetPart.Item2.Worksheet.Elements())
             {
                 switch (sheetEle)
                 {
                     case SheetData sheetData:
-                        SheetDataResolver(sheetData, ssItems, tableRefDict, externalDataContext, spreadsheetDocument);
+                        SheetDataResolver(sheetName, sheetData, ssItems, externalDataContext, processingContext);
                         break;
                 }
             }
         }
     }
 
-    private void SheetDataResolver(SheetData sheetData, IEnumerable<SharedStringItem> ssItems,
-        Dictionary<string, RectCellRange> tableRefDict, ExternalDataContext externalDataContext,
-        SpreadsheetDocument spreadsheetDocument)
+    private void SheetDataResolver(string sheetName, SheetData sheetData, IEnumerable<SharedStringItem> ssItems,
+        ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         Dictionary<int, Row> RowDict = sheetData.Elements<Row>().Select(r=>(Row)r.Clone()).Select(r=>
             {
@@ -38,10 +36,7 @@ public class WorksheetPartResolver
             })
             .ToDictionary(r => (int)r.RowIndex!.Value, r => r);
         
-        
-        var cells = sheetData.Elements<Row>().SelectMany(row => row.Elements<Cell>()).OrderBy<Cell, Cell>(c=>c, new RowOrderCellComparer());
-
-        var shiftTable = ShiftTable.GenerateShiftTable(cells, ssItems, tableRefDict, externalDataContext);
+        var cells = sheetData.Elements<Row>().SelectMany(row => row.Elements<Cell>()).OrderBy<Cell, Cell>(c=>c, new RowOrderComparators.CellComparer());
         
         List<Cell> modifiedCells = new List<Cell>();
         foreach (var c in cells)
@@ -56,14 +51,14 @@ public class WorksheetPartResolver
                     if (reff != null && reff.PlaceHolderType.Equals("Single Value", StringComparison.CurrentCultureIgnoreCase))
                     {
                         var currCellRef = new RectCell(c.CellReference.Value);
-                        var down = ShiftTable.GetDownShift(currCellRef, shiftTable);
+                        var down = processingContext.GetDownShift(sheetName, currCellRef);
                         modifiedCells.Add(CreateCell(c, (string)reff.Value, reff.ToDataType, reff.DataType, currCellRef.ShiftAndGet(down,0)));
                     }
                     else if (reff != null && reff.PlaceHolderType.Equals("Column", StringComparison.CurrentCultureIgnoreCase))
                     {
                         List<string> vals = (List<string>)reff.Value;
                         var currCellRef = new RectCell(c.CellReference.Value);
-                        var down = ShiftTable.GetDownShift(currCellRef, shiftTable);
+                        var down = processingContext.GetDownShift(sheetName, currCellRef);
                         modifiedCells.AddRange(vals.Select((val, k) =>
                             CreateCell(c, val, reff.ToDataType, reff.DataType, currCellRef.ShiftAndGet(down + k, 0))));
                     }
@@ -71,11 +66,11 @@ public class WorksheetPartResolver
                 else
                 {
                     var currCellRef = new RectCell(c.CellReference.Value);
-                    var down = ShiftTable.GetDownShift(currCellRef, shiftTable);
+                    var down = processingContext.GetDownShift(sheetName, currCellRef);
                     var d = ChangeCellReference(c, currCellRef.ShiftAndGet(down, 0));
                     if (d.CellFormula != null)
                     {
-                        d = ChangeCellFormula(d, shiftTable);
+                        d = ChangeCellFormula(sheetName, d, processingContext);
                     }
                     modifiedCells.Add(d);
                 }
@@ -83,11 +78,11 @@ public class WorksheetPartResolver
             else
             {
                 var currCellRef = new RectCell(c.CellReference.Value);
-                var down = ShiftTable.GetDownShift(currCellRef, shiftTable);
+                var down = processingContext.GetDownShift(sheetName, currCellRef);
                 var d = ChangeCellReference(c, currCellRef.ShiftAndGet(down, 0));
                 if (d.CellFormula != null)
                 {
-                    d = ChangeCellFormula(d, shiftTable);
+                    d = ChangeCellFormula(sheetName, d, processingContext);
                 }
                 modifiedCells.Add(d);
             }
@@ -117,23 +112,15 @@ public class WorksheetPartResolver
             System.Diagnostics.Debug.WriteLine("{0} = {1}", entry.Key, entry.Value);
             sheetData.AppendChild<Row>(entry.Value);
         }
-        
-        
-        TableResolver tableResolver = new TableResolver();
-        tableResolver.FindAndReplace(shiftTable, spreadsheetDocument);
-        
-        ChartResolver chartResolver = new ChartResolver();
-        chartResolver.FindAndReplace(shiftTable, externalDataContext, spreadsheetDocument);
-        
-        
+
     }
 
-    private Cell ChangeCellFormula(Cell cell, SortedDictionary<string, Tuple<int, int>> shiftTable)
+    private Cell ChangeCellFormula(string sheetName, Cell cell, ProcessingContext processingContext)
     {
         cell.CellFormula = new CellFormula(Regex.Replace(cell.CellFormula.InnerText, 
             @"([a-zA-Z]+\d+)",
             match => new RectCell(match.Value)
-                .ShiftAndGet(ShiftTable.GetDownShift(new RectCell(match.ToString()), shiftTable), 0).ToStr()));
+                .ShiftAndGet(processingContext.GetDownShift(sheetName, new RectCell(match.ToString())), 0).ToStr()));
         
         cell.CellFormula.CalculateCell = true;
         cell.CellValue = null;

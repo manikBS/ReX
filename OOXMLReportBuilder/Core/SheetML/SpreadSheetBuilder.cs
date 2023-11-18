@@ -17,10 +17,18 @@ public class SpreadSheetBuilder : OfficeReportBuilder
     public override OpenXmlPackage GenerateReport()
     {
         SpreadsheetDocument spreadsheetDocument = (SpreadsheetDocument)OpenXmlPackage;
-        WorkbookPart workbookPart = spreadsheetDocument.WorkbookPart!;
+
+        ProcessingContext processingContext = new ProcessingContext();
+        processingContext.Initialise(spreadsheetDocument, ExternalDataContext);
 
         WorksheetPartResolver worksheetPartResolver = new WorksheetPartResolver();
-        worksheetPartResolver.FindAndReplace(ExternalDataContext, spreadsheetDocument);
+        worksheetPartResolver.FindAndReplace(spreadsheetDocument, ExternalDataContext, processingContext);
+        
+        TableResolver tableResolver = new TableResolver();
+        tableResolver.FindAndReplace(spreadsheetDocument, ExternalDataContext, processingContext);
+        
+        ChartResolver chartResolver = new ChartResolver();
+        chartResolver.FindAndReplace(spreadsheetDocument, ExternalDataContext, processingContext);
 
         spreadsheetDocument.WorkbookPart!.DeletePart(spreadsheetDocument.WorkbookPart.CalculationChainPart!);
         
