@@ -29,38 +29,40 @@ public class WorksheetPartResolver
     private void SheetDataResolver(string sheetName, SheetData sheetData, IEnumerable<SharedStringItem> ssItems,
         ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        Dictionary<int, Row> RowDict = sheetData.Elements<Row>().Select(r=>(Row)r.Clone()).Select(r=>
+        var rowDict = sheetData.Elements<Row>().Select(r=>(Row)r.Clone()).Select(r=>
             {
                 r.RemoveAllChildren();
                 return r;
             })
             .ToDictionary(r => (int)r.RowIndex!.Value, r => r);
         
-        var cells = sheetData.Elements<Row>().SelectMany(row => row.Elements<Cell>()).OrderBy<Cell, Cell>(c=>c, new RowOrderComparators.CellComparer());
+        var cells = sheetData.Elements<Row>().SelectMany(row => row.Elements<Cell>())
+            .OrderBy<Cell, Cell>(c=>c, new RowOrderComparators.CellComparer());
         
-        List<Cell> modifiedCells = new List<Cell>();
+        var modifiedCells = new List<Cell>();
         foreach (var c in cells)
         {
             if (c.DataType != null && c.DataType == CellValues.SharedString)
             {
-                SharedStringItem i = ssItems.Skip(Convert.ToInt32(c.CellValue.Text)).First();
-                string valToreplace = i.Text.Text;
-                if (PlaceholderParser.CheckValidParser(valToreplace))
+                var i = ssItems.Skip(Convert.ToInt32(c.CellValue.Text)).First();
+                var valToReplace = i.Text.Text;
+                if (PlaceholderParser.CheckValidParser(valToReplace))
                 {
-                    ExternalDataContext.ReferenceData reff = externalDataContext.GetReferenceData(valToreplace);
-                    if (reff != null && reff.PlaceHolderType.Equals("Single Value", StringComparison.CurrentCultureIgnoreCase))
+                    var reference = externalDataContext.GetReferenceData(valToReplace);
+                    if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
                     {
                         var currCellRef = new RectCell(c.CellReference.Value);
                         var down = processingContext.GetDownShift(sheetName, currCellRef);
-                        modifiedCells.Add(CreateCell(c, (string)reff.Value, reff.ToDataType, reff.DataType, currCellRef.ShiftAndGet(down,0)));
+                        modifiedCells.Add(CreateCell(c, (string)reference.Value, reference.ToDataType, 
+                            reference.DataType, currCellRef.ShiftAndGet(down,0)));
                     }
-                    else if (reff != null && reff.PlaceHolderType.Equals("Column", StringComparison.CurrentCultureIgnoreCase))
+                    else if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
                     {
-                        List<string> vals = (List<string>)reff.Value;
+                        List<string> vals = (List<string>)reference.Value;
                         var currCellRef = new RectCell(c.CellReference.Value);
                         var down = processingContext.GetDownShift(sheetName, currCellRef);
                         modifiedCells.AddRange(vals.Select((val, k) =>
-                            CreateCell(c, val, reff.ToDataType, reff.DataType, currCellRef.ShiftAndGet(down + k, 0))));
+                            CreateCell(c, val, reference.ToDataType, reference.DataType, currCellRef.ShiftAndGet(down + k, 0))));
                     }
                 }
                 else
@@ -91,26 +93,28 @@ public class WorksheetPartResolver
         modifiedCells.ForEach(cell =>
         {
             var currCellRef = new RectCell(cell.CellReference.Value);
-            if(RowDict.ContainsKey(currCellRef.Val.Item2)){
-                Row t = (Row)RowDict[currCellRef.Val.Item2];
+            if(rowDict.ContainsKey(currCellRef.Val.Item2)){
+                Row t = (Row)rowDict[currCellRef.Val.Item2];
                 t.AppendChild<Cell>(cell);
-                RowDict[currCellRef.Val.Item2]=t;
+                rowDict[currCellRef.Val.Item2]=t;
             }
             else
             {
-                Row t = new Row();
-                t.RowIndex = new UInt32Value((uint)currCellRef.Val.Item2);
-                t.AppendChild<Cell>(cell);
-                RowDict[currCellRef.Val.Item2] = t;
+                var t = new Row
+                {
+                    RowIndex = new UInt32Value((uint)currCellRef.Val.Item2)
+                };
+                t.AppendChild(cell);
+                rowDict[currCellRef.Val.Item2] = t;
             }
         });
-        var oRowsDict = RowDict.OrderBy(x => x.Key);
+        var oRowsDict = rowDict.OrderBy(x => x.Key);
         sheetData.RemoveAllChildren<Row>();
 
         foreach (var entry in oRowsDict)
         {
             System.Diagnostics.Debug.WriteLine("{0} = {1}", entry.Key, entry.Value);
-            sheetData.AppendChild<Row>(entry.Value);
+            sheetData.AppendChild(entry.Value);
         }
 
     }

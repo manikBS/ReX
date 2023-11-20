@@ -115,15 +115,15 @@ public class ProcessingContext
     
     public string? ModifyRange(string sheet, string? referenceValue)
     {
-        var a = referenceValue.Split(":");
-        var TableRange = new RectCellRange(a[0], a[1]);
-        TableRange.Tl = TableRange.Tl.ShiftAndGet(GetDownShift(sheet, TableRange.Tl),0);
+        var a = referenceValue!.Split(":");
+        var tableRange = new RectCellRange(a[0], a[1]);
+        tableRange.Tl = tableRange.Tl.ShiftAndGet(GetDownShift(sheet, tableRange.Tl),0);
         
-        int ar = TableRange.GetTableBottomCells().Select(c=>c.ShiftAndGet(1,0))
+        int ar = tableRange.GetTableBottomCells().Select(c=>c.ShiftAndGet(1,0))
             .Max(c => GetDownShift(sheet, c));
-        TableRange.Br = TableRange.Br.ShiftAndGet(ar,0);
+        tableRange.Br = tableRange.Br.ShiftAndGet(ar,0);
 
-        return TableRange.ToStr();
+        return tableRange.ToStr();
     }
 }
 

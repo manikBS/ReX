@@ -90,9 +90,9 @@ public class ChartResolver
         
         foreach (var numberReference in numberRefs)
         {
-            var f = numberReference.Formula.Text.Split("!");
+            var f = numberReference.Formula!.Text.Split("!");
             var cellRef = f[1].Replace("$", "");
-            bool flag = f[1].Contains(':');
+            var flag = f[1].Contains(':');
             if (flag)
             {
                 var kk = new RectCellRange(cellRef);
@@ -109,7 +109,21 @@ public class ChartResolver
             }
         }
     }
-
+    
+    private void ReplaceChartTitles(ChartPart chartPart, ExternalDataContext externalDataContext)
+    {
+        foreach (var run in chartPart.ChartSpace.Descendants<Title>().SelectMany(a=>a.Descendants<Run>()))
+        {
+            if (!PlaceholderParser.CheckValidParser(run.Text.Text)) continue;
+            
+            var reference = externalDataContext.GetReferenceData(run.Text.Text);
+            if (reference.PlaceHolderType.Equals("Single Value", StringComparison.CurrentCultureIgnoreCase))
+            {
+                run.Text = new Text(reference.Value.ToString() ?? string.Empty);
+            }
+        }
+    }
+    
     private List<NumericPoint> GenerateNumericPoints(IEnumerable<Cell> cells)
     {
         return cells.Select((c, i) =>
@@ -130,21 +144,5 @@ public class ChartResolver
             pt.NumericValue = new NumericValue(c.CellValue.Text);
             return pt;
         }).ToList();
-    }
-
-    private void ReplaceChartTitles(ChartPart chartPart, ExternalDataContext externalDataContext)
-    {
-        foreach (var run in chartPart.ChartSpace.Descendants<Title>().SelectMany(a=>a.Descendants<Run>()))
-        {
-            if (PlaceholderParser.CheckValidParser(run.Text.Text))
-            {
-                ExternalDataContext.ReferenceData reff = externalDataContext.GetReferenceData(run.Text.Text);
-                if (reff != null &&
-                    reff.PlaceHolderType.Equals("Single Value", StringComparison.CurrentCultureIgnoreCase))
-                {
-                    run.Text = new Text(reff.Value.ToString());
-                }
-            }
-        }
     }
 }
