@@ -28,6 +28,5 @@ jobs:
     - name: Build
       run: |
         cd rex-tde
-        npm install
-        ls
+        npm ci
         npx run build
