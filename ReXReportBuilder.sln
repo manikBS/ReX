@@ -1,6 +1,6 @@
 ﻿
 Microsoft Visual Studio Solution File, Format Version 12.00
-Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "OOXMLReportBuilder", "OOXMLReportBuilder\OOXMLReportBuilder.csproj", "{409D6044-2E1D-44F0-A8C3-C7FB06E615C3}"
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "ReXReportBuilder", "ReXReportBuilder\ReXReportBuilder.csproj", "{409D6044-2E1D-44F0-A8C3-C7FB06E615C3}"
 EndProject
 Global
 	GlobalSection(SolutionConfigurationPlatforms) = preSolution
