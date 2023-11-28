@@ -1,4 +1,4 @@
-﻿namespace OOXMLReportBuilder.Core;
+﻿namespace ReXReportBuilder.Core;
 
 public static class Constants
 {

@@ -1,7 +1,7 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 
-namespace OOXMLReportBuilder.Core.SheetML;
+namespace ReXReportBuilder.Core.SheetML;
 
 public static class SheetUtils
 {

@@ -1,9 +1,9 @@
 ﻿using System.Diagnostics;
 using DocumentFormat.OpenXml.Office2013.WebExtension;
 using DocumentFormat.OpenXml.Packaging;
-using OOXMLReportBuilder.Core.SheetML;
+using ReXReportBuilder.Core.SheetML;
 
-namespace OOXMLReportBuilder.Core;
+namespace ReXReportBuilder.Core;
 
 public abstract class OfficeReportBuilder
 {

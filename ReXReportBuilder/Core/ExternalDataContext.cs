@@ -1,10 +1,13 @@
-﻿using System.Xml;
+﻿using System;
+using System.Collections.Generic;
+using System.Linq;
+using System.Xml;
 using System.Xml.Serialization;
 using DocumentFormat.OpenXml.Packaging;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
-namespace OOXMLReportBuilder.Core;
+namespace ReXReportBuilder.Core;
 
 public class ExternalDataContext
 {

@@ -1,7 +1,7 @@
 ﻿using System;
 using System.Text.RegularExpressions;
 
-namespace OOXMLReportBuilder.Core;
+namespace ReXReportBuilder.Core;
 public class PlaceholderParser
 {
     internal static bool CheckValidParser(string valToreplace)

@@ -1,9 +1,9 @@
 ﻿using System.Collections.Immutable;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
-using static OOXMLReportBuilder.Core.SheetML.RowOrderComparators;
+using static ReXReportBuilder.Core.SheetML.RowOrderComparators;
 
-namespace OOXMLReportBuilder.Core.SheetML;
+namespace ReXReportBuilder.Core.SheetML;
 
 public class ProcessingContext
 {

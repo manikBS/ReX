@@ -1,6 +1,6 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
 
-namespace OOXMLReportBuilder.Core.SheetML;
+namespace ReXReportBuilder.Core.SheetML;
 
 public class TableResolver
 {

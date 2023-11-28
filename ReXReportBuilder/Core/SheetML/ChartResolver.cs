@@ -6,7 +6,7 @@ using Run = DocumentFormat.OpenXml.Drawing.Run;
 using Text = DocumentFormat.OpenXml.Drawing.Text;
 using Title = DocumentFormat.OpenXml.Drawing.Charts.Title;
 
-namespace OOXMLReportBuilder.Core.SheetML;
+namespace ReXReportBuilder.Core.SheetML;
 
 public class ChartResolver
 {

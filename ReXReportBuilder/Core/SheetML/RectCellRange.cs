@@ -1,7 +1,7 @@
 ﻿using System.Text.RegularExpressions;
 using DocumentFormat.OpenXml.Spreadsheet;
 
-namespace OOXMLReportBuilder.Core.SheetML;
+namespace ReXReportBuilder.Core.SheetML;
 
 public class RectCell
 {

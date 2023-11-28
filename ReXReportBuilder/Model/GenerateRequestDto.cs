@@ -1,4 +1,4 @@
-﻿namespace OOXMLReportBuilder.Model;
+﻿namespace ReXReportBuilder.Model;
 
 public class GenerateRequestDto
 {

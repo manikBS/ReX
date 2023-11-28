@@ -1,8 +1,8 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
 using Microsoft.AspNetCore.Mvc;
-using OOXMLReportBuilder.Core;
+using ReXReportBuilder.Core;
 
-namespace OOXMLReportBuilder.Controllers;
+namespace ReXReportBuilder.Controllers;
 
 [ApiController]
 [Route("[controller]")]
@@ -16,7 +16,7 @@ public class ReportBuilderController : ControllerBase
     }
     
     [HttpGet("whoami")]
-    public String whoami()
+    public String Whoami()
     {
         _logger.LogInformation("[ReportBuilderController] I am ReX!!!");
         return "[ReportBuilderController] I am ReX!!!";

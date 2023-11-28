@@ -10,11 +10,9 @@ RUN dotnet restore "ReXReportBuilder/ReXReportBuilder.csproj"
 COPY . .
 WORKDIR "/src/ReXReportBuilder"
 RUN dotnet build "ReXReportBuilder.csproj" -c Release -o /app/build
-
-FROM build AS publish
 RUN dotnet publish "ReXReportBuilder.csproj" -c Release -o /app/publish /p:UseAppHost=false
 
 FROM base AS final
 WORKDIR /app
-COPY --from=publish /app/publish .
+COPY --from=build /app/publish .
 ENTRYPOINT ["dotnet", "ReXReportBuilder.dll"]

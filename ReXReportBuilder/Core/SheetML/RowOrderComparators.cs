@@ -1,8 +1,8 @@
 ﻿using DocumentFormat.OpenXml.Spreadsheet;
 
-namespace OOXMLReportBuilder.Core.SheetML;
+namespace ReXReportBuilder.Core.SheetML;
 
-public class RowOrderComparators
+public abstract class RowOrderComparators
 {
     public class RangeComparer : IComparer<RectCellRange>
     {
