@@ -28,9 +28,9 @@ jobs:
         npm ci
         npx webpack --mode production
         pwd
-        ls -R
+        ls
         cd dist
-        ls -R
+        ls
   upload-artifacts:
     runs-on: ubuntu-latest
     needs: [build, build_ui]
