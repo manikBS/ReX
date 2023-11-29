@@ -27,6 +27,10 @@ jobs:
         cd rex-tde
         npm ci
         npx webpack --mode production
+        pwd
+        ls -R
+        cd dist
+        ls -R
   upload-artifacts:
     runs-on: ubuntu-latest
     needs: [build, build_ui]
