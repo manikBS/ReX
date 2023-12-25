@@ -24,6 +24,8 @@
     "watch": "webpack --mode development --watch"
   },
   "dependencies": {
+    "@auth0/auth0-react": "^2.2.4",
+    "@microsoft/office-js-helpers": "^1.0.2",
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
     "@fluentui/react": "^8.110.11",

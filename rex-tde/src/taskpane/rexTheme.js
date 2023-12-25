@@ -3,6 +3,7 @@ const primaryColors = {
   [Office.HostType.Excel]: "#217346",
   [Office.HostType.PowerPoint]: "#B7472A",
   [Office.HostType.Word]: "#2B579A",
+  "Web": "#2B579A"
 };
 
 export const rexThemeSpec = (host) => {

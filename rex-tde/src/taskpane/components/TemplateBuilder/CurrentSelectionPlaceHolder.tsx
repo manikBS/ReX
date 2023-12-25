@@ -54,11 +54,11 @@ const CurrentSelectionPlaceHolder: React.FC<IPlaceholderProps> = () => {
   const handleSubmit = (placeholderName, action) => {
     if (validateNullFields()) {
       if (!validateIfElementExists(placeholderName)) {
-        OfficeInteropManager.addPlaceholdersToSchemaBinding([currentSelection]);
+        OfficeInteropManager().addPlaceholdersToSchemaBinding([currentSelection]);
         dispatch(addPlaceholder(currentSelection));
       }
-      if (action === "paste") OfficeInteropManager.addTextInTemplate(placeholderName);
-      else if (action === "copy") OfficeInteropManager.copyTextToClipboard(placeholderName);
+      if (action === "paste") OfficeInteropManager().addTextInTemplate(placeholderName);
+      else if (action === "copy") OfficeInteropManager().copyTextToClipboard(placeholderName);
     }
   };
 

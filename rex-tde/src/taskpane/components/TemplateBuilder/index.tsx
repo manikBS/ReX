@@ -29,8 +29,8 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
 
   useEffect(() => {
     (async () => {
-      OfficeInteropManager.createRexTemplateSetting(nanoid());
-      const sd = OfficeInteropManager.getSchemaDetailsFromSettings();
+      OfficeInteropManager().createRexTemplateSetting(nanoid());
+      const sd = OfficeInteropManager().getSchemaDetailsFromSettings();
       if (sd !== null) {
         dispatch(addAllPlaceholders(sd.placeholders));
         setSchemaDetails({

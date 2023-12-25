@@ -1,41 +1,45 @@
 /* eslint-disable no-undef */
+import Auth from "./components/Auth";
+import { Auth0Provider, useAuth0 } from '@auth0/auth0-react';
 import App from "./components/App";
 import { AppContainer } from "react-hot-loader";
 import * as React from "react";
 import * as ReactDOM from "react-dom";
-import { ThemeProvider, createTheme } from "@mui/material";
+import { HashRouter, Route, Routes, Navigate } from 'react-router-dom';
 import { Provider } from "react-redux";
 import { store } from "./../stateManagement/store";
-import { rexThemeSpec } from "./rexTheme.js";
-
-const theme = createTheme(rexThemeSpec(Office.context.host));
-
-let isOfficeInitialized = false;
 
 const title = "ReX TDE";
 
-const render = (Component) => {
+const render = () => {
   ReactDOM.render(
     <AppContainer>
-      <ThemeProvider theme={theme}>
+      <Auth0Provider
+          domain="dev-41qekrjvyae0eg14.us.auth0.com"
+          clientId="oNcEIL2SaRx9h9JfFQ7Bzwgwvp22V90w"
+          authorizationParams={{
+            redirect_uri: window.location.origin + "/taskpane.html#/auth"
+          }}
+      >
         <Provider store={store}>
-          <Component title={title} isOfficeInitialized={isOfficeInitialized} />
+          <HashRouter>
+            <Routes>
+              <Route path="/auth" element={<Auth />} />
+              <Route path="/" element={<App title='ReX TDE' />} />
+            </Routes>
+          </HashRouter>
         </Provider>
-      </ThemeProvider>
+      </Auth0Provider>
     </AppContainer>,
     document.getElementById("container")
   );
 };
 
-/* Render application after Office initializes */
-Office.onReady(() => {
-  isOfficeInitialized = true;
-  render(App);
-});
+render();
 
 if ((module as any).hot) {
   (module as any).hot.accept("./components/App", () => {
     const NextApp = require("./components/App").default;
-    render(NextApp);
+    render();
   });
 }

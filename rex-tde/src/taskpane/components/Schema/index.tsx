@@ -131,7 +131,7 @@ const Schema: React.FC<ISchemaProps> = ({ schemaDetails, updateSchemaDetails }) 
               setIsDeleteDialogOpen(false);
               updateSchemaDetails(null);
               dispatch(setCurrentSelection(null));
-              OfficeInteropManager.deleteRexSchemaBinding();
+              OfficeInteropManager().deleteRexSchemaBinding();
               setIsAdded(false);
             }}
           >
