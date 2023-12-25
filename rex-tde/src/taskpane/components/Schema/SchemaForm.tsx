@@ -46,7 +46,7 @@ const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDet
       schemaSource: { type: activeTab, uri: selectedFile },
       schemaTree,
     };
-    OfficeInteropManager.createRexSchemaBinding(sd);
+    OfficeInteropManager().createRexSchemaBinding(sd);
     updateSchemaDetails(sd);
   };
 

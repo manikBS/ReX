@@ -24,7 +24,8 @@ public class ProcessingContext
         foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheet))
         {
             BuildShiftTable(worksheetPart, ssItems, externalDataContext)
-                .WithTables(worksheetPart);
+                .WithTables(worksheetPart)
+                .WithPivotTables(worksheetPart);
         }
     }
 
@@ -51,7 +52,8 @@ public class ProcessingContext
                         if (referenceData.PlaceHolderType.Equals("Column", StringComparison.CurrentCultureIgnoreCase))
                         {
                             var values = (List<string>)referenceData.Value;
-                            shiftTable.Add(new RectCell(cell.CellReference.Value).ShiftAndGet(1, 0), new ShiftInfo(values.Count-1, 0));
+                            shiftTable.Add(new RectCell(cell.CellReference.Value)
+                                .ShiftAndGet(1, 0), new ShiftInfo(values.Count-1, 0));
                         }
                     }
                 }
@@ -87,6 +89,14 @@ public class ProcessingContext
                     : new ShiftInfo(max-r, 0);
             }
         }
+        return this;
+    }
+    
+    private ProcessingContext WithPivotTables((string, WorksheetPart) worksheetPart)
+    {
+        //TODO: Get the data source range(worksheetSource in pivot cache part).
+        //TODO: Check unique values in rows and number of variables in columns to determine the height of pivot table 
+        //TODO: update the shift table
         return this;
     }
     

@@ -214,7 +214,7 @@ class PresentationInteropManager extends OfficeInteropManager {
   }
 }
 
-const officeInteropManager = (() => {
+const officeInteropManager = () => {
   const applicationType = Office.context.host;
   switch (applicationType) {
     case Office.HostType.Word:
@@ -227,6 +227,6 @@ const officeInteropManager = (() => {
       console.error("Unsupported Office application");
       throw new Error("Unsupported Office application");
   }
-})();
+};
 
 export default officeInteropManager;

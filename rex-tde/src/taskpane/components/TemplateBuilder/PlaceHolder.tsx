@@ -28,8 +28,8 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
   const selectedPlaceholders = useSelector(allPlaceholders);
 
   const handleSubmit = (placeholderName, action) => {
-    if (action === "paste") OfficeInteropManager.addTextInTemplate(placeholderName);
-    else if (action === "copy") OfficeInteropManager.copyTextToClipboard(placeholderName);
+    if (action === "paste") OfficeInteropManager().addTextInTemplate(placeholderName);
+    else if (action === "copy") OfficeInteropManager().copyTextToClipboard(placeholderName);
   };
 
   const card = (pl: PlaceholderType) => {
