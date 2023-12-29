@@ -25,7 +25,7 @@ public class ProcessingContext
         {
             BuildShiftTable(worksheetPart, ssItems, externalDataContext)
                 .WithTables(worksheetPart)
-                .WithPivotTables(worksheetPart);
+                .WithPivotTables(worksheetPart, externalDataContext);
         }
     }
 
@@ -38,6 +38,7 @@ public class ProcessingContext
         {
             var cells = sheetData.Elements<Row>()
                 .SelectMany(row => row.Elements<Cell>())
+                .Where(c=> IncludeInShiftTable(worksheetPart.Item2, c))
                 .OrderBy<Cell, Cell>(c=>c, new CellComparer());
             foreach (var cell in cells)
             {
@@ -62,7 +63,20 @@ public class ProcessingContext
         _shiftTables.Add(worksheetPart.Item1, shiftTable);
         return this;
     }
-    
+
+    private bool IncludeInShiftTable(WorksheetPart worksheetPart, Cell cell)
+    {
+        foreach (var tableDefinition in worksheetPart.GetPartsOfType<PivotTablePart>())
+        {
+            var rectCellRange = new RectCellRange(tableDefinition.PivotTableDefinition.Location.Reference);
+            if (rectCellRange.Contains(new RectCell(cell.CellReference.Value)))
+            {
+                return false;
+            }
+        }
+        return true;
+    }
+
     private ProcessingContext WithTables((string, WorksheetPart) worksheetPart)
     {
         var sheetName = worksheetPart.Item1;
@@ -92,11 +106,10 @@ public class ProcessingContext
         return this;
     }
     
-    private ProcessingContext WithPivotTables((string, WorksheetPart) worksheetPart)
+    private ProcessingContext WithPivotTables((string, WorksheetPart) worksheetPart,
+        ExternalDataContext externalDataContext)
     {
-        //TODO: Get the data source range(worksheetSource in pivot cache part).
-        //TODO: Check unique values in rows and number of variables in columns to determine the height of pivot table 
-        //TODO: update the shift table
+        //TODO: to calculate the width and height of the pivot table using the unique values from externalDatContext
         return this;
     }
     

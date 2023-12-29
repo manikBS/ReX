@@ -2,9 +2,9 @@
 
 namespace ReXReportBuilder.Core.SheetML;
 
-public class TableResolver
+public class TableResolver: MSObjectResolver<SpreadsheetDocument>
 {
-    public void FindAndReplace(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         SharedStringTablePart s = spreadsheetDocument.WorkbookPart!.SharedStringTablePart!;
         foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheetDocument))

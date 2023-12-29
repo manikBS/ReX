@@ -5,9 +5,9 @@ using System.Text.RegularExpressions;
 
 namespace ReXReportBuilder.Core.SheetML;
 
-public class WorksheetPartResolver
+public class WorksheetPartResolver: MSObjectResolver<SpreadsheetDocument>
 {
-    public void FindAndReplace(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         var ssItems = SheetUtils.GetSharedStringItems(spreadsheetDocument);
         foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheetDocument))
@@ -19,14 +19,15 @@ public class WorksheetPartResolver
                 switch (sheetEle)
                 {
                     case SheetData sheetData:
-                        SheetDataResolver(sheetName, sheetData, ssItems, externalDataContext, processingContext);
+                        SheetDataResolver(sheetName, sheetData, worksheetPart.Item2.GetPartsOfType<PivotTablePart>(), ssItems, externalDataContext, processingContext);
                         break;
                 }
             }
         }
     }
 
-    private void SheetDataResolver(string sheetName, SheetData sheetData, IEnumerable<SharedStringItem> ssItems,
+    private void SheetDataResolver(string sheetName, SheetData sheetData, IEnumerable<PivotTablePart> pivotTableParts,
+        IEnumerable<SharedStringItem> ssItems,
         ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         var rowDict = sheetData.Elements<Row>().Select(r=>(Row)r.Clone()).Select(r=>
@@ -37,6 +38,7 @@ public class WorksheetPartResolver
             .ToDictionary(r => (int)r.RowIndex!.Value, r => r);
         
         var cells = sheetData.Elements<Row>().SelectMany(row => row.Elements<Cell>())
+            .Where(c=> ExcludeFromResolve(pivotTableParts, c))
             .OrderBy<Cell, Cell>(c=>c, new RowOrderComparators.CellComparer());
         
         var modifiedCells = new List<Cell>();
@@ -117,6 +119,19 @@ public class WorksheetPartResolver
             sheetData.AppendChild(entry.Value);
         }
 
+    }
+
+    private bool ExcludeFromResolve(IEnumerable<PivotTablePart> pivotTableParts, Cell cell)
+    {
+        foreach (var tableDefinition in pivotTableParts)
+        {
+            var rectCellRange = new RectCellRange(tableDefinition.PivotTableDefinition.Location.Reference);
+            if (rectCellRange.Contains(new RectCell(cell.CellReference.Value)))
+            {
+                return false;
+            }
+        }
+        return true;
     }
 
     private Cell ChangeCellFormula(string sheetName, Cell cell, ProcessingContext processingContext)
