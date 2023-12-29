@@ -103,4 +103,10 @@ public class RectCellRange
     }
     
     public string ToFStr() => tl.ToFStr() + ":" + br.ToFStr();
+
+    public bool Contains(RectCell rc)
+    {
+        return (rc.Val.Item1 >= tl.Val.Item1 && rc.Val.Item1 <= br.Val.Item1) &&
+               (rc.Val.Item2 >= tl.Val.Item2 && rc.Val.Item2 <= br.Val.Item2);
+    }
 }

@@ -1,9 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Xml;
-using System.Xml.Serialization;
-using DocumentFormat.OpenXml.Packaging;
+﻿using System.Xml.Serialization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 
@@ -50,18 +45,24 @@ public class ExternalDataContext
         _externalData = dataObject;
         _contextMetaData = JsonConvert.DeserializeObject<List<ReferenceData>>(placeholders.ToString()) ??
                            new List<ReferenceData>();
+        //Validate();
     }
 
+    public List<string> Validate()
+    {
+        throw new NotImplementedException();
+    }
+    
     public ReferenceData GetReferenceData(string placeHolder)
     {
         placeHolder = PlaceholderParser.TrimPlaceHolder(placeHolder);
         ReferenceData? referenceData = _contextMetaData.Find(r => r.Name.Equals(placeHolder));
         IEnumerable<JToken> result = _externalData.SelectTokens(referenceData.Path.Split("$.")[1]);
 
-        if(referenceData.PlaceHolderType.Equals("Single Value", StringComparison.CurrentCultureIgnoreCase))
+        if(referenceData.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
         {
             referenceData.Value = result.First().ToString();
-        }else if (referenceData.PlaceHolderType.Equals("Column", StringComparison.CurrentCultureIgnoreCase))
+        }else if (referenceData.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
         {
             referenceData.Value = result.Select(r=>(string)r).ToList();
         }
