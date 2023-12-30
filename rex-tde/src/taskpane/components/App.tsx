@@ -7,7 +7,6 @@ import TemplateBuilder from "./TemplateBuilder";
 import { Modes, appMode } from "./../../stateManagement/modeSlice";
 import { useSelector } from "react-redux";
 import Templates from "./Templates";
-import { Utilities, HostType, PlatformType } from '@microsoft/office-js-helpers';
 
 export interface AppProps {
   title: string;
@@ -31,7 +30,7 @@ const App: React.FC<AppProps> = (props) => {
     return (
       <Progress
         title={title}
-        logo={require("./../../../assets/icon-16.png")}
+        logo={require("./../../../assets/logo-16.png")}
         message="Please sideload your addin to see app body."
       />
     );
