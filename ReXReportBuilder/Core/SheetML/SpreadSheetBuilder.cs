@@ -5,8 +5,7 @@ namespace ReXReportBuilder.Core.SheetML;
 
 public class SpreadSheetBuilder : OfficeReportBuilder
 {
-    public SpreadSheetBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage) : base(
-        externalDataContext, openXmlPackage)
+    public SpreadSheetBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage) : base(externalDataContext, openXmlPackage)
     {
     }
 
