@@ -13,9 +13,11 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddDbContext<ReportDbContext>(
-    optionsBuilder => optionsBuilder.UseNpgsql(builder.Configuration["databaseConnStr"])
-    );
+//Need to update this part, upon some db changes
+
+//builder.Services.AddDbContext<ReportDbContext>(
+//    optionsBuilder => optionsBuilder.UseNpgsql(builder.Configuration["databaseConnStr"])
+//    );
 
 builder.Services.AddCors(); 
 
