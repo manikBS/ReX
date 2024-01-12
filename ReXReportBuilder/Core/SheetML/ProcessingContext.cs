@@ -1,4 +1,5 @@
 ﻿using System.Collections.Immutable;
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using static ReXReportBuilder.Core.SheetML.RowOrderComparators;
@@ -110,7 +111,128 @@ public class ProcessingContext
         ExternalDataContext externalDataContext)
     {
         //TODO: to calculate the width and height of the pivot table using the unique values from externalDatContext
+        var sheetName = worksheetPart.Item1;
+        foreach (var pivotTablePart in worksheetPart.Item2.PivotTableParts)
+        {
+            var rowFields = pivotTablePart.PivotTableDefinition.RowFields!;
+            var rowIndices = rowFields.Descendants<Field>().Select(field =>
+            {
+                var indexStr = field.GetAttributes().First(att => att.LocalName.Equals("x")).Value!;
+                return Int32.Parse(indexStr);
+            });
+            
+            var colFields = pivotTablePart.PivotTableDefinition.ColumnFields!;
+            var colIndices = colFields.Descendants<Field>().Select(field =>
+            {
+                var indexStr = field.GetAttributes().First(att => att.LocalName.Equals("x")).Value!;
+                return Int32.Parse(indexStr);
+            });
+            
+            var cacheDefinition = pivotTablePart.PivotTableCacheDefinitionPart?.PivotCacheDefinition!;
+            var cacheFields = cacheDefinition.CacheFields;
+            
+            var rowList = new List<List<string>>();
+            foreach (var row in rowIndices)
+            {
+                var cacheField = cacheFields!.Descendants<CacheField>().ElementAt(row);
+                var rowValues = cacheField.SharedItems.Descendants()
+                    .SelectMany<OpenXmlElement, string>(item =>
+                    {
+                        return item switch
+                        {
+                            NumberItem numberItem => new[] { $"<{numberItem.Val}>" },
+                            StringItem stringItem => GetRexDataToReplace(stringItem.Val!.ToString()!, externalDataContext),
+                            _ => Enumerable.Empty<string>()
+                        };
+                    }).ToList();
+                rowList.Add(rowValues);
+            }
+
+            var colList = new List<List<string>>();
+            foreach (var col in colIndices)
+            {
+                var cacheField = cacheFields!.Descendants<CacheField>().ElementAt(col);
+                var colValues = cacheField.SharedItems.Descendants()
+                    .SelectMany<OpenXmlElement, string>(item =>
+                    {
+                        return item switch
+                        {
+                            NumberItem numberItem => new[] { $"<{numberItem.Val}>" },
+                            StringItem stringItem => GetRexDataToReplace(stringItem.Val!.ToString()!, externalDataContext),
+                            _ => Enumerable.Empty<string>()
+                        };
+                    }).ToList();
+                colList.Add(colValues);
+            }
+
+            var pivotTableRange = new RectCellRange(pivotTablePart.PivotTableDefinition.Location.Reference.ToString());
+            
+            var max = pivotTableRange.GetTableHeaderCells().Max(hc => GetDownShift(sheetName, hc));
+            foreach (var tableHeaderCell in pivotTableRange.GetTableHeaderCells())
+            {
+                var key = tableHeaderCell;
+                var r = GetDownShift(sheetName, tableHeaderCell);
+                _shiftTables[sheetName][key] = _shiftTables[sheetName].TryGetValue(key, out var k)
+                    ? new ShiftInfo(k.Down + max-r, k.Left)
+                    : new ShiftInfo(max-r, 0);
+            }
+
+            max = CountPivotFields(rowList) + 3 + colList.Count - 1;
+            //pivotTableRange.GetTableBottomCells().Max(hc => GetDownShift(sheetName, hc.ShiftAndGet(1,0)));
+            foreach (var tableBottomCell in pivotTableRange.GetTableBottomCells())
+            {
+                var key = tableBottomCell.ShiftAndGet(1,0);
+                var r = pivotTableRange.Br.Val.Item2 - pivotTableRange.Tl.Val.Item2;
+                _shiftTables[sheetName][key] = _shiftTables[sheetName].TryGetValue(key, out var k)
+                    ? new ShiftInfo(k.Down + max-r, k.Left)
+                    : new ShiftInfo(max-r, 0);
+            }
+        }
+
         return this;
+    }
+
+    private List<string> GetRexDataToReplace(string valToReplace, ExternalDataContext externalDataContext)
+    {
+        if (PlaceholderParser.CheckValidParser(valToReplace))
+        {
+            var reference = externalDataContext.GetReferenceData(valToReplace);
+            if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
+            {
+                return new List<string>() { $"<{reference.Value}>" };
+            }
+            else if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
+            {
+                return ((List<string>)reference.Value).Select(s=>$"<{s}>").ToList();
+            }
+        }
+        else
+        {
+            return new List<string>() { $"<{valToReplace}>" };
+        }
+
+        return new List<string>();
+    }
+
+    private int CountPivotFields(List<List<string>> fieldValues)
+    {
+        int count = 0;
+        List<string> a = new List<string>();
+        foreach (var rvals in fieldValues)
+        {
+            if (!a.Any())
+            {
+                count += rvals.Distinct().Count();
+                a = rvals;
+            }
+            else
+            {
+                a = rvals.Zip(a, (x, y) => x + y).ToList();
+                count += a.Distinct().Count();
+            }
+        }
+
+        return count;
     }
     
     private Dictionary<string, RectCellRange> GetTableRefDictonary(WorksheetPart worksheetPart)

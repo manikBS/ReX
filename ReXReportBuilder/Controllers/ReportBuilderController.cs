@@ -42,4 +42,41 @@ public class ReportBuilderController : ControllerBase
             FileDownloadName = "example.xlsx" 
         };
     }
+    
+
+    [HttpGet("g")]
+    public void g()
+        {
+            // Example with 4 lists, you can add more lists as needed
+            List<string> list1 = new List<string> { "3", "4", "12", "3", "4", "5", "6", "8", "0" };
+            List<string> list2 = new List<string> { "5", "12", "3", "4", "5", "6", "8", "0", "7" };
+
+            List<List<string>> allLists = new List<List<string>> { list1, list2};
+
+
+            CountPivotFields(allLists);
+
+        }
+    
+    private static int CountPivotFields(List<List<string>> fieldValues)
+    {
+        int count = 0;
+        List<string> a = new List<string>();
+        foreach (var rvals in fieldValues)
+        {
+            if (!a.Any())
+            {
+                count += rvals.Distinct().Count();
+                a = rvals;
+            }
+            else
+            {
+                a = rvals.Zip(a, (x, y) => x + y).ToList();
+                count += a.Distinct().Count();
+            }
+        }
+
+        return count;
+    }
 }
+

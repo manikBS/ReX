@@ -13,16 +13,18 @@ public class PivotTableResolver : MSObjectResolver<SpreadsheetDocument>
         {
             foreach (var pivotTablePart in worksheetPart.Item2.PivotTableParts)
             {
-                var cacheSource = pivotTablePart.PivotTableCacheDefinitionPart?.PivotCacheDefinition.CacheSource;
-
-                if (cacheSource?.Type == SourceValues.Worksheet)
+                var cacheDefinition = pivotTablePart.PivotTableCacheDefinitionPart?.PivotCacheDefinition;
+                if (cacheDefinition.CacheSource?.Type != null &&
+                    cacheDefinition.CacheSource?.Type == SourceValues.Worksheet)
                 {
-                    var worksheetSource = cacheSource.WorksheetSource!;
-
+                    var worksheetSource = cacheDefinition.CacheSource.WorksheetSource!;
                     worksheetSource.Reference = new StringValue(processingContext.ModifyRange(
-                        worksheetSource.Sheet.Value, 
-                        worksheetSource.Reference.Value));
+                        worksheetSource.Sheet.Value, worksheetSource.Reference.Value));
                 }
+
+                pivotTablePart.PivotTableDefinition.Location.Reference = new StringValue(
+                    processingContext.ModifyRange(worksheetPart.Item1, 
+                        pivotTablePart.PivotTableDefinition.Location.Reference.ToString()));
             }
         }
     }
