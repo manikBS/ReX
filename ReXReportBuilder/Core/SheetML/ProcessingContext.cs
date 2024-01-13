@@ -1,4 +1,5 @@
-﻿using System.Collections.Immutable;
+﻿using System.Collections;
+using System.Collections.Immutable;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
@@ -25,8 +26,7 @@ public class ProcessingContext
         foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheet))
         {
             BuildShiftTable(worksheetPart, ssItems, externalDataContext)
-                .WithTables(worksheetPart)
-                .WithPivotTables(worksheetPart, externalDataContext);
+                .WithTables(worksheetPart, externalDataContext);
         }
     }
 
@@ -78,43 +78,55 @@ public class ProcessingContext
         return true;
     }
 
-    private ProcessingContext WithTables((string, WorksheetPart) worksheetPart)
+    private ProcessingContext WithTables((string, WorksheetPart) worksheetPart, ExternalDataContext externalDataContext)
     {
         var sheetName = worksheetPart.Item1;
-        var tableRefDict = GetTableRefDictonary(worksheetPart.Item2);
-        foreach (var tableRange in tableRefDict.Values.ToImmutableSortedSet(new RangeComparer()))
+        var tableRefList = GetTableRefList(worksheetPart.Item2);
+        foreach (var table in tableRefList.OrderBy(item => item.Item2, new RangeComparer()))
         {
-            var max = tableRange.GetTableHeaderCells().Max(hc => GetDownShift(sheetName, hc));
-            foreach (var tableHeaderCell in tableRange.GetTableHeaderCells())
+            switch (table.Item1)
             {
-                var key = tableHeaderCell;
-                var r = GetDownShift(sheetName, tableHeaderCell);
-                _shiftTables[sheetName][key] = _shiftTables[sheetName].TryGetValue(key, out var k)
-                    ? new ShiftInfo(k.Down + max-r, k.Left)
-                    : new ShiftInfo(max-r, 0);
-            }
-        
-            max = tableRange.GetTableBottomCells().Max(hc => GetDownShift(sheetName, hc.ShiftAndGet(1,0)));
-            foreach (var tableBottomCell in tableRange.GetTableBottomCells())
-            {
-                var key = tableBottomCell.ShiftAndGet(1,0);
-                var r = GetDownShift(sheetName, key);
-                _shiftTables[sheetName][key] = _shiftTables[sheetName].TryGetValue(key, out var k)
-                    ? new ShiftInfo(k.Down + max-r, k.Left)
-                    : new ShiftInfo(max-r, 0);
+                case "TABLE":
+                    ShiftForTables(table, sheetName, externalDataContext);
+                    break;
+                case "PIVOT_TABLE":
+                    ShiftForPivotTables(table, sheetName, externalDataContext);
+                    break;
             }
         }
         return this;
     }
-    
-    private ProcessingContext WithPivotTables((string, WorksheetPart) worksheetPart,
+
+    private void ShiftForTables((string, RectCellRange, OpenXmlPart) table, string sheetName,
         ExternalDataContext externalDataContext)
     {
-        //TODO: to calculate the width and height of the pivot table using the unique values from externalDatContext
-        var sheetName = worksheetPart.Item1;
-        foreach (var pivotTablePart in worksheetPart.Item2.PivotTableParts)
+        var tableRange = table.Item2; 
+        var max = tableRange.GetTableHeaderCells().Max(hc => GetDownShift(sheetName, hc));
+        foreach (var tableHeaderCell in tableRange.GetTableHeaderCells())
         {
-            var rowFields = pivotTablePart.PivotTableDefinition.RowFields!;
+            var key = tableHeaderCell;
+            var r = GetDownShift(sheetName, tableHeaderCell);
+            _shiftTables[sheetName][key] = _shiftTables[sheetName].TryGetValue(key, out var k)
+                ? new ShiftInfo(k.Down + max-r, k.Left)
+                : new ShiftInfo(max-r, 0);
+        }
+        
+        max = tableRange.GetTableBottomCells().Max(hc => GetDownShift(sheetName, hc.ShiftAndGet(1,0)));
+        foreach (var tableBottomCell in tableRange.GetTableBottomCells())
+        {
+            var key = tableBottomCell.ShiftAndGet(1,0);
+            var r = GetDownShift(sheetName, key);
+            _shiftTables[sheetName][key] = _shiftTables[sheetName].TryGetValue(key, out var k)
+                ? new ShiftInfo(k.Down + max-r, k.Left)
+                : new ShiftInfo(max-r, 0);
+        }
+    }
+    
+    private void ShiftForPivotTables((string, RectCellRange, OpenXmlPart) table, string sheetName,
+        ExternalDataContext externalDataContext)
+    {
+        var pivotTablePart = (PivotTablePart)table.Item3;
+        var rowFields = pivotTablePart.PivotTableDefinition.RowFields!;
             var rowIndices = rowFields.Descendants<Field>().Select(field =>
             {
                 var indexStr = field.GetAttributes().First(att => att.LocalName.Equals("x")).Value!;
@@ -166,9 +178,10 @@ public class ProcessingContext
             }
 
             var pivotTableRange = new RectCellRange(pivotTablePart.PivotTableDefinition.Location.Reference.ToString());
-            
-            var max = pivotTableRange.GetTableHeaderCells().Max(hc => GetDownShift(sheetName, hc));
-            foreach (var tableHeaderCell in pivotTableRange.GetTableHeaderCells())
+
+            var leftExt = CountPivotFields(colList)+2 - (pivotTableRange.Br.Val.Item1 - pivotTableRange.Tl.Val.Item1+1);
+            var max = pivotTableRange.GetTableHeaderCells(leftExt).Max(hc => GetDownShift(sheetName, hc));
+            foreach (var tableHeaderCell in pivotTableRange.GetTableHeaderCells(leftExt))
             {
                 var key = tableHeaderCell;
                 var r = GetDownShift(sheetName, tableHeaderCell);
@@ -178,18 +191,14 @@ public class ProcessingContext
             }
 
             max = CountPivotFields(rowList) + 3 + colList.Count - 1;
-            //pivotTableRange.GetTableBottomCells().Max(hc => GetDownShift(sheetName, hc.ShiftAndGet(1,0)));
-            foreach (var tableBottomCell in pivotTableRange.GetTableBottomCells())
+            foreach (var tableBottomCell in pivotTableRange.GetTableBottomCells(leftExt))
             {
                 var key = tableBottomCell.ShiftAndGet(1,0);
                 var r = pivotTableRange.Br.Val.Item2 - pivotTableRange.Tl.Val.Item2;
                 _shiftTables[sheetName][key] = _shiftTables[sheetName].TryGetValue(key, out var k)
                     ? new ShiftInfo(k.Down + max-r, k.Left)
                     : new ShiftInfo(max-r, 0);
-            }
-        }
-
-        return this;
+            }    
     }
 
     private List<string> GetRexDataToReplace(string valToReplace, ExternalDataContext externalDataContext)
@@ -235,22 +244,37 @@ public class ProcessingContext
         return count;
     }
     
-    private Dictionary<string, RectCellRange> GetTableRefDictonary(WorksheetPart worksheetPart)
+    private List<(string, RectCellRange, OpenXmlPart)> GetTableRefList(WorksheetPart worksheetPart)
     {
-        var tableRefDict = new Dictionary<string, RectCellRange>();
+        List<(string, RectCellRange, OpenXmlPart)> tableRefList = new List<(string, RectCellRange, OpenXmlPart)>();
         foreach (var tableDefinition in worksheetPart.GetPartsOfType<TableDefinitionPart>())
         {
             var refString = tableDefinition.Table.GetAttributes()
                 .Where(attr => attr.LocalName.Equals("ref"))
                 .Select(attr=>attr.Value!.Split(":"))
                 .First();
-            tableRefDict.Add(tableDefinition.Uri.ToString(), new RectCellRange(refString[0], refString[1]));
+            tableRefList.Add(("TABLE", new RectCellRange(refString[0], refString[1]), tableDefinition));
+        }
+        
+        foreach (var pivotTablePart in worksheetPart.GetPartsOfType<PivotTablePart>())
+        {
+            var tableDefinition = pivotTablePart.PivotTableDefinition;
+            var refString = tableDefinition.Location.Reference.ToString().Split(":");
+            tableRefList.Add(("PIVOT_TABLE", new RectCellRange(refString[0], refString[1]), pivotTablePart));
         }
 
-        return tableRefDict;
+        return tableRefList;
     }
     
     public int GetDownShift(string sheet, RectCell hc)
+    {
+        return Enumerable.Range(1, hc.Val.Item2)
+            .Select(itr => new RectCell(hc.Val.Item1, itr))
+            .Where(c => _shiftTables[sheet].ContainsKey(c))
+            .Sum(c => _shiftTables[sheet][c].Down);
+    }
+    
+    public int GetLeftShift(string sheet, RectCell hc)
     {
         return Enumerable.Range(1, hc.Val.Item2)
             .Select(itr => new RectCell(hc.Val.Item1, itr))

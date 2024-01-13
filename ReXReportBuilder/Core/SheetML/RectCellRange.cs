@@ -76,9 +76,9 @@ public class RectCellRange
         set => br = value;
     }
 
-    public IEnumerable<RectCell> GetTableHeaderCells()
+    public IEnumerable<RectCell> GetTableHeaderCells(int extend=0)
     {
-        return Enumerable.Range(tl.Val.Item1, br.Val.Item1 - tl.Val.Item1 + 1)
+        return Enumerable.Range(tl.Val.Item1, br.Val.Item1 - tl.Val.Item1 + extend + 1)
             .Select(itr => new RectCell(itr, tl.Val.Item2))
             .ToList();
     }
@@ -90,9 +90,9 @@ public class RectCellRange
             .ToList();
     }
     
-    public IEnumerable<RectCell> GetTableBottomCells()
+    public IEnumerable<RectCell> GetTableBottomCells(int extend=0)
     {
-        return Enumerable.Range(tl.Val.Item1, br.Val.Item1 - tl.Val.Item1 + 1)
+        return Enumerable.Range(tl.Val.Item1, br.Val.Item1 - tl.Val.Item1 + extend + 1)
             .Select(itr => new RectCell(itr, br.Val.Item2))
             .ToList();
     }
