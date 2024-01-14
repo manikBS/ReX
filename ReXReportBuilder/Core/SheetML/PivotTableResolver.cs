@@ -28,4 +28,16 @@ public class PivotTableResolver : MSObjectResolver<SpreadsheetDocument>
             }
         }
     }
+    
+    public static bool IsCellPartOfPivotTable(WorksheetPart worksheetPart, Cell cell)
+    {
+        return IsCellPartOfPivotTable(worksheetPart.GetPartsOfType<PivotTablePart>(), cell);
+    }
+    
+    public static bool IsCellPartOfPivotTable(IEnumerable<PivotTablePart> pivotTableParts, Cell cell)
+    {
+        return pivotTableParts
+            .Select(tableDefinition => new RectCellRange(tableDefinition.PivotTableDefinition.Location.Reference))
+            .All(rectCellRange => !rectCellRange.Contains(new RectCell(cell.CellReference!.Value!)));
+    }
 }
