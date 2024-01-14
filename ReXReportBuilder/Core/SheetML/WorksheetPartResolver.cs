@@ -5,9 +5,9 @@ using System.Text.RegularExpressions;
 
 namespace ReXReportBuilder.Core.SheetML;
 
-public class WorksheetPartResolver
+public class WorksheetPartResolver: MSObjectResolver<SpreadsheetDocument>
 {
-    public void FindAndReplace(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         var ssItems = SheetUtils.GetSharedStringItems(spreadsheetDocument);
         foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheetDocument))
@@ -19,14 +19,15 @@ public class WorksheetPartResolver
                 switch (sheetEle)
                 {
                     case SheetData sheetData:
-                        SheetDataResolver(sheetName, sheetData, ssItems, externalDataContext, processingContext);
+                        SheetDataResolver(sheetName, sheetData, worksheetPart.Item2.GetPartsOfType<PivotTablePart>(), ssItems, externalDataContext, processingContext);
                         break;
                 }
             }
         }
     }
 
-    private void SheetDataResolver(string sheetName, SheetData sheetData, IEnumerable<SharedStringItem> ssItems,
+    private void SheetDataResolver(string sheetName, SheetData sheetData, IEnumerable<PivotTablePart> pivotTableParts,
+        IEnumerable<SharedStringItem> ssItems,
         ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         var rowDict = sheetData.Elements<Row>().Select(r=>(Row)r.Clone()).Select(r=>
@@ -37,11 +38,14 @@ public class WorksheetPartResolver
             .ToDictionary(r => (int)r.RowIndex!.Value, r => r);
         
         var cells = sheetData.Elements<Row>().SelectMany(row => row.Elements<Cell>())
-            .OrderBy<Cell, Cell>(c=>c, new RowOrderComparators.CellComparer());
+            .Where(c=> ShouldIncludeForResolution(pivotTableParts, c))
+            .OrderBy<Cell, Cell>(c=>c, new RexOrderComparators.CellComparer());
         
         var modifiedCells = new List<Cell>();
         foreach (var c in cells)
         {
+            var currCellRef = new RectCell(c.CellReference.Value);
+            var (down, left) = processingContext.GetShift(sheetName, currCellRef);
             if (c.DataType != null && c.DataType == CellValues.SharedString)
             {
                 var i = ssItems.Skip(Convert.ToInt32(c.CellValue.Text)).First();
@@ -51,25 +55,19 @@ public class WorksheetPartResolver
                     var reference = externalDataContext.GetReferenceData(valToReplace);
                     if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
                     {
-                        var currCellRef = new RectCell(c.CellReference.Value);
-                        var down = processingContext.GetDownShift(sheetName, currCellRef);
                         modifiedCells.Add(CreateCell(c, (string)reference.Value, reference.ToDataType, 
-                            reference.DataType, currCellRef.ShiftAndGet(down,0)));
+                            reference.DataType, currCellRef.ShiftAndGet(down,left)));
                     }
                     else if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
                     {
                         List<string> vals = (List<string>)reference.Value;
-                        var currCellRef = new RectCell(c.CellReference.Value);
-                        var down = processingContext.GetDownShift(sheetName, currCellRef);
                         modifiedCells.AddRange(vals.Select((val, k) =>
-                            CreateCell(c, val, reference.ToDataType, reference.DataType, currCellRef.ShiftAndGet(down + k, 0))));
+                            CreateCell(c, val, reference.ToDataType, reference.DataType, currCellRef.ShiftAndGet(down + k, left))));
                     }
                 }
                 else
                 {
-                    var currCellRef = new RectCell(c.CellReference.Value);
-                    var down = processingContext.GetDownShift(sheetName, currCellRef);
-                    var d = ChangeCellReference(c, currCellRef.ShiftAndGet(down, 0));
+                    var d = ChangeCellReference(c, currCellRef.ShiftAndGet(down, left));
                     if (d.CellFormula != null)
                     {
                         d = ChangeCellFormula(sheetName, d, processingContext);
@@ -79,9 +77,7 @@ public class WorksheetPartResolver
             }
             else
             {
-                var currCellRef = new RectCell(c.CellReference.Value);
-                var down = processingContext.GetDownShift(sheetName, currCellRef);
-                var d = ChangeCellReference(c, currCellRef.ShiftAndGet(down, 0));
+                var d = ChangeCellReference(c, currCellRef.ShiftAndGet(down, left));
                 if (d.CellFormula != null)
                 {
                     d = ChangeCellFormula(sheetName, d, processingContext);
@@ -119,12 +115,21 @@ public class WorksheetPartResolver
 
     }
 
+    private bool ShouldIncludeForResolution(IEnumerable<PivotTablePart> pivotTableParts, Cell cell)
+    {
+        return PivotTableResolver.IsCellPartOfPivotTable(pivotTableParts, cell);
+    }
+
     private Cell ChangeCellFormula(string sheetName, Cell cell, ProcessingContext processingContext)
     {
         cell.CellFormula = new CellFormula(Regex.Replace(cell.CellFormula.InnerText, 
             @"([a-zA-Z]+\d+)",
-            match => new RectCell(match.Value)
-                .ShiftAndGet(processingContext.GetDownShift(sheetName, new RectCell(match.ToString())), 0).ToStr()));
+            match =>
+            {
+                var (down, left) = processingContext.GetShift(sheetName, new RectCell(match.ToString()));
+                return new RectCell(match.Value)
+                    .ShiftAndGet( down, left).ToStr();
+            }));
         
         cell.CellFormula.CalculateCell = true;
         cell.CellValue = null;
@@ -168,20 +173,5 @@ public class WorksheetPartResolver
             }
         }
         return c;
-    }
-    
-    private Dictionary<string, RectCellRange> GetTableRefDictonary(WorksheetPart worksheetPart)
-    {
-        Dictionary<string, RectCellRange> tableRefDict = new Dictionary<string, RectCellRange>();
-        foreach (var tableDefinition in worksheetPart.GetPartsOfType<TableDefinitionPart>())
-        {
-            string[] refString = tableDefinition.Table.GetAttributes()
-                .Where(attr => attr.LocalName.Equals("ref"))
-                .Select(attr=>attr.Value!.Split(":"))
-                .First();
-            tableRefDict.Add(tableDefinition.Uri.ToString(), new RectCellRange(refString[0], refString[1]));
-        }
-
-        return tableRefDict;
     }
 }

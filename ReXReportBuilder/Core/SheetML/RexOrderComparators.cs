@@ -2,7 +2,7 @@
 
 namespace ReXReportBuilder.Core.SheetML;
 
-public abstract class RowOrderComparators
+public abstract class RexOrderComparators
 {
     public class RangeComparer : IComparer<RectCellRange>
     {

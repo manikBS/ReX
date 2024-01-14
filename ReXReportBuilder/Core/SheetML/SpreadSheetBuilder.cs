@@ -22,13 +22,16 @@ public class SpreadSheetBuilder : OfficeReportBuilder
         processingContext.Initialise(spreadsheetDocument, ExternalDataContext);
 
         WorksheetPartResolver worksheetPartResolver = new WorksheetPartResolver();
-        worksheetPartResolver.FindAndReplace(spreadsheetDocument, ExternalDataContext, processingContext);
+        worksheetPartResolver.Resolve(spreadsheetDocument, ExternalDataContext, processingContext);
         
         TableResolver tableResolver = new TableResolver();
-        tableResolver.FindAndReplace(spreadsheetDocument, ExternalDataContext, processingContext);
+        tableResolver.Resolve(spreadsheetDocument, ExternalDataContext, processingContext);
+        
+        PivotTableResolver pivotTableResolver = new PivotTableResolver();
+        pivotTableResolver.Resolve(spreadsheetDocument, ExternalDataContext, processingContext);
         
         ChartResolver chartResolver = new ChartResolver();
-        chartResolver.FindAndReplace(spreadsheetDocument, ExternalDataContext, processingContext);
+        chartResolver.Resolve(spreadsheetDocument, ExternalDataContext, processingContext);
 
         spreadsheetDocument.WorkbookPart!.DeletePart(spreadsheetDocument.WorkbookPart.CalculationChainPart!);
         

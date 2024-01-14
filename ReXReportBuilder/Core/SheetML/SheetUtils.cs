@@ -24,4 +24,26 @@ public static class SheetUtils
             yield return (sheetName, worksheetPart)!;
         }
     }
+    
+    public static List<(string, RectCellRange, OpenXmlPart)> GetTableRefList(WorksheetPart worksheetPart)
+    {
+        List<(string, RectCellRange, OpenXmlPart)> tableRefList = new List<(string, RectCellRange, OpenXmlPart)>();
+        foreach (var tableDefinition in worksheetPart.GetPartsOfType<TableDefinitionPart>())
+        {
+            var refString = tableDefinition.Table.GetAttributes()
+                .Where(attr => attr.LocalName.Equals("ref"))
+                .Select(attr=>attr.Value!.Split(":"))
+                .First();
+            tableRefList.Add((Constants.Table, new RectCellRange(refString[0], refString[1]), tableDefinition));
+        }
+        
+        foreach (var pivotTablePart in worksheetPart.GetPartsOfType<PivotTablePart>())
+        {
+            var tableDefinition = pivotTablePart.PivotTableDefinition;
+            var refString = tableDefinition.Location.Reference.ToString().Split(":");
+            tableRefList.Add((Constants.PivotTable, new RectCellRange(refString[0], refString[1]), pivotTablePart));
+        }
+
+        return tableRefList;
+    }
 }

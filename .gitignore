@@ -7,4 +7,5 @@ riderModule.iml
 */.vscode/*
 node_modules/
 .vs
+.git/*
 dist/

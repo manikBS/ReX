@@ -47,7 +47,7 @@ public class RectCell
     }
 }
 
-public class RectCellRange
+public class RectCellRange : ICloneable
 {
     private RectCell tl;
     private RectCell br;
@@ -76,25 +76,42 @@ public class RectCellRange
         set => br = value;
     }
 
-    public IEnumerable<RectCell> GetTableHeaderCells()
+    public IEnumerable<RectCell> GetTableHeaderCells(int extend=0)
     {
-        return Enumerable.Range(tl.Val.Item1, br.Val.Item1 - tl.Val.Item1 + 1)
+        return Enumerable.Range(tl.Val.Item1, br.Val.Item1 - tl.Val.Item1 + extend + 1)
             .Select(itr => new RectCell(itr, tl.Val.Item2))
             .ToList();
     }
-    
-    public IEnumerable<RectCell> GetTableLeftCells()
+
+    public IEnumerable<RectCell> GetTableBottomCells(int extend=0)
     {
-        return Enumerable.Range(tl.Val.Item2, br.Val.Item2 - tl.Val.Item2 + 1)
+        return Enumerable.Range(tl.Val.Item1, br.Val.Item1 - tl.Val.Item1 + extend + 1)
+            .Select(itr => new RectCell(itr, br.Val.Item2))
+            .ToList();
+    }
+    
+    public IEnumerable<RectCell> GetTableRightCells(int extend=0)
+    {
+        return Enumerable.Range(tl.Val.Item2, br.Val.Item2 - tl.Val.Item2 + extend + 1)
+            .Select(itr => new RectCell(br.Val.Item1, itr))
+            .ToList();
+    }
+    
+    public IEnumerable<RectCell> GetTableLeftCells(int extend=0)
+    {
+        return Enumerable.Range(tl.Val.Item2, br.Val.Item2 - tl.Val.Item2 + extend + 1)
             .Select(itr => new RectCell(tl.Val.Item1, itr))
             .ToList();
     }
     
-    public IEnumerable<RectCell> GetTableBottomCells()
+    public int GetRowCount()
     {
-        return Enumerable.Range(tl.Val.Item1, br.Val.Item1 - tl.Val.Item1 + 1)
-            .Select(itr => new RectCell(itr, br.Val.Item2))
-            .ToList();
+        return Br.Val.Item2 - Tl.Val.Item2 + 1;
+    }
+
+    public int GetColumnCount()
+    {
+        return Br.Val.Item1 - Tl.Val.Item1 + 1;
     }
 
     public string? ToStr()
@@ -103,4 +120,15 @@ public class RectCellRange
     }
     
     public string ToFStr() => tl.ToFStr() + ":" + br.ToFStr();
+
+    public bool Contains(RectCell rc)
+    {
+        return (rc.Val.Item1 >= tl.Val.Item1 && rc.Val.Item1 <= br.Val.Item1) &&
+               (rc.Val.Item2 >= tl.Val.Item2 && rc.Val.Item2 <= br.Val.Item2);
+    }
+
+    public object Clone()
+    {
+        return new RectCellRange(Tl.ToStr() , Br.ToStr());
+    }
 }
