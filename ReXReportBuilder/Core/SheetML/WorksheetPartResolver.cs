@@ -122,14 +122,14 @@ public class WorksheetPartResolver: MSObjectResolver<SpreadsheetDocument>
 
     private Cell ChangeCellFormula(string sheetName, Cell cell, ProcessingContext processingContext)
     {
-        cell.CellFormula = new CellFormula(Regex.Replace(cell.CellFormula.InnerText, 
+        cell.CellFormula!.Text = Regex.Replace(cell.CellFormula.InnerText, 
             @"([a-zA-Z]+\d+)",
             match =>
             {
                 var (down, left) = processingContext.GetShift(sheetName, new RectCell(match.ToString()));
                 return new RectCell(match.Value)
                     .ShiftAndGet( down, left).ToStr();
-            }));
+            });
         
         cell.CellFormula.CalculateCell = true;
         cell.CellValue = null;
