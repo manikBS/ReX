@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml;
+﻿using System.Collections;
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 
@@ -9,17 +10,24 @@ public class PivotTableResolver : MSObjectResolver<SpreadsheetDocument>
     public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext,
         ProcessingContext processingContext)
     {
+        var updatedPivotTableDef = new HashSet<String>();
         foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
             foreach (var pivotTablePart in worksheetPart.Item2.PivotTableParts)
             {
-                var cacheDefinition = pivotTablePart.PivotTableCacheDefinitionPart?.PivotCacheDefinition;
-                if (cacheDefinition.CacheSource?.Type != null &&
-                    cacheDefinition.CacheSource?.Type == SourceValues.Worksheet)
+                var pivotTableCacheDefPart = pivotTablePart.PivotTableCacheDefinitionPart;
+                if (!updatedPivotTableDef.Contains(pivotTableCacheDefPart?.Uri.ToString()!))
                 {
-                    var worksheetSource = cacheDefinition.CacheSource.WorksheetSource!;
-                    worksheetSource.Reference = new StringValue(processingContext.ModifyRange(
-                        worksheetSource.Sheet.Value, worksheetSource.Reference.Value));
+                    var cacheDefinition = pivotTableCacheDefPart?.PivotCacheDefinition;
+                    if (cacheDefinition.CacheSource?.Type != null &&
+                        cacheDefinition.CacheSource?.Type == SourceValues.Worksheet)
+                    {
+                        var worksheetSource = cacheDefinition.CacheSource.WorksheetSource!;
+                        worksheetSource.Reference = new StringValue(processingContext.ModifyRange(
+                            worksheetSource.Sheet.Value, worksheetSource.Reference.Value));
+                    }
+                    
+                    updatedPivotTableDef.Add(pivotTableCacheDefPart?.Uri.ToString()!);
                 }
 
                 pivotTablePart.PivotTableDefinition.Location.Reference = new StringValue(
@@ -27,6 +35,8 @@ public class PivotTableResolver : MSObjectResolver<SpreadsheetDocument>
                         pivotTablePart.PivotTableDefinition.Location.Reference.ToString()));
             }
         }
+        
+        spreadsheetDocument.WorkbookPart!.DeletePart(spreadsheetDocument.WorkbookPart.CalculationChainPart!);
     }
     
     public static bool IsCellPartOfPivotTable(WorksheetPart worksheetPart, Cell cell)

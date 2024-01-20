@@ -1,4 +1,4 @@
-﻿using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using static ReXReportBuilder.Core.SheetML.RexOrderComparators;
@@ -101,6 +101,25 @@ public class ProcessingContext
             var r = GetDownShift(sheetName, key);
             UpdateShiftInfo(sheetName, key, max-r, 0);
         }
+        
+        //For Left Shift
+        var rangeWithDownShift = new RectCellRange(ModifyRange(sheetName, tableRange)!);
+        
+        max = rangeWithDownShift.GetTableLeftCells().Max(hc => GetLeftShift(sheetName, hc));
+        foreach (var tableLeftCell in rangeWithDownShift.GetTableLeftCells())
+        {
+            var key = tableLeftCell;
+            var r = GetLeftShift(sheetName, tableLeftCell);
+            UpdateShiftInfo(sheetName, key, 0, max - r);
+        }
+
+        max = tableRange.GetTableRightCells().Max(hc => GetLeftShift(sheetName, hc.ShiftAndGet(0,1)));
+        foreach (var tableRightCell in rangeWithDownShift.GetTableRightCells())
+        {
+            var key = tableRightCell.ShiftAndGet(0,1);
+            var r = GetLeftShift(sheetName, key);
+            UpdateShiftInfo(sheetName, key, 0, max-r);
+        }
     }
     
     private void ShiftForPivotTables((string, RectCellRange, OpenXmlPart) table, string sheetName,
@@ -124,15 +143,15 @@ public class ProcessingContext
         //For Down Shift
         var leftExt = CountPivotFields(colFieldsValues) + 2 - pivotTableRange.GetColumnCount();
         var downExt = CountPivotFields(rowFieldsValues) + 3 + colFieldsValues.Count - 1 - pivotTableRange.GetRowCount();
-        var max = pivotTableRange.GetTableHeaderCells().Max(hc => GetDownShift(sheetName, hc));
-        foreach (var tableHeaderCell in pivotTableRange.GetTableHeaderCells())
+        var max = pivotTableRange.GetTableHeaderCells(leftExt).Max(hc => GetDownShift(sheetName, hc));
+        foreach (var tableHeaderCell in pivotTableRange.GetTableHeaderCells(leftExt))
         {
             var key = tableHeaderCell;
             var r = GetDownShift(sheetName, tableHeaderCell);
             UpdateShiftInfo(sheetName, key, max-r, 0);
         }
 
-        foreach (var tableBottomCell in pivotTableRange.GetTableBottomCells())
+        foreach (var tableBottomCell in pivotTableRange.GetTableBottomCells(leftExt))
         {
             var key = tableBottomCell.ShiftAndGet(1,0);
             UpdateShiftInfo(sheetName, key, downExt, 0);

@@ -14,7 +14,7 @@ public class ChartResolver: MSObjectResolver<SpreadsheetDocument>
     {
         foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
-            var charts = worksheetPart.Item2.DrawingsPart?.ChartParts;
+            var charts = worksheetPart.Item2.DrawingsPart?.ChartParts ?? new List<ChartPart>();
             foreach (var chartPart in charts!)
             {
                 ReplaceChartTitles(chartPart, externalDataContext);
@@ -75,8 +75,7 @@ public class ChartResolver: MSObjectResolver<SpreadsheetDocument>
             if (flag)
             {
                 var kk = new RectCellRange(cellRef);
-                kk.Tl = kk.Tl.ShiftAndGet(processingContext.GetDownShift(f[0], kk.Tl), 0);
-                kk.Br = kk.Br.ShiftAndGet(processingContext.GetDownShift(f[0], kk.Br.ShiftAndGet(1,0)), 0).ShiftAndGet(-1,0);
+                kk = new RectCellRange(processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
                 stringReference.Formula = new Formula(f[0] + "!" + kk.ToFStr());
                 stringReference.RemoveAllChildren<StringCache>();
             }
@@ -96,8 +95,7 @@ public class ChartResolver: MSObjectResolver<SpreadsheetDocument>
             if (flag)
             {
                 var kk = new RectCellRange(cellRef);
-                kk.Tl = kk.Tl.ShiftAndGet(processingContext.GetDownShift(f[0], kk.Tl), 0);
-                kk.Br = kk.Br.ShiftAndGet(processingContext.GetDownShift(f[0], kk.Br.ShiftAndGet(1,0)), 0).ShiftAndGet(-1,0);
+                kk = new RectCellRange(processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
                 numberReference.Formula = new Formula(f[0] + "!" + kk.ToFStr());
                 numberReference.RemoveAllChildren<NumberingCache>();
             }
