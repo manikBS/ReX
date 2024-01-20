@@ -131,12 +131,13 @@ const SchemaTree: React.FC<ISchemaTreeProps> = ({ schemaDetails }) => {
         );
       } else {
         let localJsonPath = jsonPath + "." + k;
+        let isArray = jsonPath.includes("[*]");
         return (
           <StyledTreeItem
             key={localJsonPath}
             nodeId={localJsonPath}
             labelText={k}
-            onClick={() => handleClick(localJsonPath, v["type"], "Single Value")}
+            onClick={() => handleClick(localJsonPath, v["type"], isArray ? "Column" : "Single Value")}
           />
         );
       }
