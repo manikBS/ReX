@@ -8,7 +8,7 @@ using Title = DocumentFormat.OpenXml.Drawing.Charts.Title;
 
 namespace ReXReportBuilder.Core.SheetML;
 
-public class ChartResolver: MSObjectResolver<SpreadsheetDocument>
+public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
 {
     public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {

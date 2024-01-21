@@ -5,7 +5,7 @@ using DocumentFormat.OpenXml.Spreadsheet;
 
 namespace ReXReportBuilder.Core.SheetML;
 
-public class PivotTableResolver : MSObjectResolver<SpreadsheetDocument>
+public class PivotTableResolver : IMsObjectResolver<SpreadsheetDocument>
 {
     public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext,
         ProcessingContext processingContext)
