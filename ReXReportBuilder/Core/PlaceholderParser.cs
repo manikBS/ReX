@@ -13,5 +13,27 @@ public class PlaceholderParser
     {
         return Regex.Replace(placeHolder, @"[<>]", "");
     }
+    
+    public static List<string> GetRexDataToReplace(string valToReplace, ExternalDataContext externalDataContext, Func<object, string> format)
+    {
+        if (CheckValidParser(valToReplace))
+        {
+            var reference = externalDataContext.GetReferenceData(valToReplace);
+            if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
+            {
+                return new List<string> { format(reference.Value) };
+            }
+            if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
+            {
+                return ((List<string>)reference.Value).Select(s=>format(s)).ToList();
+            }
+        }
+        else
+        {
+            return new List<string> { format(valToReplace) };
+        }
+
+        return new List<string>();
+    }
 }
 

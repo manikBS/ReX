@@ -49,7 +49,7 @@ public class ProcessingContext
                     if (PlaceholderParser.CheckValidParser(valToReplace))
                     {
                         var referenceData = externalDataContext.GetReferenceData(valToReplace);
-                        if (referenceData.PlaceHolderType.Equals("Column", StringComparison.CurrentCultureIgnoreCase))
+                        if (referenceData.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
                         {
                             var values = (List<string>)referenceData.Value;
                             shiftTable.Add(new RectCell(cell.CellReference.Value)
@@ -146,22 +146,22 @@ public class ProcessingContext
     {
         var pivotTablePart = (PivotTablePart)table.Item3;
         var rowFields = pivotTablePart.PivotTableDefinition.RowFields!;
-        var rowIndices = GetFieldIndices(rowFields.Descendants<Field>());
+        var rowIndices = PivotTableResolver.GetPivotFieldIndices(rowFields.Descendants<Field>());
             
         var colFields = pivotTablePart.PivotTableDefinition.ColumnFields!;
-        var colIndices = GetFieldIndices(colFields.Descendants<Field>());
+        var colIndices = PivotTableResolver.GetPivotFieldIndices(colFields.Descendants<Field>());
             
         var cacheDefinition = pivotTablePart.PivotTableCacheDefinitionPart?.PivotCacheDefinition!;
         var cacheFields = cacheDefinition.CacheFields;
 
-        var rowFieldsValues = GetFieldValues(rowIndices, cacheFields, externalDataContext);
-        var colFieldsValues = GetFieldValues(colIndices, cacheFields, externalDataContext);
+        var rowFieldsValues = PivotTableResolver.GetPivotFieldValues(rowIndices, cacheFields, externalDataContext);
+        var colFieldsValues = PivotTableResolver.GetPivotFieldValues(colIndices, cacheFields, externalDataContext);
 
         var pivotTableRange = new RectCellRange(pivotTablePart.PivotTableDefinition.Location.Reference.ToString());
 
         //For Down Shift
-        var leftExt = CountPivotFields(colFieldsValues) + 2 - pivotTableRange.GetColumnCount();
-        var downExt = CountPivotFields(rowFieldsValues) + 3 + colFieldsValues.Count - 1 - pivotTableRange.GetRowCount();
+        var leftExt = PivotTableResolver.CountPivotFields(colFieldsValues) + 2 - pivotTableRange.GetColumnCount();
+        var downExt = PivotTableResolver.CountPivotFields(rowFieldsValues) + 3 + colFieldsValues.Count - 1 - pivotTableRange.GetRowCount();
 
         if (isDownShift)
         {
@@ -207,71 +207,6 @@ public class ProcessingContext
             : new ShiftInfo(shiftDown, shiftLeft);
     }
 
-    private IEnumerable<int> GetFieldIndices(IEnumerable<Field> fields)
-    {
-        return fields.Select(field =>
-        {
-            var indexStr = field.GetAttributes().First(att => att.LocalName.Equals("x")).Value!;
-            return Int32.Parse(indexStr);
-        });
-    }
-
-    private List<List<string>> GetFieldValues(IEnumerable<int> indices, CacheFields? cacheFields, ExternalDataContext externalDataContext)
-    {
-        var fieldValueList = new List<List<string>>();
-        foreach (var index in indices)
-        {
-            var cacheField = cacheFields!.Descendants<CacheField>().ElementAt(index);
-            var fieldValues = cacheField.SharedItems.Descendants()
-                .SelectMany<OpenXmlElement, string>(item =>
-                {
-                    return item switch
-                    {
-                        NumberItem numberItem => new[] { $"<{numberItem.Val}>" },
-                        StringItem stringItem => GetRexDataToReplace(stringItem.Val!.ToString()!, externalDataContext),
-                        _ => Enumerable.Empty<string>()
-                    };
-                }).ToList();
-            fieldValueList.Add(fieldValues);
-        }
-
-        return fieldValueList;
-    }
-
-    private List<string> GetRexDataToReplace(string valToReplace, ExternalDataContext externalDataContext)
-    {
-        if (PlaceholderParser.CheckValidParser(valToReplace))
-        {
-            var reference = externalDataContext.GetReferenceData(valToReplace);
-            if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
-            {
-                return new List<string>() { $"<{reference.Value}>" };
-            }
-            if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
-            {
-                return ((List<string>)reference.Value).Select(s=>$"<{s}>").ToList();
-            }
-        }
-        else
-        {
-            return new List<string>() { $"<{valToReplace}>" };
-        }
-
-        return new List<string>();
-    }
-
-    private int CountPivotFields(List<List<string>> fieldValues)
-    {
-        int count = 0;
-        List<string> a = new List<string>();
-        foreach (var rvals in fieldValues)
-        {
-            a = !a.Any() ? rvals : rvals.Zip(a, (x, y) => x + y).ToList();
-            count += a.Distinct().Count();
-        }
-        return count;
-    }
-    
     public (int, int) GetShift(string sheet, RectCell hc)
     {
         var downShift = GetDownShift(sheet, hc);

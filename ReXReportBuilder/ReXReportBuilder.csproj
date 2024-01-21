@@ -25,4 +25,9 @@
       <Compile Remove="Core\Application.cs" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="Core\PresentationML\" />
+      <Folder Include="Core\WordML\" />
+    </ItemGroup>
+
 </Project>
