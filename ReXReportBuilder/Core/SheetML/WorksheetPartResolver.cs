@@ -5,7 +5,7 @@ using System.Text.RegularExpressions;
 
 namespace ReXReportBuilder.Core.SheetML;
 
-public class WorksheetPartResolver: MSObjectResolver<SpreadsheetDocument>
+public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
 {
     public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {

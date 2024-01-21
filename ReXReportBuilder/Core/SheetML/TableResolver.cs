@@ -2,7 +2,7 @@
 
 namespace ReXReportBuilder.Core.SheetML;
 
-public class TableResolver: MSObjectResolver<SpreadsheetDocument>
+public class TableResolver: IMsObjectResolver<SpreadsheetDocument>
 {
     public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {

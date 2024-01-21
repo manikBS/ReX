@@ -4,12 +4,20 @@ namespace ReXReportBuilder.Core.SheetML;
 
 public abstract class RexOrderComparators
 {
-    public class RangeComparer : IComparer<RectCellRange>
+    public class RangeComparerByRow : IComparer<RectCellRange>
     {
         public int Compare(RectCellRange x, RectCellRange y) => 
             x.Tl.Val.Item2 - y.Tl.Val.Item2 == 0
                 ? x.Tl.Val.Item1 - y.Tl.Val.Item1
                 : x.Tl.Val.Item2 - y.Tl.Val.Item2;
+    }
+    
+    public class RangeComparerByCol : IComparer<RectCellRange>
+    {
+        public int Compare(RectCellRange x, RectCellRange y) => 
+            x.Tl.Val.Item1 - y.Tl.Val.Item1 == 0
+                ? x.Tl.Val.Item2 - y.Tl.Val.Item2
+                : x.Tl.Val.Item1 - y.Tl.Val.Item1;
     }
 
     public class RexCellComparer : IComparer<RectCell>
