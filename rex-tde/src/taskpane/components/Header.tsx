@@ -1,6 +1,7 @@
 /* eslint-disable no-undef */
 import * as React from "react";
 import { AppBar, Toolbar, Typography, Button } from "@mui/material";
+import { Link } from 'react-router-dom';
 import { Modes, setAppMode } from "../../stateManagement/modeSlice";
 import { useDispatch } from "react-redux";
 
@@ -28,6 +29,7 @@ const Header: React.FC<HeaderProps> = () => {
               {page}
             </Button>
           ))}
+          <Link to="/auth">Auth</Link>
         </Toolbar>
       </AppBar>
     </div>
