@@ -5,6 +5,9 @@ namespace ReXReportBuilder.Core.SheetML;
 
 public class SpreadSheetBuilder : OfficeReportBuilder
 {
+    private readonly List<IMsObjectResolver<SpreadsheetDocument>> _spreadSheetObjectResolvers = new List<IMsObjectResolver<SpreadsheetDocument>>
+        {new WorksheetPartResolver(), new TableResolver(), new PivotTableResolver(), new ChartResolver()};
+
     public SpreadSheetBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage) : base(
         externalDataContext, openXmlPackage)
     {
@@ -16,26 +19,17 @@ public class SpreadSheetBuilder : OfficeReportBuilder
 
     public override OpenXmlPackage GenerateReport()
     {
-        SpreadsheetDocument spreadsheetDocument = (SpreadsheetDocument)OpenXmlPackage;
+        var spreadsheetDocument = (SpreadsheetDocument)OpenXmlPackage;
 
-        ProcessingContext processingContext = new ProcessingContext();
+        var processingContext = new ProcessingContext();
         processingContext.Initialise(spreadsheetDocument, ExternalDataContext);
-
-        WorksheetPartResolver worksheetPartResolver = new WorksheetPartResolver();
-        worksheetPartResolver.Resolve(spreadsheetDocument, ExternalDataContext, processingContext);
         
-        TableResolver tableResolver = new TableResolver();
-        tableResolver.Resolve(spreadsheetDocument, ExternalDataContext, processingContext);
-        
-        PivotTableResolver pivotTableResolver = new PivotTableResolver();
-        pivotTableResolver.Resolve(spreadsheetDocument, ExternalDataContext, processingContext);
-        
-        ChartResolver chartResolver = new ChartResolver();
-        chartResolver.Resolve(spreadsheetDocument, ExternalDataContext, processingContext);
+        _spreadSheetObjectResolvers.ForEach(
+            resolver => resolver.Resolve(spreadsheetDocument, ExternalDataContext, processingContext));
 
         spreadsheetDocument.WorkbookPart!.DeletePart(spreadsheetDocument.WorkbookPart.CalculationChainPart!);
         
-        OpenXmlValidator validator = new OpenXmlValidator();
+        var validator = new OpenXmlValidator();
         validator.Validate(spreadsheetDocument);
         
         return spreadsheetDocument;

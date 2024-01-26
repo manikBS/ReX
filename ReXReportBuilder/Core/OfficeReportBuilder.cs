@@ -1,7 +1,9 @@
 ﻿using System.Diagnostics;
 using DocumentFormat.OpenXml.Office2013.WebExtension;
 using DocumentFormat.OpenXml.Packaging;
+using ReXReportBuilder.Core.PresentationML;
 using ReXReportBuilder.Core.SheetML;
+using ReXReportBuilder.Core.WordML;
 
 namespace ReXReportBuilder.Core;
 
@@ -26,7 +28,7 @@ public abstract class OfficeReportBuilder
     
     public static OfficeReportBuilder GetOfficeReportBuilder(Stream officeStream, Stream dataStream, string fileType)
     {
-        string dataString = new StreamReader(dataStream).ReadToEnd();
+        var dataString = new StreamReader(dataStream).ReadToEnd();
 
         try {
             OpenXmlPackage openXmlPackage;
@@ -36,10 +38,10 @@ public abstract class OfficeReportBuilder
                     return new SpreadSheetBuilder(dataString, openXmlPackage);
                 case Constants.PresentationContentType:
                     openXmlPackage = PresentationDocument.Open(officeStream, true);
-                    throw new ArgumentException("Not Implemented");
+                    return new PresentationBuilder(dataString, openXmlPackage);
                 case Constants.WordContentType:
                     openXmlPackage = WordprocessingDocument.Open(officeStream, true);
-                    throw new ArgumentException("Not Implemented");
+                    return new DocumentBuilder(dataString, openXmlPackage);
                 default:
                     throw new ArgumentOutOfRangeException(nameof(fileType), fileType,
                         "File Type needs to be one of \"Excel\", \"Presentation\", \"Word\"");
