@@ -1,9 +1,8 @@
-﻿using System.Collections;
-using DocumentFormat.OpenXml;
+﻿using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 
-namespace ReXReportBuilder.Core.SheetML;
+namespace ReXReportBuilder.Core.SheetML.Resolvers;
 
 public class PivotTableResolver : IMsObjectResolver<SpreadsheetDocument>
 {

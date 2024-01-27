@@ -1,12 +1,12 @@
-﻿using DocumentFormat.OpenXml.Packaging;
-using DocumentFormat.OpenXml.Drawing.Charts;
+﻿using DocumentFormat.OpenXml.Drawing.Charts;
+using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Formula = DocumentFormat.OpenXml.Drawing.Charts.Formula;
 using Run = DocumentFormat.OpenXml.Drawing.Run;
 using Text = DocumentFormat.OpenXml.Drawing.Text;
 using Title = DocumentFormat.OpenXml.Drawing.Charts.Title;
 
-namespace ReXReportBuilder.Core.SheetML;
+namespace ReXReportBuilder.Core.SheetML.Resolvers;
 
 public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
 {

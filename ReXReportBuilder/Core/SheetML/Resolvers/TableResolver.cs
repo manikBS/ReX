@@ -1,6 +1,6 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
 
-namespace ReXReportBuilder.Core.SheetML;
+namespace ReXReportBuilder.Core.SheetML.Resolvers;
 
 public class TableResolver: IMsObjectResolver<SpreadsheetDocument>
 {

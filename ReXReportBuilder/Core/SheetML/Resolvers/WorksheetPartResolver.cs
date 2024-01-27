@@ -1,9 +1,9 @@
-﻿using DocumentFormat.OpenXml;
+﻿using System.Text.RegularExpressions;
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
-using System.Text.RegularExpressions;
 
-namespace ReXReportBuilder.Core.SheetML;
+namespace ReXReportBuilder.Core.SheetML.Resolvers;
 
 public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
 {

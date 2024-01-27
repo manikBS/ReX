@@ -1,6 +1,7 @@
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
+using ReXReportBuilder.Core.SheetML.Resolvers;
 using static ReXReportBuilder.Core.SheetML.RexOrderComparators;
 
 namespace ReXReportBuilder.Core.SheetML;
@@ -11,7 +12,7 @@ public class ProcessingContext
 
     public ProcessingContext()
     {
-        _shiftTables = new();
+        _shiftTables = new Dictionary<string, SortedDictionary<RectCell, ShiftInfo>>();
     }
 
     public Dictionary<string, SortedDictionary<RectCell, ShiftInfo>> GetShiftTables(){ 
@@ -20,7 +21,7 @@ public class ProcessingContext
 
     public void Initialise(SpreadsheetDocument spreadsheet, ExternalDataContext externalDataContext)
     {
-        var ssItems = SheetUtils.GetSharedStringItems(spreadsheet);
+        var ssItems = SheetUtils.GetSharedStringItems(spreadsheet).ToArray();
         foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheet))
         {
             BuildShiftTable(worksheetPart, ssItems, externalDataContext)
@@ -28,7 +29,7 @@ public class ProcessingContext
         }
     }
 
-    private ProcessingContext BuildShiftTable((string, WorksheetPart) worksheetPart, IEnumerable<SharedStringItem> ssItems,
+    private ProcessingContext BuildShiftTable((string, WorksheetPart) worksheetPart, SharedStringItem[] ssItems,
         ExternalDataContext externalDataContext)
     {
         var shiftTable = new SortedDictionary<RectCell, ShiftInfo>(new RexCellComparer());
@@ -41,22 +42,20 @@ public class ProcessingContext
                 .OrderBy<Cell, Cell>(c=>c, new CellComparer());
             foreach (var cell in cells)
             {
-                if (cell.DataType != null && cell.DataType == CellValues.SharedString)
-                {
-                    var i = ssItems.Skip(Convert.ToInt32(cell.CellValue.Text)).First();
-                    var valToReplace = i.Text.Text;
-                    
-                    if (PlaceholderParser.CheckValidParser(valToReplace))
-                    {
-                        var referenceData = externalDataContext.GetReferenceData(valToReplace);
-                        if (referenceData.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            var values = (List<string>)referenceData.Value;
-                            shiftTable.Add(new RectCell(cell.CellReference.Value)
-                                .ShiftAndGet(1, 0), new ShiftInfo(values.Count-1, 0));
-                        }
-                    }
-                }
+                if (cell.DataType == null || cell.DataType != CellValues.SharedString) continue;
+                
+                var i = ssItems.Skip(Convert.ToInt32(cell.CellValue!.Text)).First();
+                var valToReplace = i.Text!.Text;
+
+                if (!PlaceholderParser.CheckValidParser(valToReplace)) continue;
+                
+                var referenceData = externalDataContext.GetReferenceData(valToReplace);
+                if (!referenceData.PlaceHolderType.Equals(Constants.ReXColumn,
+                        StringComparison.CurrentCultureIgnoreCase)) continue;
+                
+                var values = (List<string>)referenceData.Value;
+                shiftTable.Add(new RectCell(cell.CellReference?.Value ?? string.Empty)
+                    .ShiftAndGet(1, 0), new ShiftInfo(values.Count-1, 0));
             }
         }
         _shiftTables.Add(worksheetPart.Item1, shiftTable);
@@ -105,9 +104,8 @@ public class ProcessingContext
             var max = tableRange.GetTableHeaderCells().Max(hc => GetDownShift(sheetName, hc));
             foreach (var tableHeaderCell in tableRange.GetTableHeaderCells())
             {
-                var key = tableHeaderCell;
                 var r = GetDownShift(sheetName, tableHeaderCell);
-                UpdateShiftInfo(sheetName, key, max - r, 0);
+                UpdateShiftInfo(sheetName, tableHeaderCell, max - r, 0);
             }
 
             max = tableRange.GetTableBottomCells().Max(hc => GetDownShift(sheetName, hc.ShiftAndGet(1, 0)));
@@ -126,9 +124,8 @@ public class ProcessingContext
             var max = rangeWithDownShift.GetTableLeftCells().Max(hc => GetLeftShift(sheetName, hc));
             foreach (var tableLeftCell in rangeWithDownShift.GetTableLeftCells())
             {
-                var key = tableLeftCell;
                 var r = GetLeftShift(sheetName, tableLeftCell);
-                UpdateShiftInfo(sheetName, key, 0, max - r);
+                UpdateShiftInfo(sheetName, tableLeftCell, 0, max - r);
             }
 
             max = tableRange.GetTableRightCells().Max(hc => GetLeftShift(sheetName, hc.ShiftAndGet(0,1)));
@@ -168,9 +165,8 @@ public class ProcessingContext
             var max = pivotTableRange.GetTableHeaderCells(leftExt).Max(hc => GetDownShift(sheetName, hc));
             foreach (var tableHeaderCell in pivotTableRange.GetTableHeaderCells(leftExt))
             {
-                var key = tableHeaderCell;
                 var r = GetDownShift(sheetName, tableHeaderCell);
-                UpdateShiftInfo(sheetName, key, max - r, 0);
+                UpdateShiftInfo(sheetName, tableHeaderCell, max - r, 0);
             }
 
             foreach (var tableBottomCell in pivotTableRange.GetTableBottomCells(leftExt))
@@ -187,9 +183,8 @@ public class ProcessingContext
             var max = rangeWithDownShift.GetTableLeftCells(downExt).Max(hc => GetLeftShift(sheetName, hc));
             foreach (var tableLeftCell in rangeWithDownShift.GetTableLeftCells(downExt))
             {
-                var key = tableLeftCell;
                 var r = GetLeftShift(sheetName, tableLeftCell);
-                UpdateShiftInfo(sheetName, key, 0, max - r);
+                UpdateShiftInfo(sheetName, tableLeftCell, 0, max - r);
             }
 
             foreach (var tableRightCell in rangeWithDownShift.GetTableRightCells(downExt))
