@@ -5,7 +5,6 @@ import App from "./components/App";
 import { AppContainer } from "react-hot-loader";
 import * as React from "react";
 import * as ReactDOM from "react-dom";
-import { HashRouter, Route, Routes, Navigate } from 'react-router-dom';
 import { Provider } from "react-redux";
 import { store } from "./../stateManagement/store";
 
@@ -18,16 +17,11 @@ const render = () => {
           domain="dev-41qekrjvyae0eg14.us.auth0.com"
           clientId="oNcEIL2SaRx9h9JfFQ7Bzwgwvp22V90w"
           authorizationParams={{
-            redirect_uri: window.location.origin + "/taskpane.html#/auth"
+            redirect_uri: window.location.origin + "/taskpane.html#/"
           }}
       >
         <Provider store={store}>
-          <HashRouter>
-            <Routes>
-              <Route path="/auth" element={<Auth />} />
-              <Route path="/" element={<App title='ReX TDE' />} />
-            </Routes>
-          </HashRouter>
+            <App title='ReX TDE' />
         </Provider>
       </Auth0Provider>
     </AppContainer>,

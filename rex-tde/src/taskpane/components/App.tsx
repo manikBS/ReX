@@ -1,12 +1,13 @@
 import React, { useState, useEffect } from "react";
 import { ThemeProvider, createTheme } from "@mui/material";
+import { HashRouter, Route, Routes, Navigate } from 'react-router-dom';
 import Header from "./Header";
 import { rexThemeSpec } from "../rexTheme.js";
 import Progress from "./Progress";
 import TemplateBuilder from "./TemplateBuilder";
-import { Modes, appMode } from "./../../stateManagement/modeSlice";
 import { useSelector } from "react-redux";
-import Templates from "./Templates";
+import Templates from "./RexTemplate/Templates";
+import Auth from "./Auth";
 
 export interface AppProps {
   title: string;
@@ -17,7 +18,6 @@ const App: React.FC<AppProps> = (props) => {
   const theme = createTheme(rexThemeSpec(Office.context===undefined || Office.context.host===undefined
       ?"Web"
       :Office.context.host));;
-  const nav = useSelector(appMode);
   const [isOfficeInitialised, setIsOfficeInitialised] = useState(false);
   
   useEffect(()=>{
@@ -39,9 +39,14 @@ const App: React.FC<AppProps> = (props) => {
   return (
     <div className="ms-welcome">
       <ThemeProvider theme={theme}>
-        <Header />
-        {nav.appMode === Modes.Templates ? <Templates /> : null}
-        {nav.appMode === Modes.TemplateBuilder ? <TemplateBuilder /> : null}
+        <HashRouter>
+          <Header />
+          <Routes>
+            <Route path="/" element={<Templates />} />
+            <Route path="/auth" element={<Auth />} />
+            <Route path="/builder" element={<TemplateBuilder />} />
+          </Routes>
+        </HashRouter>
       </ThemeProvider>
     </div>
   );

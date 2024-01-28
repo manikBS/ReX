@@ -52,7 +52,6 @@ const Auth: React.FC = () => {
     
     return (
         <ThemeProvider theme={theme}>
-            <Header />
             {
                 isAuthenticated && (
                     <>
