@@ -56,15 +56,15 @@ public class ExternalDataContext
     public ReferenceData GetReferenceData(string placeHolder)
     {
         placeHolder = PlaceholderParser.TrimPlaceHolder(placeHolder);
-        ReferenceData? referenceData = _contextMetaData.Find(r => r.Name.Equals(placeHolder));
-        IEnumerable<JToken> result = _externalData.SelectTokens(referenceData.Path.Split("$.")[1]);
+        var referenceData = _contextMetaData.Find(r => r.Name.Equals(placeHolder));
+        var result = _externalData.SelectTokens(referenceData.Path.Split("$.")[1]);
 
         if(referenceData.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
         {
             referenceData.Value = result.First().ToString();
         }else if (referenceData.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
         {
-            referenceData.Value = result.Select(r=>(string)r).ToList();
+            referenceData.Value = result.Select(r=>(string)r!).ToList();
         }
         return referenceData;
     }

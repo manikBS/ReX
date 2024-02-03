@@ -1,6 +1,6 @@
 ﻿namespace ReXReportBuilder.Core.PresentationML;
 
-public class ProcessingContext
+public class ProcessingContext : OfficeProcessingContext
 {
     
 }

@@ -6,7 +6,7 @@ using static ReXReportBuilder.Core.SheetML.RexOrderComparators;
 
 namespace ReXReportBuilder.Core.SheetML;
 
-public class ProcessingContext
+public class ProcessingContext : OfficeProcessingContext
 {
     private readonly Dictionary<string, SortedDictionary<RectCell, ShiftInfo>> _shiftTables;
 

@@ -11,41 +11,48 @@ public abstract class OfficeReportBuilder
 {
     protected readonly ExternalDataContext ExternalDataContext;
     protected readonly OpenXmlPackage OpenXmlPackage;
+    public readonly OfficeProcessingContext ProcessingContext;
 
-    protected OfficeReportBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage)
+    protected OfficeReportBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage, OfficeProcessingContext processingContext)
     {
         ExternalDataContext = externalDataContext;
         OpenXmlPackage = openXmlPackage;
+        ProcessingContext = processingContext;
     }
     
-    protected OfficeReportBuilder(string dataString, OpenXmlPackage openXmlPackage)
+    protected OfficeReportBuilder(string dataString, OpenXmlPackage openXmlPackage, OfficeProcessingContext processingContext)
     {
         ExternalDataContext = GetExternalDataContext(openXmlPackage, dataString);
         OpenXmlPackage = openXmlPackage;
+        ProcessingContext = processingContext;
     }
 
     public abstract OpenXmlPackage GenerateReport();
-    
+
     public static OfficeReportBuilder GetOfficeReportBuilder(Stream officeStream, Stream dataStream, string fileType)
     {
         var dataString = new StreamReader(dataStream).ReadToEnd();
+        return GetOfficeReportBuilder(officeStream, dataString, fileType);
+    }
 
+    public static OfficeReportBuilder GetOfficeReportBuilder(Stream officeStream, String dataString, string fileType)
+    {
         try {
             OpenXmlPackage openXmlPackage;
             switch(fileType) {
                 case Constants.ExcelContentType: 
                     openXmlPackage = SpreadsheetDocument.Open(officeStream, true);
-                    return new SpreadSheetBuilder(dataString, openXmlPackage);
+                    return new SpreadSheetBuilder(dataString, openXmlPackage, new SheetML.ProcessingContext());
                 case Constants.PresentationContentType:
                     openXmlPackage = PresentationDocument.Open(officeStream, true);
-                    return new PresentationBuilder(dataString, openXmlPackage);
+                    return new PresentationBuilder(dataString, openXmlPackage, new PresentationML.ProcessingContext());
                 case Constants.WordContentType:
                     openXmlPackage = WordprocessingDocument.Open(officeStream, true);
-                    return new DocumentBuilder(dataString, openXmlPackage);
+                    return new DocumentBuilder(dataString, openXmlPackage, new WordML.ProcessingContext());
                 default:
                     throw new ArgumentOutOfRangeException(nameof(fileType), fileType,
                         "File Type needs to be one of \"Excel\", \"Presentation\", \"Word\"");
-             };
+            };
         } catch (Exception e) {
             throw new ApplicationException(e.Message);
         }

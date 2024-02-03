@@ -1,30 +1,47 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Validation;
 using ReXReportBuilder.Core.SheetML;
+using ReXReportBuilder.Core.SheetML.Resolvers;
 
 namespace ReXReportBuilder.Core.WordML;
 
 public class DocumentBuilder : OfficeReportBuilder
 {
-    public DocumentBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage) : base(externalDataContext, openXmlPackage)
+    public DocumentBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage, ProcessingContext processingContext)
+        : base(externalDataContext, openXmlPackage, processingContext)
     {
     }
 
-    public DocumentBuilder(string dataString, OpenXmlPackage openXmlPackage) : base(dataString, openXmlPackage)
+    public DocumentBuilder(string dataString, OpenXmlPackage openXmlPackage, ProcessingContext processingContext)
+        : base(dataString, openXmlPackage, processingContext)
     {
     }
 
     public override OpenXmlPackage GenerateReport()
     {
         var wordProcessingDocument = (WordprocessingDocument)OpenXmlPackage;
-
-        var processingContext = new ProcessingContext();
         
-        foreach (var embeddedPackagePart in wordProcessingDocument.MainDocumentPart!.EmbeddedPackageParts)
+        foreach (var embeddedChartPart in wordProcessingDocument.MainDocumentPart!.ChartParts)
         {
-            var spreadsheetDocument = (SpreadsheetDocument)embeddedPackagePart.OpenXmlPackage;
-            var sheetBuilder = new SpreadSheetBuilder(ExternalDataContext, wordProcessingDocument);
-            sheetBuilder.GenerateReport();
+            var embeddedPart = embeddedChartPart.EmbeddedPackagePart!;
+
+            using var stream = embeddedPart.GetStream(FileMode.OpenOrCreate, FileAccess.ReadWrite);
+            var spreadSheetBuilder = new SpreadSheetBuilder(ExternalDataContext,
+                SpreadsheetDocument.Open(stream, true), new SheetML.ProcessingContext());
+
+
+            var updatedSheet = spreadSheetBuilder.GenerateReport();
+            var spreadsheetProcessingContext = spreadSheetBuilder.ProcessingContext;
+
+            var resultStream = new MemoryStream();
+            updatedSheet.Clone(resultStream);
+            resultStream.Seek(0, SeekOrigin.Begin);
+            stream.SetLength(0); 
+            resultStream.CopyTo(stream);
+
+            var chartResolver = new ChartResolver();
+            chartResolver.ResolveChartPart(embeddedChartPart, ExternalDataContext,
+                (SheetML.ProcessingContext)spreadsheetProcessingContext);
         }
         
         var validator = new OpenXmlValidator();

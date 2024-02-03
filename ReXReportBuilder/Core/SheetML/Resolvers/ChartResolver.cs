@@ -17,49 +17,54 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
             var charts = worksheetPart.Item2.DrawingsPart?.ChartParts ?? new List<ChartPart>();
             foreach (var chartPart in charts!)
             {
-                ReplaceChartTitles(chartPart, externalDataContext);
+                ResolveChartPart(chartPart, externalDataContext, processingContext);
+            }
+        }
+    }
 
-                foreach (var element in chartPart.ChartSpace.Descendants<PlotArea>().FirstOrDefault()!.ChildElements)
-                {
-                    switch (element)
+    public void ResolveChartPart(ChartPart chartPart, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    {
+        ReplaceChartTitles(chartPart, externalDataContext);
+
+        foreach (var element in chartPart.ChartSpace.Descendants<PlotArea>().FirstOrDefault()!.ChildElements)
+        {
+            switch (element)
+            {
+                case AreaChart _:
+                case Area3DChart _:
+                    foreach (var ser in element.Elements<AreaChartSeries>())
                     {
-                        case AreaChart _:
-                        case Area3DChart _:
-                            foreach (var ser in element.Elements<AreaChartSeries>())
-                            {
-                                ReplaceChartDetails(ser.Descendants<StringReference>(),
-                                    ser.Descendants<NumberReference>(), processingContext);
-                            }
-                            break;
-                        case BarChart _:
-                        case Bar3DChart _:
-                            foreach (var ser in element.Elements<BarChartSeries>())
-                            {
-                                ReplaceChartDetails(ser.Descendants<StringReference>(),
-                                    ser.Descendants<NumberReference>(), processingContext);
-                            }
-                            break;
-                        case LineChart _:
-                        case Line3DChart _:
-                        case StockChart _:
-                            foreach (var ser in element.Elements<LineChartSeries>())
-                            {
-                                ReplaceChartDetails(ser.Descendants<StringReference>(),
-                                    ser.Descendants<NumberReference>(), processingContext);
-                            }
-                            break;
-                        case DoughnutChart _:
-                        case PieChart _:
-                        case Pie3DChart _:
-                        case OfPieChart _:
-                            foreach (var ser in element.Elements<PieChartSeries>())
-                            {
-                                ReplaceChartDetails(ser.Descendants<StringReference>(),
-                                    ser.Descendants<NumberReference>(), processingContext);
-                            }
-                            break;
+                        ReplaceChartDetails(ser.Descendants<StringReference>(),
+                            ser.Descendants<NumberReference>(), processingContext);
                     }
-                }
+                    break;
+                case BarChart _:
+                case Bar3DChart _:
+                    foreach (var ser in element.Elements<BarChartSeries>())
+                    {
+                        ReplaceChartDetails(ser.Descendants<StringReference>(),
+                            ser.Descendants<NumberReference>(), processingContext);
+                    }
+                    break;
+                case LineChart _:
+                case Line3DChart _:
+                case StockChart _:
+                    foreach (var ser in element.Elements<LineChartSeries>())
+                    {
+                        ReplaceChartDetails(ser.Descendants<StringReference>(),
+                            ser.Descendants<NumberReference>(), processingContext);
+                    }
+                    break;
+                case DoughnutChart _:
+                case PieChart _:
+                case Pie3DChart _:
+                case OfPieChart _:
+                    foreach (var ser in element.Elements<PieChartSeries>())
+                    {
+                        ReplaceChartDetails(ser.Descendants<StringReference>(),
+                            ser.Descendants<NumberReference>(), processingContext);
+                    }
+                    break;
             }
         }
     }
