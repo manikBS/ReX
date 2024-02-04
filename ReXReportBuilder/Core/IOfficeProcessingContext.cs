@@ -1,6 +1,6 @@
 ﻿namespace ReXReportBuilder.Core;
 
-public interface OfficeProcessingContext
+public interface IOfficeProcessingContext
 {
     
 }

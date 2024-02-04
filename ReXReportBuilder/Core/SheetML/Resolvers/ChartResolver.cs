@@ -12,9 +12,9 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
 {
     public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheetDocument))
+        foreach (var (sheetName, worksheetPart) in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
-            var charts = worksheetPart.Item2.DrawingsPart?.ChartParts ?? new List<ChartPart>();
+            var charts = worksheetPart.DrawingsPart?.ChartParts ?? new List<ChartPart>();
             foreach (var chartPart in charts!)
             {
                 ResolveChartPart(chartPart, externalDataContext, processingContext);

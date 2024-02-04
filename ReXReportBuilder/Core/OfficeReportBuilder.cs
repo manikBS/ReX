@@ -11,16 +11,16 @@ public abstract class OfficeReportBuilder
 {
     protected readonly ExternalDataContext ExternalDataContext;
     protected readonly OpenXmlPackage OpenXmlPackage;
-    public readonly OfficeProcessingContext ProcessingContext;
+    public readonly IOfficeProcessingContext ProcessingContext;
 
-    protected OfficeReportBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage, OfficeProcessingContext processingContext)
+    protected OfficeReportBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage, IOfficeProcessingContext processingContext)
     {
         ExternalDataContext = externalDataContext;
         OpenXmlPackage = openXmlPackage;
         ProcessingContext = processingContext;
     }
     
-    protected OfficeReportBuilder(string dataString, OpenXmlPackage openXmlPackage, OfficeProcessingContext processingContext)
+    protected OfficeReportBuilder(string dataString, OpenXmlPackage openXmlPackage, IOfficeProcessingContext processingContext)
     {
         ExternalDataContext = GetExternalDataContext(openXmlPackage, dataString);
         OpenXmlPackage = openXmlPackage;

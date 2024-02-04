@@ -10,16 +10,14 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
     public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         var ssItems = SheetUtils.GetSharedStringItems(spreadsheetDocument);
-        foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheetDocument))
+        foreach (var (sheetName, worksheetPart) in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
-            var sheetName = worksheetPart.Item1;
-            
-            foreach (var sheetEle in worksheetPart.Item2.Worksheet.Elements())
+            foreach (var sheetEle in worksheetPart.Worksheet.Elements())
             {
                 switch (sheetEle)
                 {
                     case SheetData sheetData:
-                        SheetDataResolver(sheetName, sheetData, worksheetPart.Item2.GetPartsOfType<PivotTablePart>(), ssItems, externalDataContext, processingContext);
+                        SheetDataResolver(sheetName, sheetData, worksheetPart.GetPartsOfType<PivotTablePart>(), ssItems, externalDataContext, processingContext);
                         break;
                 }
             }
@@ -55,8 +53,10 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
                     var reference = externalDataContext.GetReferenceData(valToReplace);
                     if (reference.PlaceHolderType.Equals(Constants.ReXDeleteCell, StringComparison.CurrentCultureIgnoreCase))
                     {
-                        modifiedCells.Add(CreateCell(c, (string)reference.Value, reference.ToDataType, 
-                            reference.DataType, currCellRef.ShiftAndGet(down,left)));
+                        continue;
+                        //donot bother to add empty string in that cell as it can cause conflicts with other values
+                        //modifiedCells.Add(CreateCell(c, (string)reference.Value, reference.ToDataType, 
+                        //    reference.DataType, currCellRef.ShiftAndGet(down,left)));
                     }
                     if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
                     {

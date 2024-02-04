@@ -1,6 +1,7 @@
 ﻿using System.Xml.Serialization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using static ReXReportBuilder.Core.Constants;
 
 namespace ReXReportBuilder.Core;
 
@@ -36,13 +37,13 @@ public class ExternalDataContext
 
     private readonly JObject _externalData;
     private readonly List<ReferenceData> _contextMetaData;
-    private readonly List<string> _definedRexPlaceholders = new List<string>(){Constants.ReXDeleteCell, Constants.ReXDeleteRow};
+    private readonly List<string> _definedRexPlaceholders = new() {ReXDeleteCell, ReXDeleteRow};
 
     public ExternalDataContext(string dataString, string referenceDataString)
     {
-        JObject dataObject = JObject.Parse(dataString);
-        JObject refDataObject = JObject.Parse(referenceDataString);
-        JArray placeholders = (JArray)(refDataObject["rexSchemaBinding"]?["placeholders"] ?? new JArray());
+        var dataObject = JObject.Parse(dataString);
+        var refDataObject = JObject.Parse(referenceDataString);
+        var placeholders = (JArray)(refDataObject[ReXSchemaBinding]?[ReXPlaceholders] ?? new JArray());
         _externalData = dataObject;
         _contextMetaData = JsonConvert.DeserializeObject<List<ReferenceData>>(placeholders.ToString()) ??
                            new List<ReferenceData>();

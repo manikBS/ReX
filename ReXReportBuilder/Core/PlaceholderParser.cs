@@ -4,9 +4,9 @@ using System.Text.RegularExpressions;
 namespace ReXReportBuilder.Core;
 public class PlaceholderParser
 {
-    internal static bool CheckValidParser(string valToreplace)
+    internal static bool CheckValidParser(string valToReplace)
     {
-        return valToreplace.StartsWith("<") && valToreplace.EndsWith(">");
+        return valToReplace.StartsWith("<") && valToReplace.EndsWith(">");
     }
 
     internal static string TrimPlaceHolder(string placeHolder)
@@ -14,7 +14,7 @@ public class PlaceholderParser
         return Regex.Replace(placeHolder, @"[<>]", "");
     }
     
-    public static List<string> GetRexDataToReplace(string valToReplace, ExternalDataContext externalDataContext, Func<object, string> format)
+    public static IEnumerable<string> GetRexDataToReplace(string valToReplace, ExternalDataContext externalDataContext, Func<object, string> format)
     {
         if (CheckValidParser(valToReplace))
         {

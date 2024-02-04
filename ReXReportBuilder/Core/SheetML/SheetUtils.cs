@@ -27,7 +27,7 @@ public static class SheetUtils
     
     public static List<(string, RectCellRange, OpenXmlPart)> GetTableRefList(WorksheetPart worksheetPart)
     {
-        List<(string, RectCellRange, OpenXmlPart)> tableRefList = new List<(string, RectCellRange, OpenXmlPart)>();
+        var tableRefList = new List<(string, RectCellRange, OpenXmlPart)>();
         foreach (var tableDefinition in worksheetPart.GetPartsOfType<TableDefinitionPart>())
         {
             var refString = tableDefinition.Table.GetAttributes()

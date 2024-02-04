@@ -10,9 +10,9 @@ public class PivotTableResolver : IMsObjectResolver<SpreadsheetDocument>
         ProcessingContext processingContext)
     {
         var updatedPivotTableDef = new HashSet<String>();
-        foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheetDocument))
+        foreach (var (sheetName, worksheetPart) in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
-            foreach (var pivotTablePart in worksheetPart.Item2.PivotTableParts)
+            foreach (var pivotTablePart in worksheetPart.PivotTableParts)
             {
                 var pivotTableCacheDefPart = pivotTablePart.PivotTableCacheDefinitionPart;
                 if (!updatedPivotTableDef.Contains(pivotTableCacheDefPart?.Uri.ToString()!))
@@ -30,7 +30,7 @@ public class PivotTableResolver : IMsObjectResolver<SpreadsheetDocument>
                 }
 
                 pivotTablePart.PivotTableDefinition.Location.Reference = new StringValue(
-                    processingContext.ModifyRange(worksheetPart.Item1, 
+                    processingContext.ModifyRange(sheetName, 
                         pivotTablePart.PivotTableDefinition.Location.Reference.ToString()));
             }
         }

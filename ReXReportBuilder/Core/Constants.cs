@@ -11,6 +11,9 @@ public static class Constants
         public const string ReXDeleteCell = "delete:cell";
         public const string ReXDeleteRow = "delete:row";
         
+        public const string ReXSchemaBinding = "rexSchemaBinding";
+        public const string ReXPlaceholders = "placeholders";
+        
         public const string Table = "TABLE";
         public const string PivotTable = "PIVOT_TABLE";
 }
