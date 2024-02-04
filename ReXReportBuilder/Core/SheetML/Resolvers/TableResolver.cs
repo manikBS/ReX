@@ -20,9 +20,10 @@ public class TableResolver: IMsObjectResolver<SpreadsheetDocument>
                         return attr;
                     });
                 tableDefinition.Table.SetAttributes(attributes);
-
-                tableDefinition.Table.AutoFilter.Reference =
-                    processingContext.ModifyRange(sheetName, tableDefinition.Table.AutoFilter.Reference.Value);
+                
+                if (tableDefinition.Table.AutoFilter != null)
+                    tableDefinition.Table.AutoFilter.Reference =
+                        processingContext.ModifyRange(sheetName, tableDefinition.Table.AutoFilter?.Reference?.Value);
             }
         }
     }
