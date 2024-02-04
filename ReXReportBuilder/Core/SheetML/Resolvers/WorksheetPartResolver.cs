@@ -53,6 +53,11 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
                 if (PlaceholderParser.CheckValidParser(valToReplace))
                 {
                     var reference = externalDataContext.GetReferenceData(valToReplace);
+                    if (reference.PlaceHolderType.Equals(Constants.ReXDeleteCell, StringComparison.CurrentCultureIgnoreCase))
+                    {
+                        modifiedCells.Add(CreateCell(c, (string)reference.Value, reference.ToDataType, 
+                            reference.DataType, currCellRef.ShiftAndGet(down,left)));
+                    }
                     if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
                     {
                         modifiedCells.Add(CreateCell(c, (string)reference.Value, reference.ToDataType, 

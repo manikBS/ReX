@@ -6,11 +6,10 @@ public class TableResolver: IMsObjectResolver<SpreadsheetDocument>
 {
     public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        SharedStringTablePart s = spreadsheetDocument.WorkbookPart!.SharedStringTablePart!;
-        foreach (var worksheetPart in SheetUtils.GetWorksheetParts(spreadsheetDocument))
+        var s = spreadsheetDocument.WorkbookPart!.SharedStringTablePart!;
+        foreach (var (sheetName, worksheetPart) in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
-            var sheetName = worksheetPart.Item1;
-            foreach (var tableDefinition in worksheetPart.Item2.GetPartsOfType<TableDefinitionPart>())
+            foreach (var tableDefinition in worksheetPart.GetPartsOfType<TableDefinitionPart>())
             {
                 var attributes = tableDefinition.Table.GetAttributes()
                     .Where(attr => attr.LocalName.Equals("ref"))

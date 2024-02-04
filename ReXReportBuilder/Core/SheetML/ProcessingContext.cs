@@ -1,4 +1,3 @@
-using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using ReXReportBuilder.Core.SheetML.Resolvers;
@@ -50,12 +49,19 @@ public class ProcessingContext : OfficeProcessingContext
                 if (!PlaceholderParser.CheckValidParser(valToReplace)) continue;
                 
                 var referenceData = externalDataContext.GetReferenceData(valToReplace);
-                if (!referenceData.PlaceHolderType.Equals(Constants.ReXColumn,
-                        StringComparison.CurrentCultureIgnoreCase)) continue;
-                
-                var values = (List<string>)referenceData.Value;
-                shiftTable.Add(new RectCell(cell.CellReference?.Value ?? string.Empty)
-                    .ShiftAndGet(1, 0), new ShiftInfo(values.Count-1, 0));
+                if(referenceData.PlaceHolderType.Equals(Constants.ReXDeleteCell,
+                       StringComparison.CurrentCultureIgnoreCase))
+                {
+                    shiftTable.Add(new RectCell(cell.CellReference?.Value ?? string.Empty)
+                        .ShiftAndGet(1, 0), new ShiftInfo(-1, 0));
+                } 
+                else if (referenceData.PlaceHolderType.Equals(Constants.ReXColumn,
+                              StringComparison.CurrentCultureIgnoreCase))
+                {
+                    var values = (List<string>)referenceData.Value;
+                    shiftTable.Add(new RectCell(cell.CellReference?.Value ?? string.Empty)
+                        .ShiftAndGet(1, 0), new ShiftInfo(values.Count - 1, 0));
+                }
             }
         }
         _shiftTables.Add(worksheetPart.Item1, shiftTable);

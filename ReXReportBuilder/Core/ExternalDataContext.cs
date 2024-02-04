@@ -36,7 +36,8 @@ public class ExternalDataContext
 
     private readonly JObject _externalData;
     private readonly List<ReferenceData> _contextMetaData;
-    
+    private readonly List<string> _definedRexPlaceholders = new List<string>(){Constants.ReXDeleteCell, Constants.ReXDeleteRow};
+
     public ExternalDataContext(string dataString, string referenceDataString)
     {
         JObject dataObject = JObject.Parse(dataString);
@@ -56,6 +57,15 @@ public class ExternalDataContext
     public ReferenceData GetReferenceData(string placeHolder)
     {
         placeHolder = PlaceholderParser.TrimPlaceHolder(placeHolder);
+        if (_definedRexPlaceholders.Contains(placeHolder))
+            return new ReferenceData()
+            {
+                PlaceHolderType = placeHolder,
+                Name = placeHolder,
+                Value = "",
+                DataType = "string",
+                ToDataType = "string"
+            };
         var referenceData = _contextMetaData.Find(r => r.Name.Equals(placeHolder));
         var result = _externalData.SelectTokens(referenceData.Path.Split("$.")[1]);
 

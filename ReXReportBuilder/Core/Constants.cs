@@ -8,6 +8,8 @@ public static class Constants
 
         public const string ReXSingleValue = "Single Value";
         public const string ReXColumn = "Column";
+        public const string ReXDeleteCell = "delete:cell";
+        public const string ReXDeleteRow = "delete:row";
         
         public const string Table = "TABLE";
         public const string PivotTable = "PIVOT_TABLE";
