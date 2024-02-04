@@ -152,30 +152,24 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
     {
         var c = ChangeCellReference(d, rectCellRef);
 
-        if (c.CellFormula != null)
+        if (c.CellFormula != null) return c;
+        toDataType = toDataType == "" ? dataType : toDataType;
+        switch (toDataType)
         {
-            var a = 123456;
-        }
-        else
-        {
-            toDataType = toDataType == "" ? dataType : toDataType;
-            switch (toDataType)
-            {
-                case "number":
-                    c.DataType = CellValues.Number;
-                    c.CellValue = new CellValue(value);
-                    break;
-                case "string":
-                    c.DataType = CellValues.InlineString;
-                    c.CellValue = null;
-                    c.InlineString = new InlineString(new Text(value));
-                    break;
-                default:
-                    c.DataType = CellValues.InlineString;
-                    c.CellValue = null;
-                    c.InlineString = new InlineString(new Text(value));
-                    break;
-            }
+            case "number":
+                c.DataType = CellValues.Number;
+                c.CellValue = new CellValue(value);
+                break;
+            case "string":
+                c.DataType = CellValues.InlineString;
+                c.CellValue = null;
+                c.InlineString = new InlineString(new Text(value));
+                break;
+            default:
+                c.DataType = CellValues.InlineString;
+                c.CellValue = null;
+                c.InlineString = new InlineString(new Text(value));
+                break;
         }
         return c;
     }
