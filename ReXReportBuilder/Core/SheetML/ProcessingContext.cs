@@ -76,10 +76,10 @@ public class ProcessingContext : IOfficeProcessingContext
         {
             switch (table.Item1)
             {
-                case "TABLE":
+                case Constants.Table:
                     ShiftForTables(table, sheetName, externalDataContext, true);
                     break;
-                case "PIVOT_TABLE":
+                case Constants.PivotTable:
                     ShiftForPivotTables(table, sheetName, externalDataContext, true);
                     break;
             }
@@ -240,17 +240,17 @@ public class ProcessingContext : IOfficeProcessingContext
     
     public string? ModifyRange(string sheet, RectCellRange range)
     {
-        var crange = (RectCellRange)range.Clone();
+        var clonedRange = (RectCellRange)range.Clone();
         var (tlDown, tlLeft) = GetShift(sheet, range.Tl);
-        crange.Tl = range.Tl.ShiftAndGet(tlDown, tlLeft);
+        clonedRange.Tl = range.Tl.ShiftAndGet(tlDown, tlLeft);
         
         var brDown = range.GetTableBottomCells().Select(c=>c.ShiftAndGet(1,0))
             .Max(c => GetDownShift(sheet, c));
         var brLeft = range.GetTableRightCells().Select(c=>c.ShiftAndGet(0,1))
             .Max(c => GetShift(sheet, c).Item2);
-        crange.Br = range.Br.ShiftAndGet(brDown, brLeft);
+        clonedRange.Br = range.Br.ShiftAndGet(brDown, brLeft);
 
-        return crange.ToStr();
+        return clonedRange.ToStr();
     }
 }
 

@@ -35,7 +35,7 @@ public abstract class OfficeReportBuilder
         return GetOfficeReportBuilder(officeStream, dataString, fileType);
     }
 
-    public static OfficeReportBuilder GetOfficeReportBuilder(Stream officeStream, String dataString, string fileType)
+    public static OfficeReportBuilder GetOfficeReportBuilder(Stream officeStream, string dataString, string fileType)
     {
         try {
             OpenXmlPackage openXmlPackage;
@@ -64,13 +64,13 @@ public abstract class OfficeReportBuilder
         return new ExternalDataContext(dataString, referenceString);
     }
 
-    public static WebExtensionPart GetWebExtensionPart(OpenXmlPackage openXmlPackage)
+    private static WebExtensionPart GetWebExtensionPart(OpenXmlPackage openXmlPackage)
     {
         return openXmlPackage.GetPartsOfType<WebExTaskpanesPart>().First()
             .GetPartsOfType<WebExtensionPart>().First();
     }
-    
-    public static string? GetPropertyValueByName(OpenXmlPackage openXmlPackage, string propertyName)
+
+    private static string? GetPropertyValueByName(OpenXmlPackage openXmlPackage, string propertyName)
     {
         return GetWebExtensionPart(openXmlPackage).WebExtension.WebExtensionPropertyBag!
             .Where(wp => ((WebExtensionProperty)wp).Name!.Value!.Equals(propertyName))

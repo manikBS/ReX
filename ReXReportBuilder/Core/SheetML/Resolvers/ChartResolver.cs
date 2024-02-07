@@ -76,7 +76,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
         {
             var f = stringReference.Formula.Text.Split("!");
             var cellRef = f[1].Replace("$", "");
-            bool flag = f[1].Contains(':');
+            var flag = f[1].Contains(':');
             if (flag)
             {
                 var kk = new RectCellRange(cellRef);

@@ -17,67 +17,49 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
                 switch (sheetEle)
                 {
                     case SheetData sheetData:
-                        SheetDataResolver(sheetName, sheetData, worksheetPart.GetPartsOfType<PivotTablePart>(), ssItems, externalDataContext, processingContext);
+                        var rexWorkSheet = new RexWorkSheet(ssItems, sheetData);
+                        sheetData = SheetDataResolver(sheetName, rexWorkSheet, worksheetPart.GetPartsOfType<PivotTablePart>()
+                            , externalDataContext, processingContext);
                         break;
                 }
             }
         }
     }
 
-    private void SheetDataResolver(string sheetName, SheetData sheetData, IEnumerable<PivotTablePart> pivotTableParts,
-        IEnumerable<SharedStringItem> ssItems,
+    private SheetData SheetDataResolver(string sheetName, RexWorkSheet rexWorkSheet,
+        IEnumerable<PivotTablePart> pivotTableParts,
         ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        var rowDict = sheetData.Elements<Row>().Select(r=>(Row)r.Clone()).Select(r=>
-            {
-                r.RemoveAllChildren();
-                return r;
-            })
-            .ToDictionary(r => (int)r.RowIndex!.Value, r => r);
-        
-        var cells = sheetData.Elements<Row>().SelectMany(row => row.Elements<Cell>())
-            .Where(c=> ShouldIncludeForResolution(pivotTableParts, c))
-            .OrderBy<Cell, Cell>(c=>c, new RexOrderComparators.CellComparer());
+        var rowDict = rexWorkSheet.GetRowDictionary(false);
+        var cells = rexWorkSheet.GetCellsWithFilter((c)=>ShouldIncludeForResolution(pivotTableParts, c));
         
         var modifiedCells = new List<Cell>();
         foreach (var c in cells)
         {
             var currCellRef = new RectCell(c.CellReference.Value);
             var (down, left) = processingContext.GetShift(sheetName, currCellRef);
-            if (c.DataType != null && c.DataType == CellValues.SharedString)
+            
+            var valToReplace = rexWorkSheet.GetCellValue(c);
+            if (PlaceholderParser.CheckValidParser(valToReplace))
             {
-                var i = ssItems.Skip(Convert.ToInt32(c.CellValue.Text)).First();
-                var valToReplace = i.Text.Text;
-                if (PlaceholderParser.CheckValidParser(valToReplace))
+                var reference = externalDataContext.GetReferenceData(valToReplace);
+                if (reference.PlaceHolderType.Equals(Constants.ReXDeleteCell, StringComparison.CurrentCultureIgnoreCase))
                 {
-                    var reference = externalDataContext.GetReferenceData(valToReplace);
-                    if (reference.PlaceHolderType.Equals(Constants.ReXDeleteCell, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        continue;
-                        //donot bother to add empty string in that cell as it can cause conflicts with other values
-                        //modifiedCells.Add(CreateCell(c, (string)reference.Value, reference.ToDataType, 
-                        //    reference.DataType, currCellRef.ShiftAndGet(down,left)));
-                    }
-                    if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        modifiedCells.Add(CreateCell(c, (string)reference.Value, reference.ToDataType, 
-                            reference.DataType, currCellRef.ShiftAndGet(down,left)));
-                    }
-                    else if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        List<string> vals = (List<string>)reference.Value;
-                        modifiedCells.AddRange(vals.Select((val, k) =>
-                            CreateCell(c, val, reference.ToDataType, reference.DataType, currCellRef.ShiftAndGet(down + k, left))));
-                    }
+                    continue;
+                    //donot bother to add empty string in that cell as it can cause conflicts with other values
+                    //modifiedCells.Add(CreateCell(c, (string)reference.Value, reference.ToDataType, 
+                    //    reference.DataType, currCellRef.ShiftAndGet(down,left)));
                 }
-                else
+                if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
                 {
-                    var d = ChangeCellReference(c, currCellRef.ShiftAndGet(down, left));
-                    if (d.CellFormula != null)
-                    {
-                        d = ChangeCellFormula(sheetName, d, processingContext);
-                    }
-                    modifiedCells.Add(d);
+                    modifiedCells.Add(CreateCell(c, (string)reference.Value, reference.ToDataType, 
+                        reference.DataType, currCellRef.ShiftAndGet(down,left)));
+                }
+                else if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
+                {
+                    var values = (List<string>)reference.Value;
+                    modifiedCells.AddRange(values.Select((val, k) =>
+                        CreateCell(c, val, reference.ToDataType, reference.DataType, currCellRef.ShiftAndGet(down + k, left))));
                 }
             }
             else
@@ -94,30 +76,28 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
         modifiedCells.ForEach(cell =>
         {
             var currCellRef = new RectCell(cell.CellReference.Value);
-            if(rowDict.ContainsKey(currCellRef.Val.Item2)){
-                Row t = (Row)rowDict[currCellRef.Val.Item2];
-                t.AppendChild<Cell>(cell);
-                rowDict[currCellRef.Val.Item2]=t;
+            var (col, row) = currCellRef.Val;
+            if(rowDict.ContainsKey(row)){
+                var t = rowDict[row];
+                t.AppendChild(cell);
+                rowDict[row]=t;
             }
             else
             {
-                var t = new Row
-                {
-                    RowIndex = new UInt32Value((uint)currCellRef.Val.Item2)
-                };
+                var t = new Row { RowIndex = new UInt32Value((uint)row) };
                 t.AppendChild(cell);
-                rowDict[currCellRef.Val.Item2] = t;
+                rowDict[row] = t;
             }
         });
         var oRowsDict = rowDict.OrderBy(x => x.Key);
-        sheetData.RemoveAllChildren<Row>();
+        var sheetData = rexWorkSheet.GetSheetData<Row>(true);
 
         foreach (var entry in oRowsDict)
         {
-            System.Diagnostics.Debug.WriteLine("{0} = {1}", entry.Key, entry.Value);
             sheetData.AppendChild(entry.Value);
         }
 
+        return sheetData;
     }
 
     private bool ShouldIncludeForResolution(IEnumerable<PivotTablePart> pivotTableParts, Cell cell)
@@ -127,9 +107,7 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
 
     private Cell ChangeCellFormula(string sheetName, Cell cell, ProcessingContext processingContext)
     {
-        cell.CellFormula!.Text = Regex.Replace(cell.CellFormula.InnerText, 
-            @"([a-zA-Z]+\d+)",
-            match =>
+        cell.CellFormula!.Text = Regex.Replace(cell.CellFormula.InnerText, @"([a-zA-Z]+\d+)", match =>
             {
                 var (down, left) = processingContext.GetShift(sheetName, new RectCell(match.ToString()));
                 return new RectCell(match.Value)
