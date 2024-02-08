@@ -1,5 +1,4 @@
 ﻿using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 
 namespace ReXReportBuilder.Core.SheetML;
@@ -14,6 +13,15 @@ public class RexWorkSheet
         _sharedStringItems = sharedStringItems;
         _sheetData = sheetData;
     }
+    
+    public SheetData GetSheetData<T>(bool withoutChildren) where T : OpenXmlElement
+    {
+        var sheetData = (SheetData)_sheetData.Clone();
+        if (!withoutChildren)
+            return sheetData;
+        sheetData.RemoveAllChildren<T>();
+        return sheetData;
+    }
 
     public Dictionary<int, Row> GetRowDictionary(bool withoutChildren)
     {
@@ -24,17 +32,14 @@ public class RexWorkSheet
             })
             .ToDictionary(r => (int)r.RowIndex!.Value, r => r);
     }
-
-    public SheetData GetSheetData<T>(bool withoutChildren) where T : OpenXmlElement
+    
+    public IEnumerable<Cell> GetRowCells(int rowNumber)
     {
-        var sheetData = (SheetData)_sheetData.Clone();
-        if (!withoutChildren)
-            return sheetData;
-        sheetData.RemoveAllChildren<T>();
-        return sheetData;
+        var row = GetRowDictionary(false)[rowNumber];
+        return row.Elements<Cell>();
     }
 
-    public IEnumerable<Cell> GetCellsWithFilter(Func<Cell, bool> filter)
+    public IEnumerable<Cell> GetAllCellsWithFilter(Func<Cell, bool> filter)
     {
         return _sheetData.Elements<Row>().SelectMany(row => row.Elements<Cell>())
             .Where(filter)
@@ -47,17 +52,28 @@ public class RexWorkSheet
         {
             return _sharedStringItems.Skip(Convert.ToInt32(cell.CellValue!.Text)).First().Text!.Text;
         }
+        
+        if (cell.DataType != null && cell.DataType == CellValues.InlineString)
+        {
+            return cell.InlineString!.Text!.Text;
+        }
 
         return cell.CellValue!.Text;
     }
 
-    public object GetCellValue(RectCell rectCell)
+    public string GetCellValue(RexCell rexCell)
     {
-        return null;
+        var (col, row) = rexCell.Val;
+        var cell =  GetRowCells(row).Where(cell =>
+        {
+            var rc = new RexCell(cell.CellReference!.Value!);
+            return rc.Val.Item1 == col;
+        }).First();
+        return GetCellValue(cell);
     }
     
-    public object GetCellValues(RectCellRange rectCellRange)
+    public IEnumerable<string> GetCellValues(RexCellRange rexCellRange)
     {
-        return null;
+        return rexCellRange.Select(GetCellValue);
     }
 }

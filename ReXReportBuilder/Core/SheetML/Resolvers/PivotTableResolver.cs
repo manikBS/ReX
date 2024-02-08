@@ -46,8 +46,8 @@ public class PivotTableResolver : IMsObjectResolver<SpreadsheetDocument>
     public static bool IsCellPartOfPivotTable(IEnumerable<PivotTablePart> pivotTableParts, Cell cell)
     {
         return pivotTableParts
-            .Select(tableDefinition => new RectCellRange(tableDefinition.PivotTableDefinition.Location.Reference))
-            .All(rectCellRange => !rectCellRange.Contains(new RectCell(cell.CellReference!.Value!)));
+            .Select(tableDefinition => new RexCellRange(tableDefinition.PivotTableDefinition.Location.Reference))
+            .All(rexCellRange => !rexCellRange.Contains(new RexCell(cell.CellReference!.Value!)));
     }
     
     public static IEnumerable<int> GetPivotFieldIndices(IEnumerable<Field> fields)

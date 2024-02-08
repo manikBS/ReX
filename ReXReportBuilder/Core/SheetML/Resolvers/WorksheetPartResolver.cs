@@ -31,12 +31,12 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
         ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         var rowDict = rexWorkSheet.GetRowDictionary(false);
-        var cells = rexWorkSheet.GetCellsWithFilter((c)=>ShouldIncludeForResolution(pivotTableParts, c));
+        var cells = rexWorkSheet.GetAllCellsWithFilter((c)=>ShouldIncludeForResolution(pivotTableParts, c));
         
         var modifiedCells = new List<Cell>();
         foreach (var c in cells)
         {
-            var currCellRef = new RectCell(c.CellReference.Value);
+            var currCellRef = new RexCell(c.CellReference!.Value!);
             var (down, left) = processingContext.GetShift(sheetName, currCellRef);
             
             var valToReplace = rexWorkSheet.GetCellValue(c);
@@ -46,9 +46,6 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
                 if (reference.PlaceHolderType.Equals(Constants.ReXDeleteCell, StringComparison.CurrentCultureIgnoreCase))
                 {
                     continue;
-                    //donot bother to add empty string in that cell as it can cause conflicts with other values
-                    //modifiedCells.Add(CreateCell(c, (string)reference.Value, reference.ToDataType, 
-                    //    reference.DataType, currCellRef.ShiftAndGet(down,left)));
                 }
                 if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
                 {
@@ -75,7 +72,7 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
         
         modifiedCells.ForEach(cell =>
         {
-            var currCellRef = new RectCell(cell.CellReference.Value);
+            var currCellRef = new RexCell(cell.CellReference.Value);
             var (col, row) = currCellRef.Val;
             if(rowDict.ContainsKey(row)){
                 var t = rowDict[row];
@@ -109,8 +106,8 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
     {
         cell.CellFormula!.Text = Regex.Replace(cell.CellFormula.InnerText, @"([a-zA-Z]+\d+)", match =>
             {
-                var (down, left) = processingContext.GetShift(sheetName, new RectCell(match.ToString()));
-                return new RectCell(match.Value)
+                var (down, left) = processingContext.GetShift(sheetName, new RexCell(match.ToString()));
+                return new RexCell(match.Value)
                     .ShiftAndGet( down, left).ToStr();
             });
         
@@ -119,16 +116,16 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
         return cell;
     }
 
-    private Cell ChangeCellReference(Cell d, RectCell rectCellRef)
+    private Cell ChangeCellReference(Cell d, RexCell rexCellRef)
     {
         var c = (Cell) d.CloneNode(true);
-        c.CellReference.Value = rectCellRef.ToStr();
+        c.CellReference.Value = rexCellRef.ToStr();
         return c;
     }
     
-    private Cell CreateCell(Cell d, string value, string? toDataType, string dataType, RectCell rectCellRef)
+    private Cell CreateCell(Cell d, string value, string? toDataType, string dataType, RexCell rexCellRef)
     {
-        var c = ChangeCellReference(d, rectCellRef);
+        var c = ChangeCellReference(d, rexCellRef);
 
         if (c.CellFormula != null) return c;
         toDataType = toDataType == "" ? dataType : toDataType;

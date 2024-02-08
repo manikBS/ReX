@@ -79,15 +79,15 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
             var flag = f[1].Contains(':');
             if (flag)
             {
-                var kk = new RectCellRange(cellRef);
-                kk = new RectCellRange(processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
+                var kk = new RexCellRange(cellRef);
+                kk = new RexCellRange(processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
                 stringReference.Formula = new Formula(f[0] + "!" + kk.ToFStr());
                 stringReference.RemoveAllChildren<StringCache>();
             }
             else
             {
-                var repVal = new RectCell(cellRef).ShiftAndGet(
-                    processingContext.GetDownShift(f[0], new RectCell(cellRef)), 0);
+                var repVal = new RexCell(cellRef).ShiftAndGet(
+                    processingContext.GetDownShift(f[0], new RexCell(cellRef)), 0);
                 stringReference.Formula = new Formula(f[0] + "!" + repVal.ToFStr());
             }
         }
@@ -99,15 +99,15 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
             var flag = f[1].Contains(':');
             if (flag)
             {
-                var kk = new RectCellRange(cellRef);
-                kk = new RectCellRange(processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
+                var kk = new RexCellRange(cellRef);
+                kk = new RexCellRange(processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
                 numberReference.Formula = new Formula(f[0] + "!" + kk.ToFStr());
                 numberReference.RemoveAllChildren<NumberingCache>();
             }
             else
             {
-                var repVal = new RectCell(cellRef).ShiftAndGet(
-                    processingContext.GetDownShift(f[0], new RectCell(cellRef)), 0).ToFStr();
+                var repVal = new RexCell(cellRef).ShiftAndGet(
+                    processingContext.GetDownShift(f[0], new RexCell(cellRef)), 0).ToFStr();
                 numberReference.Formula = new Formula(f[0] + "!" + repVal);
             }
         }

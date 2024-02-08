@@ -25,23 +25,23 @@ public static class SheetUtils
         }
     }
     
-    public static List<(string, RectCellRange, OpenXmlPart)> GetTableRefList(WorksheetPart worksheetPart)
+    public static List<(string, RexCellRange, OpenXmlPart)> GetTableRefList(WorksheetPart worksheetPart)
     {
-        var tableRefList = new List<(string, RectCellRange, OpenXmlPart)>();
+        var tableRefList = new List<(string, RexCellRange, OpenXmlPart)>();
         foreach (var tableDefinition in worksheetPart.GetPartsOfType<TableDefinitionPart>())
         {
             var refString = tableDefinition.Table.GetAttributes()
                 .Where(attr => attr.LocalName.Equals("ref"))
                 .Select(attr=>attr.Value!.Split(":"))
                 .First();
-            tableRefList.Add((Constants.Table, new RectCellRange(refString[0], refString[1]), tableDefinition));
+            tableRefList.Add((Constants.Table, new RexCellRange(refString[0], refString[1]), tableDefinition));
         }
         
         foreach (var pivotTablePart in worksheetPart.GetPartsOfType<PivotTablePart>())
         {
             var tableDefinition = pivotTablePart.PivotTableDefinition;
             var refString = tableDefinition.Location.Reference.ToString().Split(":");
-            tableRefList.Add((Constants.PivotTable, new RectCellRange(refString[0], refString[1]), pivotTablePart));
+            tableRefList.Add((Constants.PivotTable, new RexCellRange(refString[0], refString[1]), pivotTablePart));
         }
 
         return tableRefList;

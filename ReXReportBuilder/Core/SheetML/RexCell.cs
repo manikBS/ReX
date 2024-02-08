@@ -2,23 +2,23 @@
 
 namespace ReXReportBuilder.Core.SheetML;
 
-public class RectCell
+public class RexCell
 {
     private readonly string sheet;
     
-    public RectCell(string sheet, int col, int row)
+    public RexCell(string sheet, int col, int row)
     {
         this.sheet = sheet!;
         Val = new Tuple<int, int>(col, row);
     }
 
-    public RectCell(int col, int row)
+    public RexCell(int col, int row)
     {
         sheet = null!;
         Val = new Tuple<int, int>(col, row);
     }
     
-    public RectCell(string cellStr)
+    public RexCell(string cellStr)
     {
         sheet = null!;
         var regex = new Regex(@"^([a-zA-Z]+)(\d+)");
@@ -28,7 +28,7 @@ public class RectCell
 
     public Tuple<int, int> Val { get; }
 
-    public RectCell ShiftAndGet(int down, int left) => 
+    public RexCell ShiftAndGet(int down, int left) => 
         new((Val.Item1 + left) > 0 ? Val.Item1 + left : throw new Exception("Invalid Cell"), 
             (Val.Item2 + down) > 0 ? Val.Item2 + down : throw new Exception("Invalid Cell"));
 
