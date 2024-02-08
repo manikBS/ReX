@@ -4,23 +4,23 @@ namespace ReXReportBuilder.Core.SheetML;
 
 public class RexCell
 {
-    private readonly string sheet;
-    
+    public string Sheet { get; }
+
     public RexCell(string sheet, int col, int row)
     {
-        this.sheet = sheet!;
+        Sheet = sheet;
         Val = new Tuple<int, int>(col, row);
     }
 
     public RexCell(int col, int row)
     {
-        sheet = null!;
+        Sheet = null;
         Val = new Tuple<int, int>(col, row);
     }
     
     public RexCell(string cellStr)
     {
-        sheet = null!;
+        Sheet = null;
         var regex = new Regex(@"^([a-zA-Z]+)(\d+)");
         var cref = regex.Match(cellStr);
         Val = new Tuple<int, int>(ColToInt(cref.Groups[1].Value), int.Parse(cref.Groups[2].Value));

@@ -71,7 +71,7 @@ public class ProcessingContext : IOfficeProcessingContext
     private ProcessingContext WithTables((string, WorksheetPart) worksheetPart, ExternalDataContext externalDataContext)
     {
         var sheetName = worksheetPart.Item1;
-        var tableRefList = SheetUtils.GetTableRefList(worksheetPart.Item2);
+        var tableRefList = SheetUtils.GetTableRefList(sheetName, worksheetPart.Item2);
         foreach (var table in tableRefList.OrderBy(item => item.Item2, new RangeComparerByRow()))
         {
             switch (table.Item1)
@@ -234,7 +234,7 @@ public class ProcessingContext : IOfficeProcessingContext
     public string? ModifyRange(string sheet, string? referenceValue)
     {
         var a = referenceValue!.Split(":");
-        var range = new RexCellRange(a[0], a[1]);
+        var range = new RexCellRange(sheet, (a[0], a[1]));
         return ModifyRange(sheet, range);
     }
     

@@ -12,17 +12,19 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
 {
     public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
+        var rexWorkSheet = new RexWorkSheets(spreadsheetDocument);
         foreach (var (sheetName, worksheetPart) in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
             var charts = worksheetPart.DrawingsPart?.ChartParts ?? new List<ChartPart>();
             foreach (var chartPart in charts!)
             {
-                ResolveChartPart(chartPart, externalDataContext, processingContext);
+                ResolveChartPart(chartPart, rexWorkSheet, externalDataContext, processingContext);
             }
         }
     }
 
-    public void ResolveChartPart(ChartPart chartPart, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    public void ResolveChartPart(ChartPart chartPart, RexWorkSheets rexWorkSheets,
+        ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         ReplaceChartTitles(chartPart, externalDataContext);
 
@@ -35,7 +37,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
                     foreach (var ser in element.Elements<AreaChartSeries>())
                     {
                         ReplaceChartDetails(ser.Descendants<StringReference>(),
-                            ser.Descendants<NumberReference>(), processingContext);
+                            ser.Descendants<NumberReference>(), rexWorkSheets, processingContext);
                     }
                     break;
                 case BarChart _:
@@ -43,7 +45,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
                     foreach (var ser in element.Elements<BarChartSeries>())
                     {
                         ReplaceChartDetails(ser.Descendants<StringReference>(),
-                            ser.Descendants<NumberReference>(), processingContext);
+                            ser.Descendants<NumberReference>(), rexWorkSheets, processingContext);
                     }
                     break;
                 case LineChart _:
@@ -52,7 +54,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
                     foreach (var ser in element.Elements<LineChartSeries>())
                     {
                         ReplaceChartDetails(ser.Descendants<StringReference>(),
-                            ser.Descendants<NumberReference>(), processingContext);
+                            ser.Descendants<NumberReference>(), rexWorkSheets, processingContext);
                     }
                     break;
                 case DoughnutChart _:
@@ -62,7 +64,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
                     foreach (var ser in element.Elements<PieChartSeries>())
                     {
                         ReplaceChartDetails(ser.Descendants<StringReference>(),
-                            ser.Descendants<NumberReference>(), processingContext);
+                            ser.Descendants<NumberReference>(), rexWorkSheets, processingContext);
                     }
                     break;
             }
@@ -70,7 +72,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
     }
 
     private void ReplaceChartDetails(IEnumerable<StringReference> stringRefs, IEnumerable<NumberReference> numberRefs,
-        ProcessingContext processingContext)
+        RexWorkSheets rexWorkSheets, ProcessingContext processingContext)
     {
         foreach (var stringReference in stringRefs)
         {
@@ -103,6 +105,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
                 kk = new RexCellRange(processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
                 numberReference.Formula = new Formula(f[0] + "!" + kk.ToFStr());
                 numberReference.RemoveAllChildren<NumberingCache>();
+                
             }
             else
             {

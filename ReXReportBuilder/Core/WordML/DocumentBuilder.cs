@@ -28,10 +28,11 @@ public class DocumentBuilder : OfficeReportBuilder
             using var stream = embeddedPart.GetStream(FileMode.OpenOrCreate, FileAccess.ReadWrite);
             var spreadSheetBuilder = new SpreadSheetBuilder(ExternalDataContext,
                 SpreadsheetDocument.Open(stream, true), new SheetML.ProcessingContext());
-
-
+            
             var updatedSheet = spreadSheetBuilder.GenerateReport();
             var spreadsheetProcessingContext = spreadSheetBuilder.ProcessingContext;
+
+            var rexWorkSheets = new RexWorkSheets((SpreadsheetDocument)updatedSheet);
 
             var resultStream = new MemoryStream();
             updatedSheet.Clone(resultStream);
@@ -40,7 +41,7 @@ public class DocumentBuilder : OfficeReportBuilder
             resultStream.CopyTo(stream);
 
             var chartResolver = new ChartResolver();
-            chartResolver.ResolveChartPart(embeddedChartPart, ExternalDataContext,
+            chartResolver.ResolveChartPart(embeddedChartPart, rexWorkSheets, ExternalDataContext,
                 (SheetML.ProcessingContext)spreadsheetProcessingContext);
         }
         

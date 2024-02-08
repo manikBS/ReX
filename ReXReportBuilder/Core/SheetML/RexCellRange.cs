@@ -1,17 +1,25 @@
 ﻿using System.Collections;
+using DocumentFormat.OpenXml.Spreadsheet;
 
 namespace ReXReportBuilder.Core.SheetML;
 
 public class RexCellRange : IEnumerable<RexCell>, ICloneable
 {
-    public RexCellRange(string range)
+    public string Sheet { get; }
+    public RexCellRange(string range) : this(null, range)
+    {}
+    
+    public RexCellRange(string sheet, string range)
     {
+        Sheet = sheet;
         var s = range.Split(":");
         Tl = new RexCell(s[0]);
         Br = new RexCell(s[1]);
     }
-    public RexCellRange(string tl, string br)
+    public RexCellRange(string sheet, (string, string) range)
     {
+        var (tl, br) = range;
+        Sheet = sheet;
         Tl = new RexCell(tl);
         Br = new RexCell(br);
     }
@@ -73,7 +81,7 @@ public class RexCellRange : IEnumerable<RexCell>, ICloneable
 
     public object Clone()
     {
-        return new RexCellRange(Tl.ToStr() , Br.ToStr());
+        return new RexCellRange(Sheet, (Tl.ToStr() , Br.ToStr()));
     }
 
     public IEnumerator<RexCell> GetEnumerator()

@@ -9,7 +9,7 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
 {
     public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        var ssItems = SheetUtils.GetSharedStringItems(spreadsheetDocument);
+        var rexWorkSheet = new RexWorkSheets(spreadsheetDocument);
         foreach (var (sheetName, worksheetPart) in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
             foreach (var sheetEle in worksheetPart.Worksheet.Elements())
@@ -17,29 +17,31 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
                 switch (sheetEle)
                 {
                     case SheetData sheetData:
-                        var rexWorkSheet = new RexWorkSheet(ssItems, sheetData);
-                        sheetData = SheetDataResolver(sheetName, rexWorkSheet, worksheetPart.GetPartsOfType<PivotTablePart>()
-                            , externalDataContext, processingContext);
+                        worksheetPart.Worksheet.RemoveChild(sheetData);
+                        worksheetPart.Worksheet.AddChild(SheetDataResolver(sheetName, rexWorkSheet,
+                            worksheetPart.GetPartsOfType<PivotTablePart>(), externalDataContext, processingContext));
                         break;
                 }
             }
         }
     }
 
-    private SheetData SheetDataResolver(string sheetName, RexWorkSheet rexWorkSheet,
+    private SheetData SheetDataResolver(string sheetName, RexWorkSheets rexWorkSheets,
         IEnumerable<PivotTablePart> pivotTableParts,
         ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        var rowDict = rexWorkSheet.GetRowDictionary(false);
-        var cells = rexWorkSheet.GetAllCellsWithFilter((c)=>ShouldIncludeForResolution(pivotTableParts, c));
+        var rowDict = rexWorkSheets.GetRowDictionary(sheetName, true);
+        var cells = rexWorkSheets
+            .GetAllCellsWithFilter(sheetName, (c)=>ShouldIncludeForResolution(pivotTableParts, c));
         
         var modifiedCells = new List<Cell>();
         foreach (var c in cells)
         {
+            if (c.CellValue == null && c.InlineString == null) continue;
             var currCellRef = new RexCell(c.CellReference!.Value!);
             var (down, left) = processingContext.GetShift(sheetName, currCellRef);
             
-            var valToReplace = rexWorkSheet.GetCellValue(c);
+            var valToReplace = rexWorkSheets.GetCellValue(c);
             if (PlaceholderParser.CheckValidParser(valToReplace))
             {
                 var reference = externalDataContext.GetReferenceData(valToReplace);
@@ -87,7 +89,7 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
             }
         });
         var oRowsDict = rowDict.OrderBy(x => x.Key);
-        var sheetData = rexWorkSheet.GetSheetData<Row>(true);
+        var sheetData = rexWorkSheets.GetSheetData<Row>(sheetName, true);
 
         foreach (var entry in oRowsDict)
         {
