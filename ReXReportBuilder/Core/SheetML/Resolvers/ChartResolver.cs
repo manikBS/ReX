@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Drawing.Charts;
+﻿using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Formula = DocumentFormat.OpenXml.Drawing.Charts.Formula;
@@ -82,9 +83,25 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
             if (flag)
             {
                 var kk = new RexCellRange(cellRef);
-                kk = new RexCellRange(processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
+                kk = new RexCellRange(f[0].Replace("'", ""), 
+                    processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
                 stringReference.Formula = new Formula(f[0] + "!" + kk.ToFStr());
-                stringReference.RemoveAllChildren<StringCache>();
+                
+                var cellValues = rexWorkSheets.GetCellValues(kk).ToList();
+                if (stringReference.StringCache == null) continue;
+                if (stringReference.StringCache.PointCount != null)
+                    stringReference.StringCache.PointCount.Val = new UInt32Value((uint)cellValues.Count);
+                    
+                stringReference.RemoveAllChildren<StringPoint>();
+                foreach (var (idx, cellValue) in cellValues.Select((val, i)=> (i, val)))
+                {
+                    var sp = new StringPoint
+                    {
+                        Index = new UInt32Value((uint)idx),
+                        NumericValue = new NumericValue(cellValue)
+                    };
+                    stringReference.StringCache.AppendChild(sp);
+                }
             }
             else
             {
@@ -102,10 +119,25 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
             if (flag)
             {
                 var kk = new RexCellRange(cellRef);
-                kk = new RexCellRange(processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
+                kk = new RexCellRange(f[0].Replace("'", ""), 
+                    processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
                 numberReference.Formula = new Formula(f[0] + "!" + kk.ToFStr());
-                numberReference.RemoveAllChildren<NumberingCache>();
-                
+
+                var cellValues = rexWorkSheets.GetCellValues(kk).ToList();
+                if (numberReference.NumberingCache == null) continue;
+                if (numberReference.NumberingCache.PointCount != null)
+                    numberReference.NumberingCache.PointCount.Val = new UInt32Value((uint)cellValues.Count);
+                    
+                numberReference.RemoveAllChildren<NumericPoint>();
+                foreach (var (idx, cellValue) in cellValues.Select((val, i)=> (i, val)))
+                {
+                    var sp = new NumericPoint
+                    {
+                        Index = new UInt32Value((uint)idx),
+                        NumericValue = new NumericValue(cellValue)
+                    };
+                    numberReference.NumberingCache.AppendChild(sp);
+                }
             }
             else
             {

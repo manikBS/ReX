@@ -86,11 +86,11 @@ public class RexCellRange : IEnumerable<RexCell>, ICloneable
 
     public IEnumerator<RexCell> GetEnumerator()
     {
-        foreach (var colItr in Enumerable.Range(Tl.Val.Item1, Br.Val.Item1 - Tl.Val.Item1))
+        foreach (var colItr in Enumerable.Range(Tl.Val.Item1, Br.Val.Item1 - Tl.Val.Item1 + 1))
         {
-            foreach (var rowItr in Enumerable.Range(Tl.Val.Item2, Br.Val.Item2 - Tl.Val.Item2))
+            foreach (var rowItr in Enumerable.Range(Tl.Val.Item2, Br.Val.Item2 - Tl.Val.Item2 + 1))
             {
-                yield return new RexCell(colItr, rowItr);
+                yield return new RexCell(Sheet, colItr, rowItr);
             }
         }
     }

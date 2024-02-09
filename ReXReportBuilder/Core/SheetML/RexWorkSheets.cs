@@ -87,6 +87,10 @@ public class RexWorkSheets
     
     public IEnumerable<string> GetCellValues(RexCellRange rexCellRange)
     {
-        return rexCellRange.Select(GetCellValue);
+        foreach (var rexCell in rexCellRange)
+        {
+            Console.WriteLine(rexCell.ToFStr());
+            yield return GetCellValue(rexCell);
+        }
     }
 }
