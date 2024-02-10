@@ -4,11 +4,11 @@
   <source
     media="(prefers-color-scheme: dark)"
     src="https://github.com/manikBS/ReX/raw/master/rex-dark.png"
-    alt="Superset logo (dark)"
+    alt="ReX logo"
   />
   <img
-    src="https://github.com/manikBS/ReX/raw/master/rex.png"
-    alt="Superset logo (light)"
+    src="https://github.com/manikBS/ReX/raw/master/rex-dark.png"
+    alt="ReX logo"
   />
 </picture>
 
