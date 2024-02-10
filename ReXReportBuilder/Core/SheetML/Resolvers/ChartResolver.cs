@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Drawing.Charts;
+﻿using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using Formula = DocumentFormat.OpenXml.Drawing.Charts.Formula;
@@ -12,17 +13,19 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
 {
     public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
+        var rexWorkSheet = new RexWorkSheets(spreadsheetDocument);
         foreach (var (sheetName, worksheetPart) in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
             var charts = worksheetPart.DrawingsPart?.ChartParts ?? new List<ChartPart>();
             foreach (var chartPart in charts!)
             {
-                ResolveChartPart(chartPart, externalDataContext, processingContext);
+                ResolveChartPart(chartPart, rexWorkSheet, externalDataContext, processingContext);
             }
         }
     }
 
-    public void ResolveChartPart(ChartPart chartPart, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    public void ResolveChartPart(ChartPart chartPart, RexWorkSheets rexWorkSheets,
+        ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         ReplaceChartTitles(chartPart, externalDataContext);
 
@@ -35,7 +38,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
                     foreach (var ser in element.Elements<AreaChartSeries>())
                     {
                         ReplaceChartDetails(ser.Descendants<StringReference>(),
-                            ser.Descendants<NumberReference>(), processingContext);
+                            ser.Descendants<NumberReference>(), rexWorkSheets, processingContext);
                     }
                     break;
                 case BarChart _:
@@ -43,7 +46,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
                     foreach (var ser in element.Elements<BarChartSeries>())
                     {
                         ReplaceChartDetails(ser.Descendants<StringReference>(),
-                            ser.Descendants<NumberReference>(), processingContext);
+                            ser.Descendants<NumberReference>(), rexWorkSheets, processingContext);
                     }
                     break;
                 case LineChart _:
@@ -52,7 +55,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
                     foreach (var ser in element.Elements<LineChartSeries>())
                     {
                         ReplaceChartDetails(ser.Descendants<StringReference>(),
-                            ser.Descendants<NumberReference>(), processingContext);
+                            ser.Descendants<NumberReference>(), rexWorkSheets, processingContext);
                     }
                     break;
                 case DoughnutChart _:
@@ -62,7 +65,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
                     foreach (var ser in element.Elements<PieChartSeries>())
                     {
                         ReplaceChartDetails(ser.Descendants<StringReference>(),
-                            ser.Descendants<NumberReference>(), processingContext);
+                            ser.Descendants<NumberReference>(), rexWorkSheets, processingContext);
                     }
                     break;
             }
@@ -70,24 +73,40 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
     }
 
     private void ReplaceChartDetails(IEnumerable<StringReference> stringRefs, IEnumerable<NumberReference> numberRefs,
-        ProcessingContext processingContext)
+        RexWorkSheets rexWorkSheets, ProcessingContext processingContext)
     {
         foreach (var stringReference in stringRefs)
         {
             var f = stringReference.Formula.Text.Split("!");
             var cellRef = f[1].Replace("$", "");
-            bool flag = f[1].Contains(':');
+            var flag = f[1].Contains(':');
             if (flag)
             {
-                var kk = new RectCellRange(cellRef);
-                kk = new RectCellRange(processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
+                var kk = new RexCellRange(cellRef);
+                kk = new RexCellRange(f[0].Replace("'", ""), 
+                    processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
                 stringReference.Formula = new Formula(f[0] + "!" + kk.ToFStr());
-                stringReference.RemoveAllChildren<StringCache>();
+                
+                var cellValues = rexWorkSheets.GetCellValues(kk).ToList();
+                if (stringReference.StringCache == null) continue;
+                if (stringReference.StringCache.PointCount != null)
+                    stringReference.StringCache.PointCount.Val = new UInt32Value((uint)cellValues.Count);
+                    
+                stringReference.RemoveAllChildren<StringPoint>();
+                foreach (var (idx, cellValue) in cellValues.Select((val, i)=> (i, val)))
+                {
+                    var sp = new StringPoint
+                    {
+                        Index = new UInt32Value((uint)idx),
+                        NumericValue = new NumericValue(cellValue)
+                    };
+                    stringReference.StringCache.AppendChild(sp);
+                }
             }
             else
             {
-                var repVal = new RectCell(cellRef).ShiftAndGet(
-                    processingContext.GetDownShift(f[0], new RectCell(cellRef)), 0);
+                var repVal = new RexCell(cellRef).ShiftAndGet(
+                    processingContext.GetDownShift(f[0], new RexCell(cellRef)), 0);
                 stringReference.Formula = new Formula(f[0] + "!" + repVal.ToFStr());
             }
         }
@@ -99,15 +118,31 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
             var flag = f[1].Contains(':');
             if (flag)
             {
-                var kk = new RectCellRange(cellRef);
-                kk = new RectCellRange(processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
+                var kk = new RexCellRange(cellRef);
+                kk = new RexCellRange(f[0].Replace("'", ""), 
+                    processingContext.ModifyRange(f[0].Replace("'", ""), kk)!);
                 numberReference.Formula = new Formula(f[0] + "!" + kk.ToFStr());
-                numberReference.RemoveAllChildren<NumberingCache>();
+
+                var cellValues = rexWorkSheets.GetCellValues(kk).ToList();
+                if (numberReference.NumberingCache == null) continue;
+                if (numberReference.NumberingCache.PointCount != null)
+                    numberReference.NumberingCache.PointCount.Val = new UInt32Value((uint)cellValues.Count);
+                    
+                numberReference.RemoveAllChildren<NumericPoint>();
+                foreach (var (idx, cellValue) in cellValues.Select((val, i)=> (i, val)))
+                {
+                    var sp = new NumericPoint
+                    {
+                        Index = new UInt32Value((uint)idx),
+                        NumericValue = new NumericValue(cellValue)
+                    };
+                    numberReference.NumberingCache.AppendChild(sp);
+                }
             }
             else
             {
-                var repVal = new RectCell(cellRef).ShiftAndGet(
-                    processingContext.GetDownShift(f[0], new RectCell(cellRef)), 0).ToFStr();
+                var repVal = new RexCell(cellRef).ShiftAndGet(
+                    processingContext.GetDownShift(f[0], new RexCell(cellRef)), 0).ToFStr();
                 numberReference.Formula = new Formula(f[0] + "!" + repVal);
             }
         }

@@ -4,9 +4,9 @@ namespace ReXReportBuilder.Core.SheetML;
 
 public abstract class RexOrderComparators
 {
-    public class RangeComparerByRow : IComparer<RectCellRange>
+    public class RangeComparerByRow : IComparer<RexCellRange>
     {
-        public int Compare(RectCellRange? x, RectCellRange? y)
+        public int Compare(RexCellRange? x, RexCellRange? y)
         {
             if (x == null) throw new ArgumentNullException(nameof(x));
             if (y == null) throw new ArgumentNullException(nameof(y));
@@ -16,9 +16,9 @@ public abstract class RexOrderComparators
         }
     }
     
-    public class RangeComparerByCol : IComparer<RectCellRange>
+    public class RangeComparerByCol : IComparer<RexCellRange>
     {
-        public int Compare(RectCellRange? x, RectCellRange? y)
+        public int Compare(RexCellRange? x, RexCellRange? y)
         {
             if (x == null) throw new ArgumentNullException(nameof(x));
             if (y == null) throw new ArgumentNullException(nameof(y));
@@ -28,9 +28,9 @@ public abstract class RexOrderComparators
         }
     }
 
-    public class RexCellComparer : IComparer<RectCell>
+    public class RexCellComparer : IComparer<RexCell>
     {
-        public int Compare(RectCell? x, RectCell? y)
+        public int Compare(RexCell? x, RexCell? y)
         {
             if (x == null) throw new ArgumentNullException(nameof(x));
             if (y == null) throw new ArgumentNullException(nameof(y));
@@ -47,7 +47,7 @@ public abstract class RexOrderComparators
             if (x == null) throw new ArgumentNullException(nameof(x));
             if (y == null) throw new ArgumentNullException(nameof(y));
             return new RexCellComparer()
-                .Compare(new RectCell(x.CellReference!.Value!), new RectCell(y.CellReference!.Value!));
+                .Compare(new RexCell(x.CellReference!.Value!), new RexCell(y.CellReference!.Value!));
         }
     }
 }

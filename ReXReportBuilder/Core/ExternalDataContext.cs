@@ -37,7 +37,7 @@ public class ExternalDataContext
 
     private readonly JObject _externalData;
     private readonly List<ReferenceData> _contextMetaData;
-    private readonly List<string> _definedRexPlaceholders = new() {ReXDeleteCell, ReXDeleteRow};
+    private readonly List<string> _definedRexPlaceholders = new() {Constants.ReXDeleteCell, Constants.ReXDeleteRow};
 
     public ExternalDataContext(string dataString, string referenceDataString)
     {
