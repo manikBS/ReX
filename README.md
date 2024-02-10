@@ -16,22 +16,16 @@ Extending the Reporting Capabilities...
 
 ## Why ReX?
 
-Superset is a modern data exploration and data visualization platform. Superset can replace or augment proprietary business intelligence tools for many teams. Superset integrates well with a variety of data sources.
+Re-X is a software that specializes in generating Word, Excel, PowerPoint, and PDF reports. With our seamless solution, you can elevate your client presentations with ease and efficiency, taking your reporting to the next level.
 
-Superset provides:
+Re=X provides:
 
-- A **no-code interface** for building charts quickly
-- A powerful, web-based **SQL Editor** for advanced querying
-- A **lightweight semantic layer** for quickly defining custom dimensions and metrics
-- Out of the box support for **nearly any SQL** database or data engine
-- A wide array of **beautiful visualizations** to showcase your data, ranging from simple bar charts to geospatial visualizations
-- Lightweight, configurable **caching layer** to help ease database load
-- Highly extensible **security roles and authentication** options
-- An **API** for programmatic customization
+- Re-X seamlessly integrates with M365. Collaborate effortlessly, whether across the hall or the globe.
+- A powerful, web-based **Template Editor** for report templating—no additional software downloads needed.
+- A one-stop solution for reporting. Say goodbye to juggling multiple tools for diverse reports. Simplify with Re-X.
+- Smart automation with our REST-based approach. Streamline your reporting effortlessly by seamlessly integrating with our services. Elevate efficiency and simplify your processes with our innovative solution.
 - A **cloud-native architecture** designed from the ground up for scale
 
-## Screenshots & Gifs
-
-**Video Overview**
+## ReX Excel generation overview
 
 [![asciicast](https://i9.ytimg.com/vi_webp/9J6nXdzq_lA/mq2.webp?sqp=CJyLna4G-oaymwEmCMACELQB8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGB4gZSg2MA8=&rs=AOn4CLCEYOzuo5TQQOXTZK2ZvGXuDAlhXQ)](https://www.youtube.com/watch?v=9J6nXdzq_lA)
