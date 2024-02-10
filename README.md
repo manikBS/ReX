@@ -3,7 +3,7 @@
 <picture width="500">
   <source
     media="(prefers-color-scheme: dark)"
-    src="https://github.com/manikBS/ReX/raw/master/rex.png"
+    src="https://github.com/manikBS/ReX/raw/master/rex-dark.png"
     alt="Superset logo (dark)"
   />
   <img
