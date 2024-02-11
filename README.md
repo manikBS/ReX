@@ -18,7 +18,7 @@ Extending the Reporting Capabilities...
 
 Re-X is a software that specializes in generating Word, Excel, PowerPoint, and PDF reports. With our seamless solution, you can elevate your client presentations with ease and efficiency, taking your reporting to the next level.
 
-Re=X provides:
+Re-X provides:
 
 - Re-X seamlessly integrates with M365. Collaborate effortlessly, whether across the hall or the globe.
 - A powerful, web-based **Template Editor** for report templating—no additional software downloads needed.
@@ -30,8 +30,35 @@ Re=X provides:
 
 [![asciicast](https://i9.ytimg.com/vi_webp/9J6nXdzq_lA/mq2.webp?sqp=CJyLna4G-oaymwEmCMACELQB8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGB4gZSg2MA8=&rs=AOn4CLCEYOzuo5TQQOXTZK2ZvGXuDAlhXQ)](https://www.youtube.com/watch?v=9J6nXdzq_lA)
 
-## Contributor Guide
+## Contributing
 
-Interested in contributing? 
+## Quick Setup: Dev environment
+
+In order to spin up a development environment, you need to start the front end and the backend as follows:
+
+### Frontend quick setup
+
+The following command will install the Javascript dependencies:
+
+```
+$ npm install
+```
+
+To build and run without watching changes:
+
+```
+$ npm run dev-server
+```
+
+### Backend  quick setup
+
+In order to run the backend, you'll need to build the drivers first, and then start the backend:
+
+```
+$ docker build . -t [tag] -f /path/to/Dockerfile
+$ docker run -d tag
+```
+
+### Interested in contributing? 
 Contact us to find resources around contributing along with a detailed guide on
 how to set up a development environment.
