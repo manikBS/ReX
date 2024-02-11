@@ -3,11 +3,11 @@
 <picture width="500">
   <source
     media="(prefers-color-scheme: dark)"
-    src="https://github.com/manikBS/ReX/raw/master/rex-dark.png"
+    src="https://github.com/manikBS/ReX/raw/master/re-x.png"
     alt="ReX logo"
   />
   <img
-    src="https://github.com/manikBS/ReX/raw/master/rex-dark.png"
+    src="https://github.com/manikBS/ReX/raw/master/re-x.png"
     alt="ReX logo"
   />
 </picture>
@@ -29,3 +29,9 @@ Re=X provides:
 ## ReX Excel generation overview
 
 [![asciicast](https://i9.ytimg.com/vi_webp/9J6nXdzq_lA/mq2.webp?sqp=CJyLna4G-oaymwEmCMACELQB8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGB4gZSg2MA8=&rs=AOn4CLCEYOzuo5TQQOXTZK2ZvGXuDAlhXQ)](https://www.youtube.com/watch?v=9J6nXdzq_lA)
+
+## Contributor Guide
+
+Interested in contributing? 
+Contact us to find resources around contributing along with a detailed guide on
+how to set up a development environment.
