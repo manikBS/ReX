@@ -27,8 +27,10 @@ Re-X provides:
 - A **cloud-native architecture** designed from the ground up for scale
 
 ## ReX Excel generation overview
+https://github.com/manikBS/ReX/assets/32429285/aa51a37d-77cb-4c12-9a19-7b4a419a285e
 
-[![asciicast](https://i9.ytimg.com/vi_webp/9J6nXdzq_lA/mq2.webp?sqp=CJyLna4G-oaymwEmCMACELQB8quKqQMa8AEB-AH-CYAC0AWKAgwIABABGB4gZSg2MA8=&rs=AOn4CLCEYOzuo5TQQOXTZK2ZvGXuDAlhXQ)](https://www.youtube.com/watch?v=9J6nXdzq_lA)
+## ReX TDE
+<img width="261" alt="Screenshot 2024-02-13 203506" src="https://github.com/manikBS/ReX/assets/32429285/71ed512a-54eb-469a-92a2-b3351a39a9c7">
 
 ## Contributing
 
