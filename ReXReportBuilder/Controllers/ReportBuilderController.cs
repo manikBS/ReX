@@ -46,17 +46,15 @@ public class ReportBuilderController : ControllerBase
 
     private string GetExtension(string officeFileContentType)
     {
-        switch(officeFileContentType) {
-            case Constants.ExcelContentType:
-                return "xlsx";
-            case Constants.PresentationContentType:
-                return "pptx";
-            case Constants.WordContentType:
-                return "docx";
-            default:
-                throw new ArgumentOutOfRangeException(nameof(officeFileContentType), officeFileContentType,
-                    "File Type needs to be one of \"Excel\", \"Presentation\", \"Word\"");
+        return officeFileContentType switch
+        {
+            Constants.ExcelContentType => Constants.ExcelExt,
+            Constants.PresentationContentType => Constants.PresentationExt,
+            Constants.WordContentType => Constants.WordExt,
+            _ => throw new ArgumentOutOfRangeException(nameof(officeFileContentType), officeFileContentType,
+                "File Type needs to be one of \"Excel\", \"Presentation\", \"Word\"")
         };
+        ;
     }
 }
 

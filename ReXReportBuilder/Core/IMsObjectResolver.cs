@@ -7,5 +7,5 @@ public interface IMsObjectResolver<in T>
     where T: OpenXmlPackage
 {
     public void Resolve(T openXmlPackage, ExternalDataContext externalDataContext,
-        ProcessingContext processingContext);
+        IOfficeProcessingContext processingContext);
 }

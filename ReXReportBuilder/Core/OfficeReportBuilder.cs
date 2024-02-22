@@ -1,6 +1,7 @@
 ﻿using System.Diagnostics;
 using DocumentFormat.OpenXml.Office2013.WebExtension;
 using DocumentFormat.OpenXml.Packaging;
+using DocumentFormat.OpenXml.Validation;
 using ReXReportBuilder.Core.PresentationML;
 using ReXReportBuilder.Core.SheetML;
 using ReXReportBuilder.Core.WordML;
@@ -75,6 +76,11 @@ public abstract class OfficeReportBuilder
         return GetWebExtensionPart(openXmlPackage).WebExtension.WebExtensionPropertyBag!
             .Where(wp => ((WebExtensionProperty)wp).Name!.Value!.Equals(propertyName))
             .Select(wp=> ((WebExtensionProperty)wp).Value!.Value).First();
+    }
 
+    public IEnumerable<ValidationErrorInfo> Validate(OpenXmlPackage openXmlPackage)
+    {
+        var validator = new OpenXmlValidator();
+        return validator.Validate(openXmlPackage);
     }
 }

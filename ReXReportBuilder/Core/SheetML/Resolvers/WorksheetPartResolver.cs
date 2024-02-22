@@ -7,7 +7,7 @@ namespace ReXReportBuilder.Core.SheetML.Resolvers;
 
 public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
 {
-    public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, IOfficeProcessingContext processingContext)
     {
         var rexWorkSheet = new RexWorkSheets(spreadsheetDocument);
         foreach (var (sheetName, worksheetPart) in SheetUtils.GetWorksheetParts(spreadsheetDocument))
@@ -19,7 +19,7 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
                     case SheetData sheetData:
                         worksheetPart.Worksheet.RemoveChild(sheetData);
                         worksheetPart.Worksheet.AddChild(SheetDataResolver(sheetName, rexWorkSheet,
-                            worksheetPart.GetPartsOfType<PivotTablePart>(), externalDataContext, processingContext));
+                            worksheetPart.GetPartsOfType<PivotTablePart>(), externalDataContext, (ProcessingContext)processingContext));
                         break;
                 }
             }

@@ -11,7 +11,8 @@ namespace ReXReportBuilder.Core.SheetML.Resolvers;
 
 public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
 {
-    public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, 
+        IOfficeProcessingContext processingContext)
     {
         var rexWorkSheet = new RexWorkSheets(spreadsheetDocument);
         foreach (var (sheetName, worksheetPart) in SheetUtils.GetWorksheetParts(spreadsheetDocument))
@@ -19,7 +20,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
             var charts = worksheetPart.DrawingsPart?.ChartParts ?? new List<ChartPart>();
             foreach (var chartPart in charts!)
             {
-                ResolveChartPart(chartPart, rexWorkSheet, externalDataContext, processingContext);
+                ResolveChartPart(chartPart, rexWorkSheet, externalDataContext, (ProcessingContext)processingContext);
             }
         }
     }
@@ -77,7 +78,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
     {
         foreach (var stringReference in stringRefs)
         {
-            var f = stringReference.Formula.Text.Split("!");
+            var f = stringReference.Formula?.Text.Split("!");
             var cellRef = f[1].Replace("$", "");
             var flag = f[1].Contains(':');
             if (flag)
@@ -155,7 +156,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
             if (!PlaceholderParser.CheckValidParser(run.Text.Text)) continue;
             
             var reference = externalDataContext.GetReferenceData(run.Text.Text);
-            if (reference.PlaceHolderType.Equals("Single Value", StringComparison.CurrentCultureIgnoreCase))
+            if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
             {
                 run.Text = new Text(reference.Value.ToString() ?? string.Empty);
             }
@@ -166,9 +167,11 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
     {
         return cells.Select((c, i) =>
         {
-            var pt = new NumericPoint();
-            pt.Index = (uint)i;
-            pt.NumericValue = new NumericValue(c.CellValue.Text);
+            var pt = new NumericPoint
+            {
+                Index = (uint)i,
+                NumericValue = new NumericValue(c.CellValue.Text)
+            };
             return pt;
         }).ToList();
     }
@@ -177,9 +180,11 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
     {
         return cells.Select((c, i) =>
         {
-            var pt = new StringPoint();
-            pt.Index = (uint)i;
-            pt.NumericValue = new NumericValue(c.CellValue.Text);
+            var pt = new StringPoint
+            {
+                Index = (uint)i,
+                NumericValue = new NumericValue(c.CellValue.Text)
+            };
             return pt;
         }).ToList();
     }

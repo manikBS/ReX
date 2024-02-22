@@ -4,8 +4,9 @@ namespace ReXReportBuilder.Core.SheetML.Resolvers;
 
 public class TableResolver: IMsObjectResolver<SpreadsheetDocument>
 {
-    public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext, IOfficeProcessingContext processingContext)
     {
+        var context = (ProcessingContext)processingContext;
         var s = spreadsheetDocument.WorkbookPart!.SharedStringTablePart!;
         foreach (var (sheetName, worksheetPart) in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
@@ -15,14 +16,14 @@ public class TableResolver: IMsObjectResolver<SpreadsheetDocument>
                     .Where(attr => attr.LocalName.Equals("ref"))
                     .Select(attr =>
                     {
-                        attr.Value = processingContext.ModifyRange(sheetName, attr.Value);
+                        attr.Value = context.ModifyRange(sheetName, attr.Value);
                         return attr;
                     });
                 tableDefinition.Table.SetAttributes(attributes);
                 
                 if (tableDefinition.Table.AutoFilter != null)
                     tableDefinition.Table.AutoFilter.Reference =
-                        processingContext.ModifyRange(sheetName, tableDefinition.Table.AutoFilter?.Reference?.Value);
+                        context.ModifyRange(sheetName, tableDefinition.Table.AutoFilter?.Reference?.Value);
             }
         }
     }

@@ -28,7 +28,10 @@ public class SpreadSheetBuilder : OfficeReportBuilder
         _spreadSheetObjectResolvers.ForEach(
             resolver => resolver.Resolve(spreadsheetDocument, ExternalDataContext, sheetProcessingContext));
 
-        spreadsheetDocument.WorkbookPart!.DeletePart(spreadsheetDocument.WorkbookPart.CalculationChainPart!);
+        spreadsheetDocument.WorkbookPart!.DeletePart(spreadsheetDocument.WorkbookPart.CalculationChainPart);
+        spreadsheetDocument.DeletePart(spreadsheetDocument.WebExTaskpanesPart);
+        
+        Validate(OpenXmlPackage);
 
         return spreadsheetDocument;
     }

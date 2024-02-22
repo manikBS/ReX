@@ -1,6 +1,5 @@
-# Re-X
-
-<picture width="500">
+<p align="center">
+<picture width="500" align="center">
   <source
     media="(prefers-color-scheme: dark)"
     src="https://github.com/manikBS/ReX/raw/master/re-x.png"
@@ -11,8 +10,18 @@
     alt="ReX logo"
   />
 </picture>
+</p>
 
-Extending the Reporting Capabilities...
+<p align="center">
+  <a href="https://hub.docker.com/repository/docker/manikbs/rex/general">
+    <img src="https://badgen.net/docker/pulls/manikbs/rex?icon=docker" alt="docker badge">
+  </a>
+  <a href="https://github.com/manikBS/ReX">
+    <img src="https://badgen.net/github/forks/manikBS/ReX?icon=github" alt="github fork badge">
+  </a>
+</p>
+
+⚡️ Extending the Reporting Capabilities...
 
 ## Why ReX?
 
@@ -20,11 +29,11 @@ Re-X is a software that specializes in generating Word, Excel, PowerPoint, and P
 
 Re-X provides:
 
-- Re-X seamlessly integrates with M365. Collaborate effortlessly, whether across the hall or the globe.
-- A powerful, web-based **Template Editor** for report templating—no additional software downloads needed.
-- A one-stop solution for reporting. Say goodbye to juggling multiple tools for diverse reports. Simplify with Re-X.
-- Smart automation with our REST-based approach. Streamline your reporting effortlessly by seamlessly integrating with our services. Elevate efficiency and simplify your processes with our innovative solution.
-- A **cloud-native architecture** designed from the ground up for scale
+- 🏎 Re-X seamlessly integrates with M365. Collaborate effortlessly, whether across the hall or the globe.
+- 🎨 A powerful, web-based **Template Editor** for report templating—no additional software downloads needed.
+- 📐 A one-stop solution for reporting. Say goodbye to juggling multiple tools for diverse reports. Simplify with Re-X.
+- ⭐️ Smart automation with our REST-based approach. Streamline your reporting effortlessly by seamlessly integrating with our services.
+- 🚀 A **cloud-native architecture** designed from the ground up for scale
 
 ## ReX Excel generation overview
 https://github.com/manikBS/ReX/assets/32429285/aa51a37d-77cb-4c12-9a19-7b4a419a285e
@@ -61,6 +70,6 @@ $ docker build . -t [tag] -f /path/to/Dockerfile
 $ docker run -d tag
 ```
 
-### Interested in contributing? 
+### Interested in contributing?
 Contact us to find resources around contributing along with a detailed guide on
 how to set up a development environment.

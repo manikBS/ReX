@@ -89,7 +89,6 @@ public class RexWorkSheets
     {
         foreach (var rexCell in rexCellRange)
         {
-            Console.WriteLine(rexCell.ToFStr());
             yield return GetCellValue(rexCell);
         }
     }

@@ -7,9 +7,10 @@ namespace ReXReportBuilder.Core.SheetML.Resolvers;
 public class PivotTableResolver : IMsObjectResolver<SpreadsheetDocument>
 {
     public void Resolve(SpreadsheetDocument spreadsheetDocument, ExternalDataContext externalDataContext,
-        ProcessingContext processingContext)
+        IOfficeProcessingContext processingContext)
     {
-        var updatedPivotTableDef = new HashSet<String>();
+        var context = (ProcessingContext)processingContext;
+        var updatedPivotTableDef = new HashSet<string>();
         foreach (var (sheetName, worksheetPart) in SheetUtils.GetWorksheetParts(spreadsheetDocument))
         {
             foreach (var pivotTablePart in worksheetPart.PivotTableParts)
@@ -22,7 +23,7 @@ public class PivotTableResolver : IMsObjectResolver<SpreadsheetDocument>
                         cacheDefinition.CacheSource?.Type == SourceValues.Worksheet)
                     {
                         var worksheetSource = cacheDefinition.CacheSource.WorksheetSource!;
-                        worksheetSource.Reference = new StringValue(processingContext.ModifyRange(
+                        worksheetSource.Reference = new StringValue(context.ModifyRange(
                             worksheetSource.Sheet.Value, worksheetSource.Reference.Value));
                     }
                     
@@ -30,7 +31,7 @@ public class PivotTableResolver : IMsObjectResolver<SpreadsheetDocument>
                 }
 
                 pivotTablePart.PivotTableDefinition.Location.Reference = new StringValue(
-                    processingContext.ModifyRange(sheetName, 
+                    context.ModifyRange(sheetName, 
                         pivotTablePart.PivotTableDefinition.Location.Reference.ToString()));
             }
         }
@@ -59,7 +60,8 @@ public class PivotTableResolver : IMsObjectResolver<SpreadsheetDocument>
         });
     }
 
-    public static List<List<string>> GetPivotFieldValues(IEnumerable<int> indices, CacheFields? cacheFields, ExternalDataContext externalDataContext)
+    public static List<List<string>> GetPivotFieldValues(IEnumerable<int> indices, CacheFields? cacheFields,
+        ExternalDataContext externalDataContext)
     {
         var fieldValueList = new List<List<string>>();
         foreach (var index in indices)
@@ -84,11 +86,11 @@ public class PivotTableResolver : IMsObjectResolver<SpreadsheetDocument>
 
     public static int CountPivotFields(List<List<string>> fieldValues)
     {
-        int count = 0;
-        List<string> a = new List<string>();
-        foreach (var rvals in fieldValues)
+        var count = 0;
+        var a = new List<string>();
+        foreach (var val in fieldValues)
         {
-            a = !a.Any() ? rvals : rvals.Zip(a, (x, y) => x + y).ToList();
+            a = !a.Any() ? val : val.Zip(a, (x, y) => x + y).ToList();
             count += a.Distinct().Count();
         }
         return count;
