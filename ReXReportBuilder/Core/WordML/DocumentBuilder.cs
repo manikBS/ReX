@@ -1,5 +1,4 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
-using Microsoft.Extensions.Options;
 using ReXReportBuilder.Core.WordML.Resolvers;
 
 namespace ReXReportBuilder.Core.WordML;
@@ -7,7 +6,7 @@ namespace ReXReportBuilder.Core.WordML;
 public class DocumentBuilder : OfficeReportBuilder
 {
     private readonly List<IMsObjectResolver<WordprocessingDocument>> _wordObjectResolvers = new() 
-        {new ChartResolver()};
+        {new DocumentResolver(), new TableResolver(), new ChartResolver()};
     
     public DocumentBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage, ProcessingContext processingContext)
         : base(externalDataContext, openXmlPackage, processingContext)

@@ -1,7 +1,8 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
+using ReXReportBuilder.Core.SheetML;
 
-namespace ReXReportBuilder.Core.SheetML;
+namespace ReXReportBuilder.Core.Utils;
 
 public static class SheetUtils
 {
@@ -19,7 +20,8 @@ public static class SheetUtils
         {
             string relationshipId = sheet.Id!;
             var worksheetPart = (WorksheetPart)workbookPart.GetPartById(relationshipId);
-            string sheetName = sheet.Name;
+            if (sheet.Name == null) continue;
+            string sheetName = sheet.Name!;
 
             yield return (sheetName, worksheetPart)!;
         }

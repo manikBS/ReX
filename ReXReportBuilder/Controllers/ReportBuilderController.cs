@@ -1,6 +1,4 @@
-﻿using DocumentFormat.OpenXml.Packaging;
-using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.SignalR;
+﻿using Microsoft.AspNetCore.Mvc;
 using ReXReportBuilder.Core;
 
 namespace ReXReportBuilder.Controllers;
@@ -17,7 +15,7 @@ public class ReportBuilderController : ControllerBase
     }
     
     [HttpGet("whoami")]
-    public String Whoami()
+    public string Whoami()
     {
         _logger.LogInformation("[ReportBuilderController] I am ReX!!!");
         return "[ReportBuilderController] I am ReX!!!";
@@ -54,7 +52,6 @@ public class ReportBuilderController : ControllerBase
             _ => throw new ArgumentOutOfRangeException(nameof(officeFileContentType), officeFileContentType,
                 "File Type needs to be one of \"Excel\", \"Presentation\", \"Word\"")
         };
-        ;
     }
 }
 

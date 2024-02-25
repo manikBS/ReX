@@ -43,11 +43,16 @@ https://github.com/manikBS/ReX/assets/32429285/aa51a37d-77cb-4c12-9a19-7b4a419a2
 
 ## Contributing
 
-## Quick Setup: Dev environment
+### Minimum Requirements
+- NodeJs 12.x+
+- Runs on any OS
+- Microsoft Office Suite or M365
+
+### Quick Setup: Dev environment
 
 In order to spin up a development environment, you need to start the front end and the backend as follows:
 
-### Frontend quick setup
+#### Frontend quick setup
 
 The following command will install the Javascript dependencies:
 
@@ -61,7 +66,7 @@ To build and run without watching changes:
 $ npm run dev-server
 ```
 
-### Backend  quick setup
+#### Backend  quick setup
 
 In order to run the backend, you'll need to build the drivers first, and then start the backend:
 

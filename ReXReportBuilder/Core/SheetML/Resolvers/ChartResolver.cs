@@ -2,6 +2,7 @@
 using DocumentFormat.OpenXml.Drawing.Charts;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
+using ReXReportBuilder.Core.Utils;
 using Formula = DocumentFormat.OpenXml.Drawing.Charts.Formula;
 using Run = DocumentFormat.OpenXml.Drawing.Run;
 using Text = DocumentFormat.OpenXml.Drawing.Text;

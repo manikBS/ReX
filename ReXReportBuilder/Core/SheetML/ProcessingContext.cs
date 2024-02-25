@@ -1,6 +1,7 @@
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
 using ReXReportBuilder.Core.SheetML.Resolvers;
+using ReXReportBuilder.Core.Utils;
 using static ReXReportBuilder.Core.SheetML.RexOrderComparators;
 
 namespace ReXReportBuilder.Core.SheetML;
@@ -88,10 +89,10 @@ public class ProcessingContext : IOfficeProcessingContext
         {
             switch (table.Item1)
             {
-                case "TABLE":
+                case Constants.Table:
                     ShiftForTables(table, sheetName, externalDataContext, false);
                     break;
-                case "PIVOT_TABLE":
+                case Constants.PivotTable:
                     ShiftForPivotTables(table, sheetName, externalDataContext, false);
                     break;
             }

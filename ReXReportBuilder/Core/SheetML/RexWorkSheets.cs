@@ -1,6 +1,7 @@
 ﻿using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
+using ReXReportBuilder.Core.Utils;
 
 namespace ReXReportBuilder.Core.SheetML;
 
