@@ -32,7 +32,7 @@ public class ReportBuilderController : ControllerBase
         var officeReportBuilder = OfficeReportBuilder.GetOfficeReportBuilder(officeDataStream, dataStream, officeFile.ContentType );
         var generatedReport = officeReportBuilder.GenerateReport();
         var resultStream = new MemoryStream();
-        generatedReport.Clone(resultStream);
+        generatedReport.Item1.Clone(resultStream);
         
         resultStream.Seek(0, SeekOrigin.Begin);
         return new FileStreamResult(resultStream, officeFile.ContentType)

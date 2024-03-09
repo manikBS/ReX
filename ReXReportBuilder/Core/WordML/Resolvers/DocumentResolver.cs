@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml;
+﻿using System.Text.RegularExpressions;
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using ReXReportBuilder.Core.Utils;
@@ -48,11 +49,16 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
 
     private void ResolveParagraph(Paragraph paragraph)
     {
+        var groupedPElements = new List<List<OpenXmlElement>>();
+        var currentGroup = new List<OpenXmlElement>();
+
         foreach (var paragraphElement in paragraph.Elements())
         {
-            //TODO: Resolve runs here. more thinking required
             switch (paragraphElement)
             {
+                case Run run:
+                    //ResolveStdRun(run);
+                    break;
                 case SdtRun sdtRun:
                     ResolveStdRun(sdtRun);
                     break;
@@ -65,6 +71,7 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
         foreach (var stdRunElement in sdtRun.SdtContentRun.Elements())
         {
             //TODO: Resolve runs here. more thinking required
+            //TODO: Get the contigious runs and combine them to a single run id a placeholder is found
             switch (stdRunElement)
             {
                 case SdtRun sdtRunChild:
@@ -76,6 +83,7 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
 
     private void ResolveTable(Table table)
     {
+        //TODO: Test if table needs to be expanded else just resolve
         foreach (var tblElement in table.Elements())
         {
             switch (tblElement)
@@ -148,6 +156,39 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
 
     private void ResolveTableGrid(TableGrid tableGrid)
     {
-        throw new NotImplementedException();
+        
     }
+    
+    /*private string CombineRunWithPattern(string input)
+    {
+        //List<string> runs = ExtractTextFromTags(input, "<w:t>", "</w:t>");
+        var combinedRuns = new List<string>();
+
+        int start = 0;
+        int end = 0;
+
+        while (end < runs.Count)
+        {
+            if (Regex.IsMatch(runs[end], @"<\$\.[a-zA-Z0-9_.]*>"))
+            {
+                while (end + 1 < runs.Count && Regex.IsMatch(runs[end + 1], @"<\$\.[a-zA-Z0-9_.]*>"))
+                {
+                    end++;
+                }
+
+                string combinedRun = string.Join("", runs.GetRange(start, end - start + 1));
+                combinedRuns.Add(combinedRun);
+                start = end + 1;
+                end = start;
+            }
+            else
+            {
+                combinedRuns.Add(runs[end]);
+                start++;
+                end++;
+            }
+        }
+
+        return string.Join("", combinedRuns);
+    }*/
 }

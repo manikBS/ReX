@@ -18,7 +18,7 @@ public class DocumentBuilder : OfficeReportBuilder
     {
     }
 
-    public override OpenXmlPackage GenerateReport()
+    public override (OpenXmlPackage, IOfficeProcessingContext) GenerateReport()
     {
         var wordProcessingDocument = (WordprocessingDocument)OpenXmlPackage;
         var wordProcessingContext = (ProcessingContext)ProcessingContext;
@@ -28,6 +28,6 @@ public class DocumentBuilder : OfficeReportBuilder
         
         wordProcessingDocument.DeletePart(wordProcessingDocument.WebExTaskpanesPart);
         Validate(OpenXmlPackage);
-        return wordProcessingDocument;
+        return (wordProcessingDocument, wordProcessingContext);
     }
 }
