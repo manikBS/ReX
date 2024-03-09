@@ -1,6 +1,10 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Runtime.InteropServices.ComTypes;
+using System.Text.RegularExpressions;
+using System.Xml.Linq;
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Packaging;
+using ReXReportBuilder.Core.SheetML;
 using GraphicFrame = DocumentFormat.OpenXml.Presentation.GraphicFrame;
 using GroupShape = DocumentFormat.OpenXml.Presentation.GroupShape;
 using Shape = DocumentFormat.OpenXml.Presentation.Shape;
@@ -61,38 +65,72 @@ public class PresentationResolver : IMsObjectResolver<PresentationDocument>
         ProcessingContext processingContext)
     {
         if (shape.TextBody == null) return;
-        foreach (var paragraph in shape.TextBody.Elements())
+        var paragraphs = shape.TextBody.Elements<Paragraph>().ToArray();
+        foreach (var paragraph in paragraphs)
         {
-            foreach (var run in paragraph.Elements<Run>())
+            var rexRuns = new List<OpenXmlElement>();
+            foreach (var runEle in paragraph.Elements())
             {
-                if (run.Text == null) continue;
-                var valToReplace = run.Text.Text;
-                var matches = PlaceholderParser.GetPatternMatches(valToReplace);
-                if (matches.Count>0)
+                switch (runEle)
                 {
-                    foreach (Match patternMatch in matches)
-                    {
-                        var jsonPath = patternMatch.Value;
-                        var replaceValue = jsonPath;
-                        var reference = externalDataContext.GetReferenceData(jsonPath);
-                        if (reference.PlaceHolderType.Equals(Constants.ReXDeleteCell, StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            continue;
-                        }
-                        if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            replaceValue = (string)reference.Value;
-                        }
-                        else if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
-                        {
-                            var values = (List<string>)reference.Value;
-                            replaceValue = string.Join(", ", values);
-                        }
-                        valToReplace = valToReplace.Replace(jsonPath, replaceValue);
-                    }
+                    case Run run:
+                        rexRuns.AddRange(ResolveRun(run, externalDataContext, processingContext));
+                        break;
+                    default:
+                        rexRuns.Add(runEle);
+                        break;
                 }
-                run.Text = new Text(valToReplace);
+            }
+
+            if (paragraph.ParagraphProperties?.GetFirstChild<BulletFont>() != null)
+            {
+                new RexParagraph(paragraph, rexRuns).GenerateOoxmlParagraphs()
+                    .ForEach(par => shape.TextBody.InsertBefore(par, paragraph));
+                shape.TextBody.RemoveChild(paragraph);
+            }
+            else
+            {
+                shape.TextBody.ReplaceChild(
+                    new RexParagraph(paragraph, rexRuns).GenerateOoxmlFlatParagraph(), paragraph);
             }
         }
+        
+        
+    }
+
+    private IEnumerable<RexRun> ResolveRun(Run run, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    {
+        var valToReplace = run.Text?.Text??"";
+        return PlaceholderParser.SplitStringByPattern(valToReplace).Select(split =>
+        {
+            var matches = PlaceholderParser.GetPatternMatches(split);
+            var runValues = new List<string>();
+            if (matches.Count>0)
+            {
+                foreach (Match patternMatch in matches)
+                {  
+                    var jsonPath = patternMatch.Value;
+                    var replaceValue = jsonPath;
+                    var reference = externalDataContext.GetReferenceData(jsonPath);
+                    if (reference.PlaceHolderType.Equals(Constants.ReXDeleteCell, StringComparison.CurrentCultureIgnoreCase))
+                    {
+                        continue;
+                    }
+                    if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
+                    {
+                        runValues.Add((string)reference.Value);
+                    }
+                    else if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
+                    {
+                        runValues.AddRange((List<string>)reference.Value);
+                    }
+                }
+            }
+            else
+            {
+                runValues.Add(split);
+            }
+            return new RexRun(run, runValues);
+        });
     }
 }
