@@ -6,7 +6,7 @@ namespace ReXReportBuilder.Core.PresentationML;
 public class PresentationBuilder : OfficeReportBuilder
 {
     private readonly List<IMsObjectResolver<PresentationDocument>> _pptObjectResolvers = new() 
-        {new ChartResolver()};
+        {new PresentationResolver(), new ChartResolver()};
     
     public PresentationBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage, ProcessingContext processingContext)
         : base(externalDataContext, openXmlPackage, processingContext)

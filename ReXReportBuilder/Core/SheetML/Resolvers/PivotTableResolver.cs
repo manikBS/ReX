@@ -57,7 +57,7 @@ public class PivotTableResolver : IMsObjectResolver<SpreadsheetDocument>
         return fields.Select(field =>
         {
             var indexStr = field.GetAttributes().First(att => att.LocalName.Equals("x")).Value!;
-            return Int32.Parse(indexStr);
+            return int.Parse(indexStr);
         });
     }
 

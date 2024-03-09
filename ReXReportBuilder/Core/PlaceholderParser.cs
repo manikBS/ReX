@@ -4,9 +4,25 @@ using System.Text.RegularExpressions;
 namespace ReXReportBuilder.Core;
 public class PlaceholderParser
 {
+    private const string PlaceholderPattern = @"<\$((\.[a-zA-Z0-9_\-]+)|(\[['""][a-zA-Z0-9_\-]+['""]\])|(\[[0-9\*]+\]))+>";
+    
     internal static bool CheckValidParser(string valToReplace)
     {
         return valToReplace.StartsWith("<") && valToReplace.EndsWith(">");
+    }
+    
+    /*
+     * internal static bool CheckValidParser(string valToReplace)
+    {
+        var regex = new Regex(PlaceholderPattern);
+        return regex.Matches(valToReplace).Count>0;
+    }
+     */
+    
+    internal static MatchCollection GetPatternMatches(string valToReplace)
+    {
+        var regex = new Regex(PlaceholderPattern);
+        return regex.Matches(valToReplace);
     }
 
     internal static string TrimPlaceHolder(string placeHolder)
