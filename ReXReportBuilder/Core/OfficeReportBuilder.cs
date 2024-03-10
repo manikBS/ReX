@@ -5,6 +5,7 @@ using DocumentFormat.OpenXml.Validation;
 using ReXReportBuilder.Core.PresentationML;
 using ReXReportBuilder.Core.SheetML;
 using ReXReportBuilder.Core.WordML;
+using ProcessingContext = ReXReportBuilder.Core.SheetML.ProcessingContext;
 
 namespace ReXReportBuilder.Core;
 
@@ -28,7 +29,7 @@ public abstract class OfficeReportBuilder
         ProcessingContext = processingContext;
     }
 
-    public abstract OpenXmlPackage GenerateReport();
+    public abstract (OpenXmlPackage, IOfficeProcessingContext) GenerateReport();
 
     public static OfficeReportBuilder GetOfficeReportBuilder(Stream officeStream, Stream dataStream, string fileType)
     {

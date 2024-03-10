@@ -18,7 +18,7 @@ public class SpreadSheetBuilder : OfficeReportBuilder
     {
     }
 
-    public override OpenXmlPackage GenerateReport()
+    public override (OpenXmlPackage, IOfficeProcessingContext) GenerateReport()
     {
         var spreadsheetDocument = (SpreadsheetDocument)OpenXmlPackage;
         var sheetProcessingContext = (ProcessingContext)ProcessingContext;
@@ -32,6 +32,6 @@ public class SpreadSheetBuilder : OfficeReportBuilder
         
         Validate(OpenXmlPackage);
 
-        return spreadsheetDocument;
+        return (spreadsheetDocument, sheetProcessingContext);
     }
 }

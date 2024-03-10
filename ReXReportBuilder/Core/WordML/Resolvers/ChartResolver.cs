@@ -11,13 +11,12 @@ public class ChartResolver : IMsObjectResolver<WordprocessingDocument>
         foreach (var embeddedChartPart in wordProcessingDocument.MainDocumentPart!.ChartParts)
         {
             using var stream = embeddedChartPart.EmbeddedPackagePart!.GetStream(FileMode.OpenOrCreate, FileAccess.ReadWrite);
-
             var updatedSheet = ResolveSheet(externalDataContext, stream);
-            UpdateEmbeddedChartPart(embeddedChartPart, updatedSheet, externalDataContext, processingContext);
+            UpdateEmbeddedChartPart(embeddedChartPart, stream, updatedSheet.Item1, externalDataContext, updatedSheet.Item2);
         }
     }
     
-    private SpreadsheetDocument ResolveSheet(ExternalDataContext externalDataContext, Stream stream)
+    private (SpreadsheetDocument, SheetML.ProcessingContext) ResolveSheet(ExternalDataContext externalDataContext, Stream stream)
     {
         var spreadSheetBuilder = new SpreadSheetBuilder(
             externalDataContext,
@@ -25,14 +24,12 @@ public class ChartResolver : IMsObjectResolver<WordprocessingDocument>
             new SheetML.ProcessingContext()
         );
 
-        return (SpreadsheetDocument)spreadSheetBuilder.GenerateReport();
+        return ((SpreadsheetDocument, SheetML.ProcessingContext))spreadSheetBuilder.GenerateReport();
     }
 
-    private void UpdateEmbeddedChartPart(ChartPart embeddedChartPart, SpreadsheetDocument updatedSheet,
+    private void UpdateEmbeddedChartPart(ChartPart embeddedChartPart, Stream stream, SpreadsheetDocument updatedSheet,
         ExternalDataContext externalDataContext, IOfficeProcessingContext processingContext)
     {
-        using var stream = embeddedChartPart.EmbeddedPackagePart!.GetStream(FileMode.OpenOrCreate, FileAccess.ReadWrite);
-
         var resultStream = new MemoryStream();
         updatedSheet.Clone(resultStream);
         resultStream.Seek(0, SeekOrigin.Begin);
