@@ -1,10 +1,6 @@
-﻿using System.Runtime.InteropServices.ComTypes;
-using System.Text.RegularExpressions;
-using System.Xml.Linq;
-using DocumentFormat.OpenXml;
+﻿using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Packaging;
-using ReXReportBuilder.Core.SheetML;
 using GraphicFrame = DocumentFormat.OpenXml.Presentation.GraphicFrame;
 using GroupShape = DocumentFormat.OpenXml.Presentation.GroupShape;
 using Shape = DocumentFormat.OpenXml.Presentation.Shape;
@@ -42,6 +38,12 @@ public class PresentationResolver : IMsObjectResolver<PresentationDocument>
     private void ResolveGraphicFrame(GraphicFrame graphicFrame, ExternalDataContext externalDataContext,
     ProcessingContext processingContext)
     {
+        if (graphicFrame.Graphic?.GraphicData == null) return;
+        foreach (var table in graphicFrame.Graphic.GraphicData.Elements<Table>())
+        {
+            var rexTable = new RexTable(table, externalDataContext, processingContext);
+            graphicFrame.Graphic.GraphicData.ReplaceChild(rexTable.GenerateOoxmlTable(), table);
+        }
     }
 
     private void ResolveGroupShape(GroupShape groupShape, ExternalDataContext externalDataContext,
@@ -65,72 +67,27 @@ public class PresentationResolver : IMsObjectResolver<PresentationDocument>
         ProcessingContext processingContext)
     {
         if (shape.TextBody == null) return;
-        var paragraphs = shape.TextBody.Elements<Paragraph>().ToArray();
-        foreach (var paragraph in paragraphs)
-        {
-            var rexRuns = new List<OpenXmlElement>();
-            foreach (var runEle in paragraph.Elements())
-            {
-                switch (runEle)
-                {
-                    case Run run:
-                        rexRuns.AddRange(ResolveRun(run, externalDataContext, processingContext));
-                        break;
-                    default:
-                        rexRuns.Add(runEle);
-                        break;
-                }
-            }
-
-            if (paragraph.ParagraphProperties?.GetFirstChild<BulletFont>() != null)
-            {
-                new RexParagraph(paragraph, rexRuns).GenerateOoxmlParagraphs()
-                    .ForEach(par => shape.TextBody.InsertBefore(par, paragraph));
-                shape.TextBody.RemoveChild(paragraph);
-            }
-            else
-            {
-                shape.TextBody.ReplaceChild(
-                    new RexParagraph(paragraph, rexRuns).GenerateOoxmlFlatParagraph(), paragraph);
-            }
-        }
-        
+        ResolveTextBody(shape.TextBody, externalDataContext, processingContext);
         
     }
-
-    private IEnumerable<RexRun> ResolveRun(Run run, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    
+    public static void ResolveTextBody(TypedOpenXmlCompositeElement textBody, ExternalDataContext externalDataContext,
+        ProcessingContext processingContext)
     {
-        var valToReplace = run.Text?.Text??"";
-        return PlaceholderParser.SplitStringByPattern(valToReplace).Select(split =>
+        var paragraphs = textBody.Elements<Paragraph>().ToArray();
+        foreach (var paragraph in paragraphs)
         {
-            var matches = PlaceholderParser.GetPatternMatches(split);
-            var runValues = new List<string>();
-            if (matches.Count>0)
+            if (paragraph.ParagraphProperties?.GetFirstChild<BulletFont>() != null)
             {
-                foreach (Match patternMatch in matches)
-                {  
-                    var jsonPath = patternMatch.Value;
-                    var replaceValue = jsonPath;
-                    var reference = externalDataContext.GetReferenceData(jsonPath);
-                    if (reference.PlaceHolderType.Equals(Constants.ReXDeleteCell, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        continue;
-                    }
-                    if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        runValues.Add((string)reference.Value);
-                    }
-                    else if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        runValues.AddRange((List<string>)reference.Value);
-                    }
-                }
+                RexParagraph.GetRexParaGraph(paragraph, externalDataContext, processingContext, false)
+                    .ForEach(par => textBody.InsertBefore(par, paragraph));
+                textBody.RemoveChild(paragraph);
             }
             else
             {
-                runValues.Add(split);
+                textBody.ReplaceChild(
+                    RexParagraph.GetRexParaGraph(paragraph, externalDataContext, processingContext, true)[0], paragraph);
             }
-            return new RexRun(run, runValues);
-        });
+        }
     }
 }
