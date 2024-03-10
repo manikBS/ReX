@@ -13,7 +13,7 @@ public class RexParagraph
         PElements = pElements;
         RefParagraph = refParagraph;
     }
-    
+
     public List<Paragraph> GenerateOoxmlFlatParagraph()
     {
         var paragraph = (Paragraph)RefParagraph.CloneNode(true);

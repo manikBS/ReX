@@ -4,6 +4,7 @@ using DocumentFormat.OpenXml.Validation;
 using ReXReportBuilder.Core.PresentationML;
 using ReXReportBuilder.Core.SheetML;
 using ReXReportBuilder.Core.WordML;
+using ProcessingContext = ReXReportBuilder.Core.SheetML.ProcessingContext;
 
 namespace ReXReportBuilder.Core;
 
