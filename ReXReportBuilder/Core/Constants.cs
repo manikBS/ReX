@@ -5,10 +5,12 @@ public static class Constants
         public const string ExcelContentType = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
         public const string PresentationContentType = "application/vnd.openxmlformats-officedocument.presentationml.presentation";
         public const string WordContentType = "application/vnd.openxmlformats-officedocument.wordprocessingml.document";
+        public const string PdfContentType = "application/pdf";
         
         public const string ExcelExt = "xlsx";
         public const string WordExt = "docx";
         public const string PresentationExt  = "pptx";
+        public const string PdfExt  = "pdf";
 
         public const string ReXSingleValue = "Single Value";
         public const string ReXColumn = "Column";
