@@ -89,5 +89,4 @@ public class PresentationResolver : IMsObjectResolver<PresentationDocument>
                     RexParagraph.GetRexParaGraph(paragraph, externalDataContext, processingContext, true)[0], paragraph);
             }
         }
-    }
 }
