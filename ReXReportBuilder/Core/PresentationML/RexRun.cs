@@ -1,14 +1,13 @@
 ﻿using System.Text.RegularExpressions;
 using DocumentFormat.OpenXml.Drawing;
-using DocumentFormat.OpenXml.Office2010.ExcelAc;
 using Microsoft.IdentityModel.Tokens;
 
 namespace ReXReportBuilder.Core.PresentationML;
 
 public class RexRun : Run
 {
-    private Run RefRun { get; set; }
-    private List<string> Values { get; set; }
+    private Run RefRun { get; }
+    private List<string> Values { get; }
 
     public RexRun(Run run, List<string> values)
     {

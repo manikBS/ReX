@@ -5,8 +5,8 @@ namespace ReXReportBuilder.Core.PresentationML;
 
 public class RexParagraph
 {
-    private Paragraph RefParagraph { get; set; }
-    private List<OpenXmlElement> PElements { get; set; }
+    private Paragraph RefParagraph { get; }
+    private List<OpenXmlElement> PElements { get; }
 
     public RexParagraph(Paragraph refParagraph, List<OpenXmlElement> pElements)
     {

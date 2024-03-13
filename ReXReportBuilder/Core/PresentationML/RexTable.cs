@@ -5,9 +5,8 @@ namespace ReXReportBuilder.Core.PresentationML;
 
 public class RexTable
 {
-    private Table TableRef { get; set; }
-    
-    private List<List<TableCell>> TableColumns { get; set; }
+    private Table TableRef { get; }
+    private List<List<TableCell>> TableColumns { get; }
     
     public RexTable(Table tableRef, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {

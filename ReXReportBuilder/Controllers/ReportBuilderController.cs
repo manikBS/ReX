@@ -41,7 +41,7 @@ public class ReportBuilderController : ControllerBase
         resultStream.Seek(0, SeekOrigin.Begin);
         if (officeFile.ContentType == Constants.PresentationContentType)
         {
-            var pdfStream = AsposeConverter.ConvertPptToPdf(resultStream);
+            var pdfStream = InteropConverter.ConvertPptToPdf(resultStream);
             return new FileStreamResult(pdfStream, Constants.PdfContentType)
             {
                 //TODO: Make it dynamic in nature

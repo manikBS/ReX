@@ -70,7 +70,7 @@ public class PresentationResolver : IMsObjectResolver<PresentationDocument>
         ResolveTextBody(shape.TextBody, externalDataContext, processingContext);
         
     }
-    
+
     public static void ResolveTextBody(TypedOpenXmlCompositeElement textBody, ExternalDataContext externalDataContext,
         ProcessingContext processingContext)
     {
@@ -86,7 +86,9 @@ public class PresentationResolver : IMsObjectResolver<PresentationDocument>
             else
             {
                 textBody.ReplaceChild(
-                    RexParagraph.GetRexParaGraph(paragraph, externalDataContext, processingContext, true)[0], paragraph);
+                    RexParagraph.GetRexParaGraph(paragraph, externalDataContext, processingContext, true)[0],
+                    paragraph);
             }
         }
+    }
 }
