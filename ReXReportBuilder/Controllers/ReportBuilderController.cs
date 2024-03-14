@@ -39,7 +39,7 @@ public class ReportBuilderController : ControllerBase
         generatedReport.Item1.Clone(resultStream);
         
         resultStream.Seek(0, SeekOrigin.Begin);
-        if (officeFile.ContentType == Constants.PresentationContentType)
+        /*if (officeFile.ContentType == Constants.PresentationContentType)
         {
             var pdfStream = InteropConverter.ConvertPptToPdf(resultStream);
             return new FileStreamResult(pdfStream, Constants.PdfContentType)
@@ -47,7 +47,7 @@ public class ReportBuilderController : ControllerBase
                 //TODO: Make it dynamic in nature
                 FileDownloadName = "example." + GetExtension(Constants.PdfContentType)
             };
-        }
+        }*/
         return new FileStreamResult(resultStream, officeFile.ContentType)
         {
             //TODO: Make it dynamic in nature

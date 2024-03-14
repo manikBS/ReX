@@ -1,6 +1,11 @@
 ﻿using System.Text.RegularExpressions;
-using DocumentFormat.OpenXml.Drawing;
+using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Spreadsheet;
 using Microsoft.IdentityModel.Tokens;
+using Run = DocumentFormat.OpenXml.Drawing.Run;
+using RunProperties = DocumentFormat.OpenXml.Drawing.RunProperties;
+using Text = DocumentFormat.OpenXml.Drawing.Text;
+using Underline = DocumentFormat.OpenXml.Drawing.Underline;
 
 namespace ReXReportBuilder.Core.PresentationML;
 
@@ -78,5 +83,41 @@ public class RexRun : Run
     public static int GetMaxRows(IEnumerable<RexRun> rexRuns)
     {
         return rexRuns.IsNullOrEmpty() ? 0 : rexRuns.Max(run => run.Values.Count);
+    }
+    
+    public static bool PropertiesAreEqual(RunProperties? prop1, RunProperties? prop2)
+    {
+        if (prop1 == null && prop2 == null) return true;
+        if (prop1 == null || prop2 == null) return false;
+        return prop1.InnerXml.Equals(prop2.InnerXml) 
+               && (prop1.Bold ?? new BooleanValue(false)) == (prop2.Bold ?? new BooleanValue(false)) 
+               && (prop1.Dirty ?? new BooleanValue(false)) == (prop2.Dirty ?? new BooleanValue(false)) 
+               && (prop1.Italic ?? new BooleanValue(false)) == (prop2.Italic ?? new BooleanValue(false)) 
+               && (prop1.Kerning ?? new Int32Value(0)) == (prop2.Kerning ?? new Int32Value(0))
+               && (prop1.Baseline ?? new Int32Value(0)) == (prop2.Baseline ?? new Int32Value(0))
+               && (prop1.Bookmark ?? new StringValue("")) == (prop2.Bookmark ?? new StringValue(""));
+    }
+
+    public static List<OpenXmlElement> CombineAdjacentRuns(List<List<OpenXmlElement>> groupedElements)
+    {
+        var elementsAfterCombining = new List<OpenXmlElement>();
+        groupedElements.ForEach(group =>
+        {
+            var firstEle = group.First();
+            if (firstEle is Run)
+            {
+                var firstRun = (Run)firstEle;
+                var text = firstRun.GetFirstChild<Text>();
+                var combinedText = string.Join("", group.Select(r => ((Run)r).GetFirstChild<Text>()?.Text??""));
+                if (text != null) text.Text = combinedText;
+                elementsAfterCombining.Add(firstRun);
+            }
+            else
+            {
+                if(group.Count>0)
+                    elementsAfterCombining.Add(group.First());
+            }
+        });
+        return elementsAfterCombining;
     }
 }

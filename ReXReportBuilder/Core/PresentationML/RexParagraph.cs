@@ -61,8 +61,9 @@ public class RexParagraph
     public static List<Paragraph> GetRexParaGraph(Paragraph paragraph, ExternalDataContext externalDataContext,
         ProcessingContext processingContext, bool flat)
     {
+        var processedParagraphElements = combineRunsWithSameProp(paragraph.Elements());
         var rexRuns = new List<OpenXmlElement>();
-        foreach (var runEle in paragraph.Elements())
+        foreach (var runEle in processedParagraphElements)
         {
             switch (runEle)
             {
@@ -76,5 +77,52 @@ public class RexParagraph
         }
         return !flat ? new RexParagraph(paragraph, rexRuns).GenerateOoxmlParagraphs() 
             : new RexParagraph(paragraph, rexRuns).GenerateOoxmlFlatParagraph();
+    }
+    
+    public static List<OpenXmlElement> combineRunsWithSameProp(IEnumerable<OpenXmlElement> pElements)
+    {
+        var groupedElements = new List<List<OpenXmlElement>>();
+        var runsToCombine = new List<OpenXmlElement>();
+        RunProperties? previousProperties = null;
+
+        foreach (var pElement in pElements)
+        {
+            switch (pElement)
+            {
+                case ParagraphProperties:
+                    groupedElements.Add(new List<OpenXmlElement>(){pElement});
+                    break;
+                case Run run:
+                {
+                    var currentProperties = run.RunProperties;
+                    if (RexRun.PropertiesAreEqual(currentProperties, previousProperties))
+                    {
+                        runsToCombine.Add(run);
+                    }
+                    else
+                    {
+                        if(runsToCombine.Count>0) groupedElements.Add(new List<OpenXmlElement>(runsToCombine));
+                        runsToCombine.Clear();
+                        runsToCombine.Add(run);
+                    }
+                    previousProperties = currentProperties;
+                    break;
+                }
+                default:
+                {
+                    if(runsToCombine.Count>0) groupedElements.Add(new List<OpenXmlElement>(runsToCombine));
+                    runsToCombine.Clear();
+                    groupedElements.Add(new List<OpenXmlElement>(){pElement});
+                    break;
+                }
+            }
+        }
+
+        if (runsToCombine.Count > 0)
+        {
+            groupedElements.Add(new List<OpenXmlElement>(runsToCombine));
+        }
+
+        return RexRun.CombineAdjacentRuns(groupedElements);
     }
 }
