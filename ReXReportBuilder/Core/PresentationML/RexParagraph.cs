@@ -61,7 +61,7 @@ public class RexParagraph
     public static List<Paragraph> GetRexParaGraph(Paragraph paragraph, ExternalDataContext externalDataContext,
         ProcessingContext processingContext, bool flat)
     {
-        var processedParagraphElements = combineRunsWithSameProp(paragraph.Elements());
+        var processedParagraphElements = CombineRunsWithSameProp(paragraph.Elements());
         var rexRuns = new List<OpenXmlElement>();
         foreach (var runEle in processedParagraphElements)
         {
@@ -79,7 +79,7 @@ public class RexParagraph
             : new RexParagraph(paragraph, rexRuns).GenerateOoxmlFlatParagraph();
     }
     
-    public static List<OpenXmlElement> combineRunsWithSameProp(IEnumerable<OpenXmlElement> pElements)
+    public static List<OpenXmlElement> CombineRunsWithSameProp(IEnumerable<OpenXmlElement> pElements)
     {
         var groupedElements = new List<List<OpenXmlElement>>();
         var runsToCombine = new List<OpenXmlElement>();

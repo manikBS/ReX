@@ -35,6 +35,50 @@ Re-X provides:
 - ⭐️ Smart automation with our REST-based approach. Streamline your reporting effortlessly by seamlessly integrating with our services.
 - 🚀 A **cloud-native architecture** designed from the ground up for scale
 
+```mermaid
+graph TD;
+    style C fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    style D fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    style E fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    style G fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    style H fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    style F fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    style L fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    style M fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    style N fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    style O fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    style P fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    style Y fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    style Z fill:#6FB1FC,stroke:#333,stroke-width:2px,stroke-dasharray: 5 5;
+    
+    subgraph "Database/Messaging Layer"
+        Y[Database] 
+        H[Messaging Layer]
+    end
+    
+    subgraph "Rendering Engine"
+        D[Calculation Engine] --> E[Parser]
+        E --> F[Report Builder
+        XLSX/PPTX/PDF/DOCX]
+        F --> G[File Converter]
+        G --> Y
+        G --> H
+    end
+
+    subgraph "Data Transform Layer"
+        C[Data Transformation Engine] --> D
+    end
+
+    subgraph "Data Ingestion Layer"
+        L[BI Tools] --> C
+        Z[JSON] --> C
+        N[Power BI] --> L
+        O[Redash] --> L
+        P[Superset] --> L
+    end
+    M[UI/Dashboard] --> C
+    H --> M 
+```
 ## ReX Excel generation overview
 https://github.com/manikBS/ReX/assets/32429285/aa51a37d-77cb-4c12-9a19-7b4a419a285e
 

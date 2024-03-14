@@ -1,11 +1,10 @@
 ﻿using System.Text.RegularExpressions;
 using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Spreadsheet;
+using DocumentFormat.OpenXml.Drawing;
 using Microsoft.IdentityModel.Tokens;
 using Run = DocumentFormat.OpenXml.Drawing.Run;
 using RunProperties = DocumentFormat.OpenXml.Drawing.RunProperties;
 using Text = DocumentFormat.OpenXml.Drawing.Text;
-using Underline = DocumentFormat.OpenXml.Drawing.Underline;
 
 namespace ReXReportBuilder.Core.PresentationML;
 
@@ -93,9 +92,19 @@ public class RexRun : Run
                && (prop1.Bold ?? new BooleanValue(false)) == (prop2.Bold ?? new BooleanValue(false)) 
                && (prop1.Dirty ?? new BooleanValue(false)) == (prop2.Dirty ?? new BooleanValue(false)) 
                && (prop1.Italic ?? new BooleanValue(false)) == (prop2.Italic ?? new BooleanValue(false)) 
+               && (prop1.Kumimoji ?? new BooleanValue(false)) == (prop2.Kumimoji ?? new BooleanValue(false)) 
                && (prop1.Kerning ?? new Int32Value(0)) == (prop2.Kerning ?? new Int32Value(0))
                && (prop1.Baseline ?? new Int32Value(0)) == (prop2.Baseline ?? new Int32Value(0))
-               && (prop1.Bookmark ?? new StringValue("")) == (prop2.Bookmark ?? new StringValue(""));
+               && (prop1.FontSize ?? new Int32Value(0)) == (prop2.FontSize ?? new Int32Value(0))
+               && (prop1.Bookmark ?? new StringValue("")) == (prop2.Bookmark ?? new StringValue(""))
+               && (prop1.Language ?? new StringValue("")) == (prop2.Language ?? new StringValue(""))
+               /*&& (prop1.Outline ?? new Outline()) == (prop2.Outline ?? new Outline())*/
+               && (prop1.Underline ?? new EnumValue<TextUnderlineValues>(TextUnderlineValues.None))
+                    .Equals(prop2.Underline ?? new EnumValue<TextUnderlineValues>(TextUnderlineValues.None))
+               && (prop1.Strike ?? new EnumValue<TextStrikeValues>(TextStrikeValues.NoStrike))
+                    .Equals(prop2.Strike ?? new EnumValue<TextStrikeValues>(TextStrikeValues.NoStrike))
+               && (prop1.Capital ?? new EnumValue<TextCapsValues>(TextCapsValues.None))
+                    .Equals(prop2.Capital ?? new EnumValue<TextCapsValues>(TextCapsValues.None));
     }
 
     public static List<OpenXmlElement> CombineAdjacentRuns(List<List<OpenXmlElement>> groupedElements)
