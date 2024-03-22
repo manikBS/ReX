@@ -7,9 +7,9 @@ using Google.Apis.Util.Store;
 
 namespace ReXReportBuilder.Converter;
 
-public class GoogleDriveConverter : ReportConverter
+public class GoogleDriveConverter : IPdfConverterStrategy
 {
-    public static async Task<MemoryStream> ConvertPptToPdf(Stream pptStream)
+    public MemoryStream ConvertPptxToPdf(Stream pptStream)
     {
         var tokenResponse = new TokenResponse
         {
@@ -52,5 +52,10 @@ public class GoogleDriveConverter : ReportConverter
         exportRequest.Download(streamResult);
 
         return streamResult;
+    }
+
+    public MemoryStream ConvertDocxToPdf(Stream stream)
+    {
+        throw new NotImplementedException();
     }
 }

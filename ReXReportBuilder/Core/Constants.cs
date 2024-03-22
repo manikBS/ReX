@@ -11,6 +11,10 @@ public static class Constants
         public const string WordExt = "docx";
         public const string PresentationExt  = "pptx";
         public const string PdfExt  = "pdf";
+        
+        public const string Aspose = "Aspose";
+        public const string GoogleDrive = "GoogleDrive";
+        public const string Interop = "Interop";
 
         public const string ReXSingleValue = "Single Value";
         public const string ReXColumn = "Column";

@@ -1,5 +1,9 @@
 using Microsoft.AspNetCore.Authentication.JwtBearer;
 using Microsoft.IdentityModel.Tokens;
+using Microsoft.EntityFrameworkCore;
+using Npgsql.EntityFrameworkCore.PostgreSQL;
+using ReXReportBuilder.Config;
+using ReXReportBuilder.Repository;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -21,7 +25,13 @@ builder.Services.AddControllers();
 builder.Services.AddEndpointsApiExplorer();
 builder.Services.AddSwaggerGen();
 
-builder.Services.AddCors(); 
+builder.Services.AddCors();
+
+builder.Services.AddDbContext<RexDbContext>(options =>
+    options.UseNpgsql(builder.Configuration.GetConnectionString("YourConnectionString")));
+
+builder.Services.AddScoped<RexReportTemplateRepository>();
+builder.Services.AddScoped<RexExecutionMetricRepository>();
 
 var app = builder.Build();
 

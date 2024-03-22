@@ -3,9 +3,9 @@ using Microsoft.Office.Core;
 
 namespace ReXReportBuilder.Converter;
 
-public class InteropConverter
+public class InteropConverter : IPdfConverterStrategy
 {
-    public static MemoryStream ConvertPptToPdf(Stream stream)
+    public MemoryStream ConvertPptxToPdf(Stream stream)
     {
         var pdfStream = new MemoryStream();
         var pptApp = new Application();
@@ -43,13 +43,16 @@ public class InteropConverter
         pdfStream.Position = 0;
         return pdfStream;
     }
-    
-    static byte[] ReadFully(Stream input)
+
+    public MemoryStream ConvertDocxToPdf(Stream stream)
     {
-        using (MemoryStream ms = new MemoryStream())
-        {
-            input.CopyTo(ms);
-            return ms.ToArray();
-        }
+        throw new NotImplementedException();
+    }
+
+    private byte[] ReadFully(Stream input)
+    {
+        using var ms = new MemoryStream();
+        input.CopyTo(ms);
+        return ms.ToArray();
     }
 }
