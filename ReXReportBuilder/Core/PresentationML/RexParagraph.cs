@@ -1,4 +1,6 @@
-﻿using DocumentFormat.OpenXml;
+﻿using System.Collections.Generic;
+using System.Linq;
+using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Drawing;
 
 namespace ReXReportBuilder.Core.PresentationML;
@@ -62,21 +64,21 @@ public class RexParagraph
         ProcessingContext processingContext, bool flat)
     {
         var processedParagraphElements = CombineRunsWithSameProp(paragraph.Elements());
-        var rexRuns = new List<OpenXmlElement>();
-        foreach (var runEle in processedParagraphElements)
+        var paragraphElements = new List<OpenXmlElement>();
+        foreach (var paragraphEle in processedParagraphElements)
         {
-            switch (runEle)
+            switch (paragraphEle)
             {
                 case Run run:
-                    rexRuns.AddRange(new RexRun(run).ResolveRun(externalDataContext, processingContext));
+                    paragraphElements.AddRange(new RexRun(run).ResolveRun(externalDataContext, processingContext));
                     break;
                 default:
-                    rexRuns.Add(runEle);
+                    paragraphElements.Add(paragraphEle);
                     break;
             }
         }
-        return !flat ? new RexParagraph(paragraph, rexRuns).GenerateOoxmlParagraphs() 
-            : new RexParagraph(paragraph, rexRuns).GenerateOoxmlFlatParagraph();
+        return !flat ? new RexParagraph(paragraph, paragraphElements).GenerateOoxmlParagraphs() 
+            : new RexParagraph(paragraph, paragraphElements).GenerateOoxmlFlatParagraph();
     }
     
     public static List<OpenXmlElement> CombineRunsWithSameProp(IEnumerable<OpenXmlElement> pElements)

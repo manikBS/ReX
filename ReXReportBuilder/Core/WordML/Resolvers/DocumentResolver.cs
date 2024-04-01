@@ -1,4 +1,5 @@
-﻿using System.Text.RegularExpressions;
+﻿using System.Collections.Generic;
+using System.Text.RegularExpressions;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
@@ -151,44 +152,11 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
 
     private void ResolveTableCell(TableCell tableCell)
     {
-        ResolveBlock(tableCell.Elements());
+        //ResolveBlock(tableCell.Elements());
     }
 
     private void ResolveTableGrid(TableGrid tableGrid)
     {
         
     }
-    
-    /*private string CombineRunWithPattern(string input)
-    {
-        //List<string> runs = ExtractTextFromTags(input, "<w:t>", "</w:t>");
-        var combinedRuns = new List<string>();
-
-        int start = 0;
-        int end = 0;
-
-        while (end < runs.Count)
-        {
-            if (Regex.IsMatch(runs[end], @"<\$\.[a-zA-Z0-9_.]*>"))
-            {
-                while (end + 1 < runs.Count && Regex.IsMatch(runs[end + 1], @"<\$\.[a-zA-Z0-9_.]*>"))
-                {
-                    end++;
-                }
-
-                string combinedRun = string.Join("", runs.GetRange(start, end - start + 1));
-                combinedRuns.Add(combinedRun);
-                start = end + 1;
-                end = start;
-            }
-            else
-            {
-                combinedRuns.Add(runs[end]);
-                start++;
-                end++;
-            }
-        }
-
-        return string.Join("", combinedRuns);
-    }*/
 }
