@@ -4,7 +4,7 @@ using Microsoft.EntityFrameworkCore;
 using ReXReportBuilder.Config;
 using ReXReportBuilder.Repository;
 
-var builder = WebApplication.CreateBuilder(args);
+/*var builder = WebApplication.CreateBuilder(args);
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
         .AddJwtBearer(options =>
@@ -51,4 +51,4 @@ app.MapControllers();
 
 //app.UseAuthentication();
 
-app.Run();
+app.Run();*/

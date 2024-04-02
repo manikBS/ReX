@@ -1,4 +1,4 @@
-﻿using Newtonsoft.Json.Linq;
+using Newtonsoft.Json.Linq;
 using ReXReportBuilder.Core.parser.antlr.grammar;
 using ReXReportBuilder.Core.parser.antlr.Tree;
 using ReXReportBuilder.Core.parser.operations;
