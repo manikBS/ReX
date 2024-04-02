@@ -8,10 +8,12 @@ SLASH: '/';
 PAREN_OPEN: '(';
 PAREN_CLOSE: ')';
 
+FUNC: [A-Z]+;
+
 INT: ('-')?[0-9]+;
 DOUBLE: ('-')?[0-9]+'.'[0-9]+;
+STRING: [a-zA-Z] ([a-zA-Z0-9-_])*;
 
-FUNC: [A-Z]+;
 LEFT_BRACKET: '[';
 RIGHT_BRACKET: ']';
 COMMA: ',';

@@ -7,23 +7,23 @@ options
 
 calc: expr+;
 
-expr
-    : expr ('*'|'/') expr
-    | expr ('+'|'-') expr
-    | constant
-    | expression
-    | '(' expr ')'
-    ;
+expr: left=expr op=('*'|'/') right=expr                #MulDivExpr
+    | left=expr op=('+'|'-') right=expr                #AddSubExpr
+    | function                                         #Func
+    | constant                                         #Const
+    | REX_PH                                           #RexPholder
+    | PAREN_OPEN expr PAREN_CLOSE                      #Paren;
 
-expression: FUNC PAREN_OPEN leftBracket expressionList rightBracket PAREN_CLOSE;
+function: op=FUNC PAREN_OPEN params=variables PAREN_CLOSE;
+variables: variable (COMMA variable)*;
+variable: expr;
 
+/*LEFT_BRACKET expressionList RIGHT_BRACKET 
+        | expressionItem
+        | function;
 expressionList: expressionItem (COMMA expressionItem)*;
 
 expressionItem: constant
-              | REX_PH
-              ;
+              | REX_PH;*/
 
-leftBracket: LEFT_BRACKET;
-rightBracket: RIGHT_BRACKET;
-
-constant: INT | DOUBLE;
+constant: INT | DOUBLE | STRING;

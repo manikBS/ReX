@@ -37,4 +37,8 @@
       <Compile Remove="Core\Application.cs" />
     </ItemGroup>
 
+    <ItemGroup>
+      <Folder Include="obj\" />
+    </ItemGroup>
+
 </Project>
