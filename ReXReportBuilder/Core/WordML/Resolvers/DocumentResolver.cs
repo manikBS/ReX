@@ -1,6 +1,4 @@
-﻿using System.Collections.Generic;
-using System.Text.RegularExpressions;
-using DocumentFormat.OpenXml;
+﻿using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using ReXReportBuilder.Core.Utils;
@@ -9,17 +7,17 @@ namespace ReXReportBuilder.Core.WordML.Resolvers;
 
 public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
 {
-    public void Resolve(WordprocessingDocument wordprocessingDocument, ExternalDataContext externalDataContext,
+    public void Resolve(WordprocessingDocument wordProcessingDocument, ExternalDataContext externalDataContext,
         IOfficeProcessingContext processingContext)
     {
-        var document = DocumentUtils.GetMainDocument(wordprocessingDocument);
+        var document = DocumentUtils.GetMainDocument(wordProcessingDocument);
         if (document != null)
         {
-            ResolveBody(document.Body);
+            ResolveBody(document.Body!);
         }
     }
 
-    private void ResolveBody(Body body)
+    private void ResolveBody(OpenXmlElement body)
     {
         ResolveBlock(body.Elements());
     }
@@ -50,21 +48,7 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
 
     private void ResolveParagraph(Paragraph paragraph)
     {
-        var groupedPElements = new List<List<OpenXmlElement>>();
-        var currentGroup = new List<OpenXmlElement>();
-
-        foreach (var paragraphElement in paragraph.Elements())
-        {
-            switch (paragraphElement)
-            {
-                case Run run:
-                    //ResolveStdRun(run);
-                    break;
-                case SdtRun sdtRun:
-                    ResolveStdRun(sdtRun);
-                    break;
-            }
-        }
+        
     }
 
     private void ResolveStdRun(SdtRun sdtRun)
@@ -152,7 +136,7 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
 
     private void ResolveTableCell(TableCell tableCell)
     {
-        //ResolveBlock(tableCell.Elements());
+        ResolveBlock(tableCell.Elements());
     }
 
     private void ResolveTableGrid(TableGrid tableGrid)

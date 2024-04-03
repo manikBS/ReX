@@ -101,11 +101,10 @@ public class RexRun : Run
         groupedElements.ForEach(group =>
         {
             var firstEle = group.First();
-            if (firstEle is Run)
+            if (firstEle is Run firstRun)
             {
-                var firstRun = (Run)firstEle;
                 var text = firstRun.GetFirstChild<Text>();
-                var combinedText = string.Join("", group.Select(r => ((Run)r).GetFirstChild<Text>()?.Text??""));
+                var combinedText = string.Join("", group.Select(r => CombineText((Run)r)));
                 if (text != null) text.Text = combinedText;
                 else firstRun.AddChild(new Text(combinedText));
                 elementsAfterCombining.Add(firstRun);
@@ -113,9 +112,14 @@ public class RexRun : Run
             else
             {
                 if(group.Count>0)
-                    elementsAfterCombining.Add(group.First());
+                    elementsAfterCombining.AddRange(group);
             }
         });
         return elementsAfterCombining;
+    }
+
+    private static string CombineText(Run run)
+    {
+        return string.Join("", run.Elements<Text>().Select(t=>t.Text));
     }
 }
