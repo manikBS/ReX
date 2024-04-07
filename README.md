@@ -89,6 +89,9 @@ graph TD;
     M[UI/Dashboard] --> C
     H --> M 
 ```
+## ReX Ppt/Pdf generation overview
+[ReXPPTGeneration.mp4](..%2F..%2F..%2F..%2FVideos%2FReXPPTGeneration.mp4)
+
 ## ReX Excel generation overview
 https://github.com/manikBS/ReX/assets/32429285/aa51a37d-77cb-4c12-9a19-7b4a419a285e
 

@@ -1,6 +1,7 @@
 ﻿using System.Xml.Serialization;
 using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
+using ReXReportBuilder.Core.parser;
 using static ReXReportBuilder.Core.Constants;
 
 namespace ReXReportBuilder.Core;

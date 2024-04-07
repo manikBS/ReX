@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Drawing;
 using Microsoft.IdentityModel.Tokens;
+using ReXReportBuilder.Core.parser;
 using Run = DocumentFormat.OpenXml.Drawing.Run;
 using RunProperties = DocumentFormat.OpenXml.Drawing.RunProperties;
 using Text = DocumentFormat.OpenXml.Drawing.Text;

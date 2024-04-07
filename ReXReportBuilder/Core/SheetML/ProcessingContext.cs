@@ -1,5 +1,6 @@
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
+using ReXReportBuilder.Core.parser;
 using ReXReportBuilder.Core.SheetML.Resolvers;
 using ReXReportBuilder.Core.Utils;
 using static ReXReportBuilder.Core.SheetML.RexOrderComparators;

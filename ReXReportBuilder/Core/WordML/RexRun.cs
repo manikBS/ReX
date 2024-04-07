@@ -5,6 +5,7 @@ using System.Text.RegularExpressions;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.IdentityModel.Tokens;
+using ReXReportBuilder.Core.parser;
 
 namespace ReXReportBuilder.Core.WordML;
 

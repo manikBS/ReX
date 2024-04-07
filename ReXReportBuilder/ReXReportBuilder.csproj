@@ -31,6 +31,8 @@
       <Content Include="..\.dockerignore">
         <Link>.dockerignore</Link>
       </Content>
+      <Content Include="Core\parser\antlr\grammar\EquationLexer.g4" />
+      <Content Include="Core\parser\antlr\grammar\EquationParser.g4" />
     </ItemGroup>
 
     <ItemGroup>
