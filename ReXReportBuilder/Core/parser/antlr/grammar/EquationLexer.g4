@@ -3,7 +3,7 @@ lexer grammar EquationLexer;
 PLUS: '+';
 MINUS: '-';
 STAR: '*';
-SLASH: '/';
+SLASH: '/' | '%2F';
 
 PAREN_OPEN: '(';
 PAREN_CLOSE: ')';
