@@ -2,6 +2,7 @@
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Spreadsheet;
+using ReXReportBuilder.Core.parser;
 using ReXReportBuilder.Core.Utils;
 
 namespace ReXReportBuilder.Core.SheetML.Resolvers;
