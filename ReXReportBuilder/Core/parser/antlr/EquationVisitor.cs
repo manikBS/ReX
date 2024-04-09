@@ -63,36 +63,29 @@ public class EquationVisitor: EquationParserBaseVisitor<TypedNode>
 
     public override TypedNode VisitRexPholder(EquationParser.RexPholderContext context)
     {
-        if (PlaceholderParser.CheckValidParser(context.GetText())){
-
-
-            var placeHolder = PlaceholderParser.TrimPlaceHolder(context.GetText());
-            var result = _dataObj.SelectTokens(placeHolder.Split("$.")[1]).ToArray();
-            if (result.Length == 1)
+        var placeHolder = PlaceholderParser.TrimPlaceHolder(context.GetText());
+        var result = _dataObj.SelectTokens(placeHolder.Split("$.")[1]).ToArray();
+        if (result.Length == 1)
+        {
+            return result.First().Type switch
             {
-                return result.First().Type switch
-                {
-                    JTokenType.Integer => new TypedNode(typeof(int), result.First().Value<int>()),
-                    JTokenType.Float => new TypedNode(typeof(double), result.First().Value<double>()),
-                    JTokenType.String => new TypedNode(typeof(string), result.First().ToString()),
-                    _ => throw new ArgumentOutOfRangeException()
-                };
-            }
-            else
-            {
-                return result.First().Type switch
-                {
-                    JTokenType.Integer => new TypedNode(typeof(List<int>),
-                        result.Select(jt => jt.Value<int>()).ToList()),
-                    JTokenType.Float => new TypedNode(typeof(List<double>),
-                        result.Select(jt => jt.Value<double>()).ToList()),
-                    JTokenType.String => new TypedNode(typeof(List<string>),
-                        result.Select(jt => jt.ToString()).ToList()),
-                    _ => throw new ArgumentOutOfRangeException()
-                };
-            }
+                JTokenType.Integer => new TypedNode(typeof(int), result.First().Value<int>()),
+                JTokenType.Float => new TypedNode(typeof(double), result.First().Value<double>()),
+                JTokenType.String => new TypedNode(typeof(string), result.First().ToString()),
+                _ => throw new ArgumentOutOfRangeException()
+            };
         }
-        throw new NotSupportedException(context.GetText() + " not a valid placeholder");
+
+        return result.First().Type switch
+        {
+            JTokenType.Integer => new TypedNode(typeof(List<int>),
+                result.Select(jt => jt.Value<int>()).ToList()),
+            JTokenType.Float => new TypedNode(typeof(List<double>),
+                result.Select(jt => jt.Value<double>()).ToList()),
+            JTokenType.String => new TypedNode(typeof(List<string>),
+                result.Select(jt => jt.ToString()).ToList()),
+            _ => throw new ArgumentOutOfRangeException()
+        };
     }
 
     public override TypedNode VisitParen(EquationParser.ParenContext context)
