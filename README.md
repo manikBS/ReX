@@ -90,7 +90,7 @@ graph TD;
     H --> M 
 ```
 ## ReX Ppt/Pdf generation overview
-https://youtu.be/cX9eZ6JaXrI?si=B73ZS_zDC3J2dDA4
+https://github.com/manikBS/ReX/assets/32429285/6b5a837b-ab3a-47dc-bed9-c8bd91cf27ee
 
 ## ReX Excel generation overview
 https://github.com/manikBS/ReX/assets/32429285/aa51a37d-77cb-4c12-9a19-7b4a419a285e
