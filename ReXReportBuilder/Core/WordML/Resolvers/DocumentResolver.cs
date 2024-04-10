@@ -10,45 +10,48 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
     public void Resolve(WordprocessingDocument wordProcessingDocument, ExternalDataContext externalDataContext,
         IOfficeProcessingContext processingContext)
     {
+        var wordProcessingContext = (ProcessingContext)processingContext;
         var document = DocumentUtils.GetMainDocument(wordProcessingDocument);
         if (document != null)
         {
-            ResolveBody(document.Body!);
+            ResolveBody(document.Body!, externalDataContext, wordProcessingContext);
         }
     }
 
-    private void ResolveBody(OpenXmlElement body)
+    private void ResolveBody(Body body, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        ResolveBlock(body.Elements());
+        ResolveBlock(body, externalDataContext, processingContext);
     }
 
-    private void ResolveBlock(IEnumerable<OpenXmlElement> blockElements)
+    private void ResolveBlock(Body body, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
+        var blockElements = body.Elements();
         foreach (var blockElement in blockElements)
         {
             switch (blockElement)
             {
                 case Table table:
-                    ResolveTable(table);
+                    ResolveTable(table, externalDataContext, processingContext);
                     break;
                 case Paragraph paragraph:
-                    ResolveParagraph(paragraph);
+                    var newParagraph = ResolveParagraph(paragraph, externalDataContext, processingContext);
+                    body.ReplaceChild(newParagraph, paragraph);
                     break;
                 case SdtBlock sdtBlock:
-                    ResolveStdContentBlock(sdtBlock.SdtContentBlock);
+                    ResolveStdContentBlock(sdtBlock.SdtContentBlock, externalDataContext, processingContext);
                     break;
             }
         }
     }
 
-    private void ResolveStdContentBlock(SdtContentBlock sdtContentBlock)
+    private void ResolveStdContentBlock(SdtContentBlock sdtContentBlock, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        ResolveBlock(sdtContentBlock.Elements());
+        //ResolveBlock(sdtContentBlock.Elements(), externalDataContext, processingContext);
     }
 
-    private void ResolveParagraph(Paragraph paragraph)
+    private Paragraph ResolveParagraph(Paragraph paragraph, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        
+        return RexParagraph.GetRexParaGraph(paragraph, externalDataContext, processingContext, true)[0];
     }
 
     private void ResolveStdRun(SdtRun sdtRun)
@@ -66,7 +69,7 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
         }
     }
 
-    private void ResolveTable(Table table)
+    private void ResolveTable(Table table, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         //TODO: Test if table needs to be expanded else just resolve
         foreach (var tblElement in table.Elements())
@@ -77,66 +80,66 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
                     ResolveTableGrid(tableGrid);
                     break;
                 case SdtRow sdtRow:
-                    ResolveSdtRow(sdtRow);
+                    ResolveSdtRow(sdtRow, externalDataContext, processingContext);
                     break;
                 case TableRow tableRow:
-                    ResolveTableRow(tableRow);
+                    ResolveTableRow(tableRow, externalDataContext, processingContext);
                     break;
             }
         }
     }
 
-    private void ResolveSdtRow(SdtRow sdtRow)
+    private void ResolveSdtRow(SdtRow sdtRow, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         foreach (var tblElement in sdtRow.SdtContentRow.Elements())
         {
             switch (tblElement)
             {
                 case SdtRow sdtRowChild:
-                    ResolveSdtRow(sdtRowChild);
+                    ResolveSdtRow(sdtRowChild, externalDataContext, processingContext);
                     break;
                 case TableRow tableRow:
-                    ResolveTableRow(tableRow);
+                    ResolveTableRow(tableRow, externalDataContext, processingContext);
                     break;
             }
         }
     }
 
-    private void ResolveTableRow(TableRow tableRow)
+    private void ResolveTableRow(TableRow tableRow, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         foreach (var tblRowElement in tableRow.Elements())
         {
             switch (tblRowElement)
             {
                 case SdtCell sdtCell:
-                    ResolveSdtCell(sdtCell);
+                    ResolveSdtCell(sdtCell, externalDataContext, processingContext);
                     break;
                 case TableCell tableCell:
-                    ResolveTableCell(tableCell);
+                    ResolveTableCell(tableCell, externalDataContext, processingContext);
                     break;
             }
         }
     }
     
-    private void ResolveSdtCell(SdtCell sdtCell)
+    private void ResolveSdtCell(SdtCell sdtCell, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         foreach (var sdtContentCellElement in sdtCell.SdtContentCell.Elements())
         {
             switch (sdtContentCellElement)
             {
                 case SdtCell sdtCellChild:
-                    ResolveSdtCell(sdtCellChild);
+                    ResolveSdtCell(sdtCellChild, externalDataContext, processingContext);
                     break;
                 case TableCell tableCell:
-                    ResolveTableCell(tableCell);
+                    ResolveTableCell(tableCell, externalDataContext, processingContext);
                     break;
             }
         }
     }
 
-    private void ResolveTableCell(TableCell tableCell)
+    private void ResolveTableCell(TableCell tableCell, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        ResolveBlock(tableCell.Elements());
+        //ResolveBlock(tableCell.Elements(), externalDataContext, processingContext);
     }
 
     private void ResolveTableGrid(TableGrid tableGrid)
