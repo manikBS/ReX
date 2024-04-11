@@ -160,7 +160,7 @@ public class ChartResolver: IMsObjectResolver<SpreadsheetDocument>
             var reference = externalDataContext.GetReferenceData(run.Text.Text);
             if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
             {
-                run.Text = new Text(reference.Value.ToString() ?? string.Empty);
+                run.Text = new Text(reference.Value.ToStringList().First() ?? string.Empty);
             }
         }
     }
