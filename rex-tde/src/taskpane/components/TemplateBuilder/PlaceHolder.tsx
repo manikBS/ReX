@@ -57,11 +57,13 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
                   <TableCell>JSON Path</TableCell>
                   <TableCell>
                     <TextField
+                      onChange={(event) => dispatch(setCurrentSelectionField({ jsonPath: event.target.value }))}
                       variant="standard"
                       size="small"
-                      disabled
+                      disabled={readonly}
                       value={pl.jsonPath}
                       sx={{ marginTop: "0px", marginBottom: "2px" }}
+                      defaultValue={pl.jsonPath}
                     />
                   </TableCell>
                 </TableRow>
