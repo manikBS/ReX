@@ -41,6 +41,13 @@ public class EquationVisitor: EquationParserBaseVisitor<TypedNode>
         };
     }
 
+    public override TypedNode VisitArray(EquationParser.ArrayContext context)
+    {
+        var typedNodes = context.variables().variable().Select(Visit).ToList();
+        var type = TypeLookup.ResolveType(typedNodes);
+        return new TypedNode(type, typedNodes.SelectMany(tn => tn.ToType(type)).ToList());
+    }
+
     public override TypedNode VisitConstant(EquationParser.ConstantContext context)
     {
         if (context.INT() != null)
@@ -90,4 +97,6 @@ public class EquationVisitor: EquationParserBaseVisitor<TypedNode>
     {
         return base.Visit(context.expr());
     }
+    
+    
 }

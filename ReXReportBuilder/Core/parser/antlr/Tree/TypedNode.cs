@@ -54,6 +54,16 @@ public class TypedNode
         return new TypedNode(typeof(double), this.ToInt32().Zip(node.ToInt32(), (x, y) => (object)(x / y)).ToList());
     }
     
+    public List<object> ToType(Type type)
+    {
+        if (type == typeof(string))
+            return ToStringList().Cast<object>().ToList();
+        
+        return type == typeof(double) 
+            ? ToDouble().Cast<object>().ToList() 
+            : ToInt32().Cast<object>().ToList();
+    }
+    
     public List<int> ToInt32()
     {
         return Values.Select(Convert.ToInt32).ToList();
