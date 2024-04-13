@@ -4,12 +4,12 @@ namespace ReXReportBuilder.Core.parser.operations;
 
 public abstract class RexFunction
 {
-    protected abstract bool ValidateInput();
-    protected abstract TypedNode Evaluate();
+    protected abstract void ValidateInput(List<TypedNode> typedNodes);
+    protected abstract TypedNode Evaluate(List<TypedNode> typedNodes);
 
-    public TypedNode ValidateAndEvaluate()
+    public TypedNode ValidateAndEvaluate(List<TypedNode> typedNodes)
     {
-        ValidateInput();
-        return Evaluate();
+        ValidateInput(typedNodes);
+        return Evaluate(typedNodes);
     }
 }

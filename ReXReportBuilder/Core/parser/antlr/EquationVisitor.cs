@@ -32,13 +32,7 @@ public class EquationVisitor: EquationParserBaseVisitor<TypedNode>
     {
         var func = context.function();
         var param = func.variables().variable().Select(Visit);
-        return func.op.Text switch
-        {
-            "SUM" => ComplexOps.Sum(param),
-            "AVG" => ComplexOps.Avg(param),
-            "CONCAT" => ComplexOps.Concat(param),
-            _ => throw new NotSupportedException(func.op.Text + " not supported")
-        };
+        return FunctionBundle.Instance().GetFunction(func.op.Text).ValidateAndEvaluate(param.ToList());
     }
 
     public override TypedNode VisitArray(EquationParser.ArrayContext context)
@@ -60,7 +54,7 @@ public class EquationVisitor: EquationParserBaseVisitor<TypedNode>
         }
         if (context.STRING() != null)
         {
-            return new TypedNode(typeof(string), new List<object>{context.STRING().GetText()});
+            return new TypedNode(typeof(string), new List<object>{context.STRING().GetText().Replace("\"", "")});
         }
 
         throw new NotSupportedException("Constants have to be one of Int, Double, String");

@@ -4,13 +4,17 @@ namespace ReXReportBuilder.Core.parser.operations;
 
 public class SumFunction: RexFunction
 {
-    protected override bool ValidateInput()
+    protected override void ValidateInput(List<TypedNode> inputParams)
     {
-        throw new NotImplementedException();
+        if (inputParams.Count != 1)
+            throw new NotSupportedException("SUM requires not more than one parameter");
+        if(inputParams.First().DType==typeof(string))
+            throw new NotSupportedException("String Not Supported for Sum Operation");
     }
 
-    protected override TypedNode Evaluate()
+    protected override TypedNode Evaluate(List<TypedNode> typedNodes)
     {
-        throw new NotImplementedException();
+        var sum = typedNodes.First().ToDouble().Sum();
+        return new TypedNode(typeof(double), new List<object>{sum});
     }
 }

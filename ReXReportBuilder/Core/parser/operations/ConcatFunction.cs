@@ -4,13 +4,19 @@ namespace ReXReportBuilder.Core.parser.operations;
 
 public class ConcatFunction: RexFunction
 {
-    protected override bool ValidateInput()
+    protected override void ValidateInput(List<TypedNode> inputParams)
     {
-        throw new NotImplementedException();
+        if(inputParams.Count!=2)
+            throw new NotSupportedException("CONCAT requires two parameters");
+        
+        if(inputParams.First().DType!=typeof(string))
+            throw new NotSupportedException("Only String Supported for Concat Operation");
     }
 
-    protected override TypedNode Evaluate()
+    protected override TypedNode Evaluate(List<TypedNode> typedNodes)
     {
-        throw new NotImplementedException();
+        var join = typedNodes.Skip(1).First().ToStringList().First();
+        var concatStr = string.Join(join, typedNodes.First().ToStringList());
+        return new TypedNode(typeof(string), new List<object>{concatStr});
     }
 }
