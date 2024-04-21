@@ -1,7 +1,7 @@
 using Newtonsoft.Json.Linq;
 using ReXReportBuilder.Core.parser.antlr.grammar;
 using ReXReportBuilder.Core.parser.antlr.Tree;
-using ReXReportBuilder.Core.parser.operations;
+using ReXReportBuilder.Core.parser.Functions;
 
 namespace ReXReportBuilder.Core.parser.antlr;
 

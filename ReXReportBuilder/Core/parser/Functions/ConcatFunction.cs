@@ -1,9 +1,15 @@
 ﻿using ReXReportBuilder.Core.parser.antlr.Tree;
 
-namespace ReXReportBuilder.Core.parser.operations;
+namespace ReXReportBuilder.Core.parser.Functions;
 
+[RexFunction]
 public class ConcatFunction: RexFunction
 {
+    private const string Name = "CONCAT";
+
+    public ConcatFunction() : base(Name)
+    {
+    }
     protected override void ValidateInput(List<TypedNode> inputParams)
     {
         if(inputParams.Count!=2)
