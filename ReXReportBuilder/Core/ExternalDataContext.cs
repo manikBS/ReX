@@ -1,44 +1,18 @@
-﻿using System.Xml.Serialization;
-using Newtonsoft.Json;
+﻿using Newtonsoft.Json;
 using Newtonsoft.Json.Linq;
 using ReXReportBuilder.Core.parser;
+using ReXReportBuilder.Core.parser.antlr;
+using ReXReportBuilder.Model;
 using static ReXReportBuilder.Core.Constants;
 
 namespace ReXReportBuilder.Core;
 
 public class ExternalDataContext
 {
-    [Serializable]
-    public class ReferenceData
-    {
-        [XmlElement("placeholderName")]
-        [JsonProperty("placeholderName")]
-        public string Name { get; set; }
-        
-        [XmlElement("jsonPath")]
-        [JsonProperty("jsonPath")]
-        public string Path { get; set; }
-        
-        [XmlElement("placeholderType")]
-        [JsonProperty("placeholderType")]
-        public string PlaceHolderType { get; set; }
-        
-        [XmlElement("dataType")]
-        [JsonProperty("dataType")]
-        public string DataType { get; set; }    
-            
-        [XmlElement("toType")]
-        [JsonProperty("toType")]
-        public string ToDataType { get; set; }
-        
-        [XmlElement("value")]
-        [JsonProperty("value")]
-        public object Value { get; set; }
-    }
-
     private readonly JObject _externalData;
     private readonly List<ReferenceData> _contextMetaData;
-    private readonly List<string> _definedRexPlaceholders = new() {Constants.ReXDeleteCell, Constants.ReXDeleteRow};
+    private readonly List<string> _definedRexPlaceholders = new() {ReXDeleteCell, ReXDeleteRow};
+    private readonly RexStatement _rexStatement;
 
     public ExternalDataContext(string dataString, string referenceDataString)
     {
@@ -48,14 +22,9 @@ public class ExternalDataContext
         _externalData = dataObject;
         _contextMetaData = JsonConvert.DeserializeObject<List<ReferenceData>>(placeholders.ToString()) ??
                            new List<ReferenceData>();
-        //Validate();
+        _rexStatement = new RexStatement(dataString);
     }
 
-    public List<string> Validate()
-    {
-        throw new NotImplementedException();
-    }
-    
     public ReferenceData GetReferenceData(string placeHolder)
     {
         placeHolder = PlaceholderParser.TrimPlaceHolder(placeHolder);
@@ -64,20 +33,12 @@ public class ExternalDataContext
             {
                 PlaceHolderType = placeHolder,
                 Name = placeHolder,
-                Value = "",
                 DataType = "string",
                 ToDataType = "string"
             };
-        var referenceData = _contextMetaData.Find(r => r.Name.Equals(placeHolder));
-        var result = _externalData.SelectTokens(referenceData.Path.Split("$.")[1]);
-
-        if(referenceData.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
-        {
-            referenceData.Value = result.First().ToString();
-        }else if (referenceData.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
-        {
-            referenceData.Value = result.Select(r=>(string)r!).ToList();
-        }
+        var referenceData = _contextMetaData.Find(r => r.Name.Equals(placeHolder))!;
+        referenceData.Value = _rexStatement.Execute(referenceData.Path);
+        referenceData.PlaceHolderType = referenceData.Value.IsSingleValued ? ReXSingleValue : ReXColumn;
         return referenceData;
     }
 }

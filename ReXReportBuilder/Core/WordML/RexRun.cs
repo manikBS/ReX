@@ -63,14 +63,7 @@ public class RexRun : Run
                     {
                         continue;
                     }
-                    if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        runValues.Add((string)reference.Value);
-                    }
-                    else if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
-                    {
-                        runValues.AddRange((List<string>)reference.Value);
-                    }
+                    runValues.AddRange(reference.Value.ToStringList());
                 }
             }
             else

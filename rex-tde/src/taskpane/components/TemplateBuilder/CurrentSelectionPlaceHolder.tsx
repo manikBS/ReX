@@ -93,9 +93,9 @@ const CurrentSelectionPlaceHolder: React.FC<IPlaceholderProps> = () => {
                   <TableCell>
                     <TextField
                       name="jsonPath"
+                      onChange={(event) => dispatch(setCurrentSelectionField({ jsonPath: event.target.value }))}
                       variant="standard"
                       size="small"
-                      disabled
                       value={currentSelection.jsonPath}
                       sx={{ marginTop: "0px", marginBottom: "2px" }}
                     />

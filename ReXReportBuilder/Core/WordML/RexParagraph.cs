@@ -63,6 +63,7 @@ public class RexParagraph
     public static List<Paragraph> GetRexParaGraph(Paragraph paragraph, ExternalDataContext externalDataContext,
         ProcessingContext processingContext, bool flat)
     {
+        paragraph.RemoveAllChildren<ProofError>();
         var processedParagraphElements = CombineRunsWithSameProp(paragraph.Elements());
         var rexRuns = new List<OpenXmlElement>();
         foreach (var runEle in processedParagraphElements)

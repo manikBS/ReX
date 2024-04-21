@@ -10,15 +10,7 @@ public abstract class PlaceholderParser
     {
         return valToReplace.StartsWith("<") && valToReplace.EndsWith(">");
     }
-    
-    /*
-     * internal static bool CheckValidParser(string valToReplace)
-    {
-        var regex = new Regex(PlaceholderPattern);
-        return regex.Matches(valToReplace).Count>0;
-    }
-     */
-    
+
     internal static MatchCollection GetPatternMatches(string valToReplace)
     {
         var regex = new Regex(PlaceholderPattern);
@@ -56,24 +48,9 @@ public abstract class PlaceholderParser
     
     public static IEnumerable<string> GetRexDataToReplace(string valToReplace, ExternalDataContext externalDataContext, Func<object, string> format)
     {
-        if (CheckValidParser(valToReplace))
-        {
-            var reference = externalDataContext.GetReferenceData(valToReplace);
-            if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
-            {
-                return new List<string> { format(reference.Value) };
-            }
-            if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
-            {
-                return ((List<string>)reference.Value).Select(s=>format(s)).ToList();
-            }
-        }
-        else
-        {
-            return new List<string> { format(valToReplace) };
-        }
-
-        return new List<string>();
+        if (!CheckValidParser(valToReplace)) return new List<string> { format(valToReplace) };
+        var reference = externalDataContext.GetReferenceData(valToReplace);
+        return reference.Value.ToStringList().Select(s => format(s));
     }
 }
 

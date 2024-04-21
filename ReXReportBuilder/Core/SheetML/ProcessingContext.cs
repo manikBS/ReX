@@ -60,7 +60,7 @@ public class ProcessingContext : IOfficeProcessingContext
                 else if (referenceData.PlaceHolderType.Equals(Constants.ReXColumn,
                               StringComparison.CurrentCultureIgnoreCase))
                 {
-                    var values = (List<string>)referenceData.Value;
+                    var values = referenceData.Value.ToStringList();
                     shiftTable.Add(new RexCell(cell.CellReference?.Value ?? string.Empty)
                         .ShiftAndGet(1, 0), new ShiftInfo(values.Count - 1, 0));
                 }

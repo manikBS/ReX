@@ -59,17 +59,9 @@ public class WorksheetPartResolver: IMsObjectResolver<SpreadsheetDocument>
                 {
                     continue;
                 }
-                if (reference.PlaceHolderType.Equals(Constants.ReXSingleValue, StringComparison.CurrentCultureIgnoreCase))
-                {
-                    modifiedCells.Add(CreateCell(c, (string)reference.Value, reference.ToDataType, 
-                        reference.DataType, currCellRef.ShiftAndGet(down,left)));
-                }
-                else if (reference.PlaceHolderType.Equals(Constants.ReXColumn, StringComparison.CurrentCultureIgnoreCase))
-                {
-                    var values = (List<string>)reference.Value;
-                    modifiedCells.AddRange(values.Select((val, k) =>
+                var values = reference.Value.ToStringList();
+                modifiedCells.AddRange(values.Select((val, k) =>
                         CreateCell(c, val, reference.ToDataType, reference.DataType, currCellRef.ShiftAndGet(down + k, left))));
-                }
             }
             else
             {
