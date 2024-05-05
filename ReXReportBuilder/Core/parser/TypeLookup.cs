@@ -2,7 +2,7 @@
 
 namespace ReXReportBuilder.Core.parser;
 
-public class TypeLookup
+public static class TypeLookup
 {
     public static Type ResolveType(List<TypedNode> typedNodes)
     {

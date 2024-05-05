@@ -20,8 +20,7 @@ public abstract class PlaceholderParser
     internal static IEnumerable<string> SplitStringByPattern(string valToReplace)
     {
         var matches = Regex.Matches(valToReplace, PlaceholderPattern);
-
-        // Extract segments based on the pattern matches
+        
         var segments = new List<string>();
         var currentIndex = 0;
         foreach (Match match in matches)

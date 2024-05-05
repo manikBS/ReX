@@ -4,9 +4,9 @@ namespace ReXReportBuilder.Core.parser.antlr.Tree;
 
 public class TypedNode
 {
-    public Type DType{ get; set; }
-    public List<object> Values { get; set; }
-    public bool IsSingleValued { get; set; }
+    public Type DType{ get; }
+    public List<object> Values { get; }
+    public bool IsSingleValued { get; }
     public TypedNode(Type nodeType, List<object> nodeValues)
     {
         DType = nodeType;
