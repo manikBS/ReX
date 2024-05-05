@@ -40,9 +40,8 @@ const App: React.FC<AppProps> = (props) => {
     <div className="ms-welcome">
       <ThemeProvider theme={theme}>
         <HashRouter>
-          <Header />
           <Routes>
-            <Route path="/" element={<Templates />} />
+            <Route path="/" element={<TemplateBuilder />} />
             <Route path="/auth" element={<Auth />} />
             <Route path="/builder" element={<TemplateBuilder />} />
           </Routes>

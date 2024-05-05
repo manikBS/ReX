@@ -7,7 +7,7 @@ namespace ReXReportBuilder.Core.parser.antlr;
 
 public class EquationVisitor: EquationParserBaseVisitor<TypedNode>
 {
-    private JObject _dataObj;
+    private readonly JObject _dataObj;
     public EquationVisitor(string data)
     {
         _dataObj = JObject.Parse(data);
@@ -91,6 +91,4 @@ public class EquationVisitor: EquationParserBaseVisitor<TypedNode>
     {
         return base.Visit(context.expr());
     }
-    
-    
 }
