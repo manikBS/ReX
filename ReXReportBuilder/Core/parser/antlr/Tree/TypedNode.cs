@@ -1,4 +1,6 @@
-﻿namespace ReXReportBuilder.Core.parser.antlr.Tree;
+﻿using System.Collections;
+
+namespace ReXReportBuilder.Core.parser.antlr.Tree;
 
 public class TypedNode
 {
