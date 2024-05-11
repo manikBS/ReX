@@ -1,7 +1,4 @@
-﻿using System;
-using System.Collections.Generic;
-using System.Linq;
-using System.Text.RegularExpressions;
+﻿using System.Text.RegularExpressions;
 using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Wordprocessing;
 using Microsoft.IdentityModel.Tokens;
@@ -26,16 +23,40 @@ public class RexRun : Run
         Values = new List<string>();
     }
 
-    public Run GenerateOoxmlFlatRun()
+    public Run GenerateOoxmlFlatRun(ExternalDataContext externalDataContext,
+        ProcessingContext processingContext)
     {
+        if (RefRun.GetFirstChild<AlternateContent>() != null)
+        {
+            var r = (Run)RefRun.CloneNode(true);
+            var alternateContent = r.GetFirstChild<AlternateContent>();
+            var newAlternateContent = ResolveAlternateConent(alternateContent, externalDataContext, processingContext);
+            return r;
+        }
+        if (RefRun.GetFirstChild<Text>()==null)
+        {
+            return (Run)RefRun.CloneNode(true);
+        }
         var run = (Run)RefRun.CloneNode(true);
         var text = run.Elements<Text>().First();
         run.ReplaceChild(new Text(string.Join(", ", Values)), text);
         return run;
     }
     
-    public Run GenerateOoxmlRun(int i)
+    public Run GenerateOoxmlRun(int i, ExternalDataContext externalDataContext,
+        ProcessingContext processingContext)
     {
+        if (RefRun.GetFirstChild<AlternateContent>() != null)
+        {
+            var r = (Run)RefRun.CloneNode(true);
+            var alternateContent = r.GetFirstChild<AlternateContent>();
+            var newAlternateContent = ResolveAlternateConent(alternateContent, externalDataContext, processingContext);
+            return r;
+        }
+        if (RefRun.GetFirstChild<Text>()==null)
+        {
+            return (Run)RefRun.CloneNode(true);
+        }
         var run = (Run)RefRun.CloneNode(true);
         var text = run.Elements<Text>().First();
         if(i<Values.Count)
@@ -44,9 +65,11 @@ public class RexRun : Run
             run.ReplaceChild(Values.Count == 1 ? new Text(Values[0]) : new Text("NA"), text);
         return run;
     }
-    
+
     public IEnumerable<RexRun> ResolveRun(ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
+        if (RefRun.GetFirstChild<AlternateContent>() != null || RefRun.GetFirstChild<Text>()==null)
+            return new[] { new RexRun(RefRun, null) };
         var text = RefRun.Elements<Text>().First();
         var valToReplace = text.Text;
         return PlaceholderParser.SplitStringByPattern(valToReplace).Select(split =>
@@ -76,7 +99,7 @@ public class RexRun : Run
 
     public static int GetMaxRows(IEnumerable<RexRun> rexRuns)
     {
-        return rexRuns.IsNullOrEmpty() ? 0 : rexRuns.Max(run => run.Values.Count);
+        return rexRuns.IsNullOrEmpty() ? 0 : rexRuns.Max(run => run.Values?.Count??0);
     }
     
     public static bool PropertiesAreEqual(RunProperties? prop1, RunProperties? prop2)
@@ -95,7 +118,8 @@ public class RexRun : Run
         groupedElements.ForEach(group =>
         {
             var firstEle = group.First();
-            if (firstEle is Run firstRun)
+            if (firstEle is Run firstRun && firstRun.GetFirstChild<AlternateContent>()==null && firstRun
+                    .GetFirstChild<Text>()!=null)
             {
                 var text = firstRun.GetFirstChild<Text>();
                 var combinedText = string.Join("", group.Select(r => CombineText((Run)r)));
@@ -115,5 +139,18 @@ public class RexRun : Run
     private static string CombineText(Run run)
     {
         return string.Join("", run.Elements<Text>().Select(t=>t.Text));
+    }
+    
+    private AlternateContent ResolveAlternateConent(AlternateContent alternateContent, ExternalDataContext externalDataContext,
+        ProcessingContext processingContext)
+    {
+        foreach (var textBoxContent in alternateContent.Descendants<TextBoxContent>())
+        {
+            var paragraph = textBoxContent.GetFirstChild<Paragraph>();
+            var newParagraph = RexParagraph.GetRexParaGraph(paragraph, externalDataContext, processingContext, true)[0];
+            textBoxContent.ReplaceChild(newParagraph, paragraph);
+        }
+
+        return alternateContent;
     }
 }

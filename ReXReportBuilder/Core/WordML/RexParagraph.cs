@@ -16,7 +16,8 @@ public class RexParagraph
         RefParagraph = refParagraph;
     }
 
-    public List<Paragraph> GenerateOoxmlFlatParagraph()
+    public List<Paragraph> GenerateOoxmlFlatParagraph(ExternalDataContext externalDataContext,
+        ProcessingContext processingContext)
     {
         var paragraph = (Paragraph)RefParagraph.CloneNode(true);
         paragraph.RemoveAllChildren();
@@ -25,7 +26,7 @@ public class RexParagraph
             switch (ele)
             {
                 case RexRun rexRun:
-                    paragraph.Append(rexRun.GenerateOoxmlFlatRun());
+                    paragraph.Append(rexRun.GenerateOoxmlFlatRun(externalDataContext, processingContext));
                     break;
                 default:
                     paragraph.Append(ele.CloneNode(true));
@@ -35,7 +36,8 @@ public class RexParagraph
         return new List<Paragraph> { paragraph };
     }
 
-    private Paragraph GenerateOoxmlParagraph(int i)
+    private Paragraph GenerateOoxmlParagraph(int i, ExternalDataContext externalDataContext,
+        ProcessingContext processingContext)
     {
         var paragraph = (Paragraph)RefParagraph.CloneNode(true);
         paragraph.RemoveAllChildren();
@@ -44,7 +46,7 @@ public class RexParagraph
             switch (ele)
             {
                 case RexRun rexRun:
-                    paragraph.Append(rexRun.GenerateOoxmlRun(i));
+                    paragraph.Append(rexRun.GenerateOoxmlRun(i, externalDataContext, processingContext));
                     break;
                 default:
                     paragraph.Append(ele.CloneNode(true));
@@ -54,10 +56,11 @@ public class RexParagraph
         return paragraph;
     }
 
-    public List<Paragraph> GenerateOoxmlParagraphs()
+    public List<Paragraph> GenerateOoxmlParagraphs(ExternalDataContext externalDataContext,
+        ProcessingContext processingContext)
     {
         var noOfParagraphs = RexRun.GetMaxRows(PElements.OfType<RexRun>());
-        return Enumerable.Range(0, noOfParagraphs).Select(GenerateOoxmlParagraph).ToList();
+        return Enumerable.Range(0, noOfParagraphs).Select(i=>GenerateOoxmlParagraph(i,externalDataContext, processingContext)).ToList();
     }
     
     public static List<Paragraph> GetRexParaGraph(Paragraph paragraph, ExternalDataContext externalDataContext,
@@ -78,8 +81,8 @@ public class RexParagraph
                     break;
             }
         }
-        return !flat ? new RexParagraph(paragraph, rexRuns).GenerateOoxmlParagraphs() 
-            : new RexParagraph(paragraph, rexRuns).GenerateOoxmlFlatParagraph();
+        return !flat ? new RexParagraph(paragraph, rexRuns).GenerateOoxmlParagraphs(externalDataContext, processingContext) 
+            : new RexParagraph(paragraph, rexRuns).GenerateOoxmlFlatParagraph(externalDataContext, processingContext);
     }
     
     public static List<OpenXmlElement> CombineRunsWithSameProp(IEnumerable<OpenXmlElement> pElements)
@@ -98,7 +101,9 @@ public class RexParagraph
                 case Run run:
                 {
                     var currentProperties = run.RunProperties;
-                    if (RexRun.PropertiesAreEqual(currentProperties, previousProperties))
+                    if (RexRun.PropertiesAreEqual(currentProperties, previousProperties) 
+                        && run.GetFirstChild<AlternateContent>()==null
+                        && run.GetFirstChild<Text>()!=null)
                     {
                         runsToCombine.Add(run);
                     }
