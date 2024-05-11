@@ -23,15 +23,17 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
         ResolveBlock(body, externalDataContext, processingContext);
     }
 
-    private void ResolveBlock(Body body, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    private void ResolveBlock(OpenXmlElement body, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        var blockElements = body.Elements();
-        foreach (var blockElement in blockElements)
+        var blockElements = body.Elements().ToArray();
+        for (var i = 0; i < blockElements.Length; i++)
         {
+            var blockElement = blockElements.ElementAt(i);
             switch (blockElement)
             {
                 case Table table:
-                    ResolveTable(table, externalDataContext, processingContext);
+                    var newTable = ResolveTable(table, externalDataContext, processingContext);
+                    body.ReplaceChild(newTable, table);
                     break;
                 case Paragraph paragraph:
                     var newParagraph = ResolveParagraph(paragraph, externalDataContext, processingContext);
@@ -69,24 +71,9 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
         }
     }
 
-    private void ResolveTable(Table table, ExternalDataContext externalDataContext, ProcessingContext processingContext)
+    private Table ResolveTable(Table table, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        //TODO: Test if table needs to be expanded else just resolve
-        foreach (var tblElement in table.Elements())
-        {
-            switch (tblElement)
-            {
-                case TableGrid tableGrid:
-                    ResolveTableGrid(tableGrid);
-                    break;
-                case SdtRow sdtRow:
-                    ResolveSdtRow(sdtRow, externalDataContext, processingContext);
-                    break;
-                case TableRow tableRow:
-                    ResolveTableRow(tableRow, externalDataContext, processingContext);
-                    break;
-            }
-        }
+        return new RexTable(table, externalDataContext, processingContext).GenerateOoxmlTable();
     }
 
     private void ResolveSdtRow(SdtRow sdtRow, ExternalDataContext externalDataContext, ProcessingContext processingContext)
