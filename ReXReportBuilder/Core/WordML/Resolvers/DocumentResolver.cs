@@ -1,7 +1,13 @@
 ﻿using DocumentFormat.OpenXml;
+using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using ReXReportBuilder.Core.Utils;
+using Paragraph = DocumentFormat.OpenXml.Wordprocessing.Paragraph;
+using Table = DocumentFormat.OpenXml.Wordprocessing.Table;
+using TableCell = DocumentFormat.OpenXml.Wordprocessing.TableCell;
+using TableGrid = DocumentFormat.OpenXml.Wordprocessing.TableGrid;
+using TableRow = DocumentFormat.OpenXml.Wordprocessing.TableRow;
 
 namespace ReXReportBuilder.Core.WordML.Resolvers;
 
@@ -36,8 +42,7 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
                     body.ReplaceChild(newTable, table);
                     break;
                 case Paragraph paragraph:
-                    var newParagraph = ResolveParagraph(paragraph, externalDataContext, processingContext);
-                    body.ReplaceChild(newParagraph, paragraph);
+                    ParagraphResolver.SmartResolve(paragraph, externalDataContext, processingContext);
                     break;
                 case SdtBlock sdtBlock:
                     ResolveStdContentBlock(sdtBlock.SdtContentBlock, externalDataContext, processingContext);
@@ -49,11 +54,6 @@ public class DocumentResolver: IMsObjectResolver<WordprocessingDocument>
     private void ResolveStdContentBlock(SdtContentBlock sdtContentBlock, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
         //ResolveBlock(sdtContentBlock.Elements(), externalDataContext, processingContext);
-    }
-
-    private Paragraph ResolveParagraph(Paragraph paragraph, ExternalDataContext externalDataContext, ProcessingContext processingContext)
-    {
-        return RexParagraph.GetRexParaGraph(paragraph, externalDataContext, processingContext, true)[0];
     }
 
     private void ResolveStdRun(SdtRun sdtRun)

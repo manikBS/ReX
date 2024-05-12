@@ -1,6 +1,6 @@
 ﻿namespace ReXReportBuilder.Core.WordML.Resolvers;
 
-public abstract class Resolver<T>
+public abstract class Resolver<T, TR>
 {
     protected T ResolutionObject;
     protected ExternalDataContext ExternalDataContext;
@@ -12,13 +12,6 @@ public abstract class Resolver<T>
         ProcessingContext = processingContext;
         ResolutionObject = resolutionObject;
     }
-
-    protected abstract void PreProcess();
-   protected abstract void Resolve();
-
-   public void PreProcessAndResolve()
-   {
-       PreProcess();
-       Resolve();
-   }
+    
+    public abstract TR Resolve();
 }

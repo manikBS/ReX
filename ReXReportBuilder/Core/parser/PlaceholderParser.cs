@@ -4,7 +4,7 @@ namespace ReXReportBuilder.Core.parser;
 public abstract class PlaceholderParser
 {
     //private const string PlaceholderPattern = @"<\$((\.[a-zA-Z0-9_\-]+)|(\[['""][a-zA-Z0-9_\-]+['""]\])|(\[[0-9\*]+\]))+>";
-    private const string PlaceholderPattern = @"<.*>";
+    private const string PlaceholderPattern = @"<.*?>";
     
     internal static bool CheckValidParser(string valToReplace)
     {
