@@ -1,12 +1,19 @@
 ﻿using DocumentFormat.OpenXml.Packaging;
+using Table = DocumentFormat.OpenXml.Wordprocessing.Table;
 
 namespace ReXReportBuilder.Core.WordML.Resolvers;
 
-public class TableResolver: IMsObjectResolver<WordprocessingDocument>
+public class TableResolver: Resolver<Table, Table>
 {
-    public void Resolve(WordprocessingDocument openXmlPackage, ExternalDataContext externalDataContext,
-        IOfficeProcessingContext processingContext)
+    private readonly RexTable _rexTable;
+
+    public TableResolver(Table resolutionObject, ExternalDataContext externalDataContext, ProcessingContext processingContext) : base(resolutionObject, externalDataContext, processingContext)
     {
-        
+        _rexTable = new RexTable(resolutionObject, externalDataContext, processingContext);
     }
-}
+
+    public override Table Resolve()
+    {
+        return _rexTable.GenerateOoxml();
+    }
+} 

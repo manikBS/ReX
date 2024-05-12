@@ -1,5 +1,4 @@
-﻿using DocumentFormat.OpenXml.Drawing;
-using ReXReportBuilder.Core.WordML.Resolvers;
+﻿using ReXReportBuilder.Core.WordML.Resolvers;
 using Paragraph = DocumentFormat.OpenXml.Wordprocessing.Paragraph;
 using Table = DocumentFormat.OpenXml.Wordprocessing.Table;
 using TableCell = DocumentFormat.OpenXml.Wordprocessing.TableCell;
@@ -62,7 +61,7 @@ public class RexTable
         return tableColumns;
     }
 
-    public void ResolveTableCell(TableCell tableCell, ExternalDataContext externalDataContext,
+    private void ResolveTableCell(TableCell tableCell, ExternalDataContext externalDataContext,
         ProcessingContext processingContext)
     {
         var elements = tableCell.Elements().ToArray();
@@ -70,7 +69,7 @@ public class RexTable
         {
             if (ele is Table table)
             {
-                tableCell.ReplaceChild(new RexTable(table, externalDataContext, processingContext).GenerateOoxmlTable(),
+                tableCell.ReplaceChild(new TableResolver(table, externalDataContext, processingContext).Resolve(),
                     table);
             }
             else if( ele is Paragraph paragraph)
@@ -80,7 +79,7 @@ public class RexTable
         }
     }
     
-    public Table GenerateOoxmlTable()
+    public Table GenerateOoxml()
     {
         var newTable = (Table)TableRef.CloneNode(true);
         newTable.RemoveAllChildren<TableRow>();
