@@ -1,4 +1,5 @@
 ﻿using ReXReportBuilder.Core.WordML.Resolvers;
+
 using Paragraph = DocumentFormat.OpenXml.Wordprocessing.Paragraph;
 using Table = DocumentFormat.OpenXml.Wordprocessing.Table;
 using TableCell = DocumentFormat.OpenXml.Wordprocessing.TableCell;
