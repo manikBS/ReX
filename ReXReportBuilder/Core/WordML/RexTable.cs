@@ -1,4 +1,5 @@
-﻿using DocumentFormat.OpenXml.Drawing;
+﻿using ReXReportBuilder.Core.WordML.Resolvers;
+
 using Paragraph = DocumentFormat.OpenXml.Wordprocessing.Paragraph;
 using Table = DocumentFormat.OpenXml.Wordprocessing.Table;
 using TableCell = DocumentFormat.OpenXml.Wordprocessing.TableCell;
@@ -32,9 +33,8 @@ public class RexTable
                 var tableCell = (TableCell)tableRow.Elements<TableCell>().ElementAt(col).CloneNode(true);
                 if (tableCell.Elements<Paragraph>().Count() == 1 && tableCell.GetFirstChild<Table>()==null) 
                 {
-                    var paras = RexParagraph.GetRexParaGraph(
-                        tableCell.Elements<Paragraph>().ElementAt(0), 
-                        externalDataContext, processingContext, false);
+                    var paras = new ParagraphResolver(tableCell.Elements<Paragraph>().ElementAt(0), 
+                        false, externalDataContext, processingContext).Resolve();
                     if (paras.Count == 0)
                     {
                         tableColumn.Add(tableCell);
@@ -62,7 +62,7 @@ public class RexTable
         return tableColumns;
     }
 
-    public void ResolveTableCell(TableCell tableCell, ExternalDataContext externalDataContext,
+    private void ResolveTableCell(TableCell tableCell, ExternalDataContext externalDataContext,
         ProcessingContext processingContext)
     {
         var elements = tableCell.Elements().ToArray();
@@ -70,28 +70,17 @@ public class RexTable
         {
             if (ele is Table table)
             {
-                tableCell.ReplaceChild(new RexTable(table, externalDataContext, processingContext).GenerateOoxmlTable(),
+                tableCell.ReplaceChild(new TableResolver(table, externalDataContext, processingContext).Resolve(),
                     table);
             }
             else if( ele is Paragraph paragraph)
             {
-                if (paragraph.ParagraphProperties?.GetFirstChild<BulletFont>() != null)
-                {
-                    RexParagraph.GetRexParaGraph(paragraph, externalDataContext, processingContext, false)
-                        .ForEach(par => tableCell.InsertBefore(par, paragraph));
-                    tableCell.RemoveChild(paragraph);
-                }
-                else
-                {
-                    tableCell.ReplaceChild(
-                        RexParagraph.GetRexParaGraph(paragraph, externalDataContext, processingContext, true)[0],
-                        paragraph);
-                }
+                ParagraphResolver.SmartResolve(paragraph, externalDataContext, processingContext);
             }
         }
     }
     
-    public Table GenerateOoxmlTable()
+    public Table GenerateOoxml()
     {
         var newTable = (Table)TableRef.CloneNode(true);
         newTable.RemoveAllChildren<TableRow>();

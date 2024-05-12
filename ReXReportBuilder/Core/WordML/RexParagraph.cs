@@ -1,32 +1,63 @@
-﻿using System.Collections.Generic;
-using System.Linq;
-using DocumentFormat.OpenXml;
+﻿using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Wordprocessing;
+using ReXReportBuilder.Core.WordML.Resolvers;
 
 namespace ReXReportBuilder.Core.WordML;
 
 public class RexParagraph
 {
+    private readonly bool _isFlatResolution;
+    private readonly ExternalDataContext _externalDataContext;
+    private readonly ProcessingContext _processingContext;
     private Paragraph RefParagraph { get; }
     private List<OpenXmlElement> PElements { get; }
 
-    public RexParagraph(Paragraph refParagraph, List<OpenXmlElement> pElements)
+    public RexParagraph(Paragraph refParagraph, bool _isFlatResolution, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        PElements = pElements;
+        this._isFlatResolution = _isFlatResolution;
+        _externalDataContext = externalDataContext;
+        _processingContext = processingContext;        
         RefParagraph = refParagraph;
+
+        PElements = GetPElements();
     }
 
-    public List<Paragraph> GenerateOoxmlFlatParagraph(ExternalDataContext externalDataContext,
-        ProcessingContext processingContext)
+    private List<OpenXmlElement> GetPElements()
     {
+        RefParagraph.RemoveAllChildren<ProofError>();
+        var processedParagraphElements = CombineRunsWithSameProp(RefParagraph.Elements());
+        var pElements = new List<OpenXmlElement>();
+        foreach (var runEle in processedParagraphElements)
+        {
+            switch (runEle)
+            {
+                case Run run:
+                    pElements.AddRange(new RunResolver(run, _isFlatResolution, _externalDataContext, _processingContext).Resolve());
+                    break;
+                default:
+                    pElements.Add(runEle);
+                    break;
+            }
+        }
+
+        return pElements;
+    }
+
+    public List<Paragraph> GenerateOoxmlFlat()
+    {
+        if (PElements.Count==0)
+        {
+            return new List<Paragraph>{(Paragraph)RefParagraph.CloneNode(true)};
+        }
+        
         var paragraph = (Paragraph)RefParagraph.CloneNode(true);
         paragraph.RemoveAllChildren();
         PElements.ForEach(ele =>
         {
             switch (ele)
             {
-                case RexRun rexRun:
-                    paragraph.Append(rexRun.GenerateOoxmlFlatRun(externalDataContext, processingContext));
+                case Run processedRun:
+                    paragraph.Append(processedRun.CloneNode(true));
                     break;
                 default:
                     paragraph.Append(ele.CloneNode(true));
@@ -36,56 +67,38 @@ public class RexParagraph
         return new List<Paragraph> { paragraph };
     }
 
-    private Paragraph GenerateOoxmlParagraph(int i, ExternalDataContext externalDataContext,
-        ProcessingContext processingContext)
+    public List<Paragraph> GenerateOoxml()
     {
-        var paragraph = (Paragraph)RefParagraph.CloneNode(true);
-        paragraph.RemoveAllChildren();
-        PElements.ForEach(ele =>
+        var processedRuns = PElements.Where(ele => ele is Run).ToList();
+        var noOfParagraphs = processedRuns.Count();
+        
+        if (PElements.Count==0 || noOfParagraphs==0)
         {
-            switch (ele)
+            return new List<Paragraph>{(Paragraph)RefParagraph.CloneNode(true)};
+        }
+        
+        return Enumerable.Range(0, noOfParagraphs).Select(i =>
+        {
+            var paragraph = (Paragraph)RefParagraph.CloneNode(true);
+            paragraph.RemoveAllChildren();
+            PElements.ForEach(ele =>
             {
-                case RexRun rexRun:
-                    paragraph.Append(rexRun.GenerateOoxmlRun(i, externalDataContext, processingContext));
-                    break;
-                default:
-                    paragraph.Append(ele.CloneNode(true));
-                    break;
-            }
-        });
-        return paragraph;
+                switch (ele)
+                {
+                    case Run processedRun:
+                        if(processedRun.Equals(processedRuns[i]))
+                            paragraph.Append(processedRun.CloneNode(true));
+                        break;
+                    default:
+                        paragraph.Append(ele.CloneNode(true));
+                        break;
+                }
+            });
+            return paragraph;
+        }).ToList();
     }
 
-    public List<Paragraph> GenerateOoxmlParagraphs(ExternalDataContext externalDataContext,
-        ProcessingContext processingContext)
-    {
-        var noOfParagraphs = RexRun.GetMaxRows(PElements.OfType<RexRun>());
-        return Enumerable.Range(0, noOfParagraphs).Select(i=>GenerateOoxmlParagraph(i,externalDataContext, processingContext)).ToList();
-    }
-    
-    public static List<Paragraph> GetRexParaGraph(Paragraph paragraph, ExternalDataContext externalDataContext,
-        ProcessingContext processingContext, bool flat)
-    {
-        paragraph.RemoveAllChildren<ProofError>();
-        var processedParagraphElements = CombineRunsWithSameProp(paragraph.Elements());
-        var rexRuns = new List<OpenXmlElement>();
-        foreach (var runEle in processedParagraphElements)
-        {
-            switch (runEle)
-            {
-                case Run run:
-                    rexRuns.AddRange(new RexRun(run).ResolveRun(externalDataContext, processingContext));
-                    break;
-                default:
-                    rexRuns.Add(runEle);
-                    break;
-            }
-        }
-        return !flat ? new RexParagraph(paragraph, rexRuns).GenerateOoxmlParagraphs(externalDataContext, processingContext) 
-            : new RexParagraph(paragraph, rexRuns).GenerateOoxmlFlatParagraph(externalDataContext, processingContext);
-    }
-    
-    public static List<OpenXmlElement> CombineRunsWithSameProp(IEnumerable<OpenXmlElement> pElements)
+    private List<OpenXmlElement> CombineRunsWithSameProp(IEnumerable<OpenXmlElement> pElements)
     {
         var groupedElements = new List<List<OpenXmlElement>>();
         var runsToCombine = new List<OpenXmlElement>();

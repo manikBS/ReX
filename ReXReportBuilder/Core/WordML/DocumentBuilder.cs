@@ -6,7 +6,7 @@ namespace ReXReportBuilder.Core.WordML;
 public class DocumentBuilder : OfficeReportBuilder
 {
     private readonly List<IMsObjectResolver<WordprocessingDocument>> _wordObjectResolvers = new() 
-        {new DocumentResolver(), new TableResolver(), new ChartResolver()};
+        {new DocumentResolver(), new ChartResolver()};
     
     public DocumentBuilder(ExternalDataContext externalDataContext, OpenXmlPackage openXmlPackage, ProcessingContext processingContext)
         : base(externalDataContext, openXmlPackage, processingContext)

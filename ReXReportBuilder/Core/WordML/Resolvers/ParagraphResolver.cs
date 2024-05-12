@@ -1,71 +1,37 @@
-﻿using DocumentFormat.OpenXml;
 using DocumentFormat.OpenXml.Wordprocessing;
 
 namespace ReXReportBuilder.Core.WordML.Resolvers;
 
-public class ParagraphResolver: Resolver<Paragraph>
+public class ParagraphResolver: Resolver<Paragraph, List<Paragraph>>
 {
-    public ParagraphResolver(Paragraph paragraph, ExternalDataContext externalDataContext, ProcessingContext processingContext) 
+    private readonly RexParagraph _rexParagraph;
+    private readonly bool _isFlatResolution;
+    public ParagraphResolver(Paragraph paragraph, bool isFlatResolution, ExternalDataContext externalDataContext, ProcessingContext processingContext) 
         : base(paragraph, externalDataContext, processingContext)
     {
+        _isFlatResolution = isFlatResolution;
+        _rexParagraph = new RexParagraph(paragraph, isFlatResolution, ExternalDataContext, ProcessingContext);
     }
 
-    protected override void PreProcess()
+    public override List<Paragraph> Resolve()
     {
-        var paragraph = ResolutionObject;
-        paragraph.RemoveAllChildren<ProofError>();
-        var processedParagraphElements = CombineRunsWithSameProp(paragraph.Elements());
+        return _isFlatResolution ? _rexParagraph.GenerateOoxmlFlat() : _rexParagraph.GenerateOoxml();
     }
 
-    protected override void Resolve()
+    public static void SmartResolve(Paragraph paragraph, ExternalDataContext externalDataContext, ProcessingContext processingContext)
     {
-        throw new NotImplementedException();
-    }
-    
-    private List<OpenXmlElement> CombineRunsWithSameProp(IEnumerable<OpenXmlElement> pElements)
-    {
-        var groupedElements = new List<List<OpenXmlElement>>();
-        var runsToCombine = new List<OpenXmlElement>();
-        RunProperties? previousProperties = null;
-
-        foreach (var pElement in pElements)
+        if ((paragraph.ParagraphProperties?.ParagraphStyleId?.Val?.Value??"").Equals("ListParagraph"))
         {
-            switch (pElement)
-            {
-                case ParagraphProperties:
-                    groupedElements.Add(new List<OpenXmlElement>(){pElement});
-                    break;
-                case Run run:
-                {
-                    var currentProperties = run.RunProperties;
-                    if (RexRun.PropertiesAreEqual(currentProperties, previousProperties) && run.GetFirstChild<AlternateContent>()==null)
-                    {
-                        runsToCombine.Add(run);
-                    }
-                    else
-                    {
-                        if(runsToCombine.Count>0) groupedElements.Add(new List<OpenXmlElement>(runsToCombine));
-                        runsToCombine.Clear();
-                        runsToCombine.Add(run);
-                    }
-                    previousProperties = currentProperties;
-                    break;
-                }
-                default:
-                {
-                    if(runsToCombine.Count>0) groupedElements.Add(new List<OpenXmlElement>(runsToCombine));
-                    runsToCombine.Clear();
-                    groupedElements.Add(new List<OpenXmlElement>(){pElement});
-                    break;
-                }
-            }
+            new ParagraphResolver(paragraph, false, externalDataContext, processingContext).Resolve()
+                .ForEach(par => paragraph.Parent!.InsertBefore(par, paragraph));
+            paragraph.Parent!.RemoveChild(paragraph);
         }
-
-        if (runsToCombine.Count > 0)
+        else
         {
-            groupedElements.Add(new List<OpenXmlElement>(runsToCombine));
+            var newParagraphs = new ParagraphResolver(paragraph, true, externalDataContext, processingContext).Resolve();
+            paragraph.Parent!.ReplaceChild(
+                newParagraphs[0],
+                paragraph);
         }
-
-        return RexRun.CombineAdjacentRuns(groupedElements);
     }
 }
