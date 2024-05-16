@@ -52,7 +52,7 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
   };
   return (
     <>
-      <Container>
+      <Container sx={{ background:"white" }}>
         <div>
           <Typography variant="caption" gutterBottom>
             Template Name
@@ -85,7 +85,7 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
         <Typography variant="caption" gutterBottom>
           Schema Tree
         </Typography>
-        <Box sx={{ height: "38vh", flexGrow: 1, overflowY: "auto" }}>
+        <Box sx={{ height: "45vh", flexGrow: 1, overflowY: "auto", background: "#f3f2f1" }}>
           <SchemaTree schemaDetails={schemaDetails} />
         </Box>
         <Divider variant="middle" />
@@ -97,7 +97,7 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
           onChange={(event) => setshowSelectedPlaceholders(event.target.checked)}
           checked={showSelectedPlaceholders}
         />
-        <Box sx={{ height: "28vh", flexGrow: 1, overflowY: "auto" }}>
+        <Box sx={{ height: "28vh", flexGrow: 1, overflowY: "auto", background: "#f3f2f1" }}>
           {showSelectedPlaceholders ? <PlaceHolder readonly /> : <CurrentSelectionPlaceHolder />}
         </Box>
         <Footer />

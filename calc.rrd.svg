@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!DOCTYPE svg PUBLIC "-//W3C//DTD SVG 1.1//EN" "http://www.w3.org/Graphics/SVG/1.1/DTD/svg11.dtd">
+<svg style="height: 100vh; display: none; -webkit-tap-highlight-color: rgba(0, 0, 0, 0);" xmlns="http://www.w3.org/2000/svg" version="1.1" width="100%" height="100%">
+                        <defs>
+                            <filter id="white-glow" x="-150%" y="-150%" width="300%" height="300%">
+                                <feFlood result="flood" flood-color="#ffffff" flood-opacity="0.15"></feFlood>
+                                <feComposite in="flood" result="mask" in2="SourceGraphic" operator="in"></feComposite>
+                                <feMorphology in="mask" result="dilated" operator="dilate" radius="5"></feMorphology>
+                                <feGaussianBlur in="dilated" result="blurred" stdDeviation="5"></feGaussianBlur>
+                                <feMerge>
+                                    <feMergeNode in="blurred"></feMergeNode>
+                                    <feMergeNode in="SourceGraphic"></feMergeNode>
+                                </feMerge>
+                            </filter>
+
+                            <filter id="black-glow" x="-1000%" y="-1000%" width="2000%" height="2000%">
+                                <feFlood result="flood" flood-color="#000000" flood-opacity="0.15"></feFlood>
+                                <feComposite in="flood" result="mask" in2="SourceGraphic" operator="in"></feComposite>
+                                <feMorphology in="mask" result="dilated" operator="dilate" radius="4"></feMorphology>
+                                <feGaussianBlur in="dilated" result="blurred" stdDeviation="5"></feGaussianBlur>
+                                <feMerge>
+                                    <feMergeNode in="blurred"></feMergeNode>
+                                    <feMergeNode in="SourceGraphic"></feMergeNode>
+                                </feMerge>
+                            </filter>
+
+                            <marker id="transitionEndCircle" viewBox="0 -5 10 10" refX="31" refY="0" markerWidth="7" markerHeight="7" orient="auto" class="marker">
+                                <path d="M0,-4L10,0L0,4"></path>
+                            </marker>
+                            <marker id="transitionEndRect" viewBox="0 -5 10 10" refX="10" refY="0" markerWidth="7" markerHeight="7" orient="auto" class="marker">
+                                <path d="M0,-4L10,0L0,4"></path>
+                            </marker>
+                        </defs>
+                    <defs><style type="text/css"><![CDATA[
+svg.railroad-diagram path { stroke-width: 2; stroke: darkgray; fill: rgba(0, 0, 0, 0);}/* All text except comments. */svg.railroad-diagram text { font: bold 12px Hack, "Source Code Pro", monospace; text-anchor: middle; fill: #404040;}/* Comment text */svg.railroad-diagram text.comment { font: italic 10px Hack, "Source Code Pro", monospace; fill: #404040;}/* The terminal boxes. */svg.railroad-diagram g.terminal rect { stroke-width: 2; stroke: #404040; fill: rgba(200, 200, 200, 1);}svg.railroad-diagram g.non-terminal rect { /* The non-terminal boxes. */ stroke-width: 2; stroke: #404040; fill: rgba(255, 255, 255, 1);}/* Multiple choice text, not working atm. */svg.railroad-diagram text.diagram-text { font-size: 12px Hack, "Source Code Pro", monospace; fill: red;}/* Multiple choice text, not working atm. */svg.railroad-diagram path.diagram-text { stroke-width: 1; stroke: red; fill: red; cursor: help;}
+ ]]>
+</style></defs></svg>

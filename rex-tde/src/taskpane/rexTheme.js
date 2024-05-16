@@ -13,6 +13,9 @@ export const rexThemeSpec = (host) => {
       primary: {
         main: primaryColors[host],
       },
+      background: {
+        paper: "#f3f2f1"
+      }
     },
     shape: {
       borderRadius: 10,
