@@ -34,7 +34,7 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
 
   const card = (pl: PlaceholderType) => {
     return (
-      <Card variant="outlined">
+      <Card variant="outlined" >
         <CardContent>
           <TableContainer>
             <Table>
@@ -148,7 +148,7 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
       {selectedPlaceholders.length > 0 ? (
         selectedPlaceholders.map((pl) => card(pl))
       ) : (
-        <Typography variant="h6" sx={{ opacity: 0.5, position: "relative", top: "35%" }}>
+        <Typography variant="h6" sx={{ opacity: 0.6, position: "relative", top: "35%" }}>
           No Placeholders in the Template.
         </Typography>
       )}

@@ -1,13 +1,9 @@
 ﻿using DocumentFormat.OpenXml;
-using DocumentFormat.OpenXml.Drawing;
 using DocumentFormat.OpenXml.Packaging;
 using DocumentFormat.OpenXml.Wordprocessing;
 using ReXReportBuilder.Core.Utils;
 using Paragraph = DocumentFormat.OpenXml.Wordprocessing.Paragraph;
 using Table = DocumentFormat.OpenXml.Wordprocessing.Table;
-using TableCell = DocumentFormat.OpenXml.Wordprocessing.TableCell;
-using TableGrid = DocumentFormat.OpenXml.Wordprocessing.TableGrid;
-using TableRow = DocumentFormat.OpenXml.Wordprocessing.TableRow;
 
 namespace ReXReportBuilder.Core.WordML.Resolvers;
 

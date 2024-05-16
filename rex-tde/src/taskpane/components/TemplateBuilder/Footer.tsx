@@ -70,7 +70,7 @@ const Footer: React.FC<IFooterProps> = () => {
 
   return (
       <>
-        <Toolbar>
+        <Toolbar sx={{position: "fixed", bottom: 0}}>
           <input ref={officeFileInputRef} type="file" onChange={handleOfficeFileChange} style={{ display: "none" }} />
           <TextField
             hiddenLabel
