@@ -135,7 +135,7 @@ class DocumentInteropManager extends OfficeInteropManager {
       await context.sync();
     });
   }
-  async addTextInTemplate(placeholderName: string) {
+  async addTextInTemplate(placeholderName: String) {
     Word.run(async (context) => {
       var document = context.document;
       var range = document.getSelection();
@@ -174,7 +174,7 @@ class WorkbookInteropManager extends OfficeInteropManager {
       await context.sync();
     });
   }
-  async addTextInTemplate(placeholderName: string): Promise<void> {
+  async addTextInTemplate(placeholderName: String): Promise<void> {
     try {
       await Excel.run(async (context) => {
         const activeCell = context.workbook.getActiveCell();
@@ -205,7 +205,7 @@ class PresentationInteropManager extends OfficeInteropManager {
       await context.sync();
     });
   }
-  async addTextInTemplate(placeholderName: string) {
+  async addTextInTemplate(placeholderName: String) {
     Office.context.document.setSelectedDataAsync("<" + placeholderName + ">", (asyncResult) => {
       if (asyncResult.status === Office.AsyncResultStatus.Failed) {
         console.error(asyncResult.error.message);

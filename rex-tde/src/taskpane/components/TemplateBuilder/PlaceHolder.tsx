@@ -1,4 +1,4 @@
-import React from "react";
+import React, { useState } from "react";
 import {
   Card,
   CardActions,
@@ -16,6 +16,7 @@ import {
 import ContentCopySharpIcon from "@mui/icons-material/ContentCopySharp";
 import ContentPasteGoSharpIcon from "@mui/icons-material/ContentPasteGoSharp";
 import { useDispatch, useSelector } from "react-redux";
+import Fuse from "fuse.js"; // Import Fuse.js for fuzzy search
 import { allPlaceholders, setCurrentSelectionField, PlaceholderType } from "../../../stateManagement/placeholdersSlice";
 import OfficeInteropManager from "../../utils/officeFunctions";
 
@@ -25,9 +26,29 @@ interface IPlaceholderProps {
 
 const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
   const dispatch = useDispatch();
-  const selectedPlaceholders = useSelector(allPlaceholders);
+  const selectedPlaceholders: PlaceholderType[] = useSelector(allPlaceholders);
+  const [searchQuery, setSearchQuery] = useState<string>(""); // State for search query
+  const [filteredPlaceholders, setFilteredPlaceholders] = useState<PlaceholderType[]>(selectedPlaceholders); // State for filtered placeholders
 
-  const handleSubmit = (placeholderName, action) => {
+  // Fuse.js configuration for fuzzy search
+  const fuse = new Fuse(selectedPlaceholders, {
+    keys: ["placeholderName", "jsonPath"], // Define keys to search on
+    includeScore: true,
+    threshold: 0.4, // Adjust the fuzzy search threshold as needed
+  });
+
+  // Function to update filtered placeholders based on search query
+  const updateFilteredPlaceholders = (query: string) => {
+    setSearchQuery(query);
+    if (query.trim() === "") {
+      setFilteredPlaceholders(selectedPlaceholders);
+    } else {
+      const results = fuse.search(query);
+      setFilteredPlaceholders(results.map((result) => result.item));
+    }
+  };
+
+  const handleSubmit = (placeholderName: String, action: "paste" | "copy") => {
     if (action === "paste") OfficeInteropManager().addTextInTemplate(placeholderName);
     else if (action === "copy") OfficeInteropManager().copyTextToClipboard(placeholderName);
   };
@@ -49,7 +70,6 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
                       disabled={readonly}
                       value={pl.placeholderName}
                       sx={{ marginTop: "0px", marginBottom: "2px" }}
-                      defaultValue={pl.jsonPath}
                     />
                   </TableCell>
                 </TableRow>
@@ -63,7 +83,6 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
                       disabled={readonly}
                       value={pl.jsonPath}
                       sx={{ marginTop: "0px", marginBottom: "2px" }}
-                      defaultValue={pl.jsonPath}
                     />
                   </TableCell>
                 </TableRow>
@@ -145,11 +164,21 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
 
   return (
     <>
-      {selectedPlaceholders.length > 0 ? (
-        selectedPlaceholders.map((pl) => card(pl))
+      <div style={{ position: 'sticky', top: 0, background: 'white', zIndex: 1}}>
+        <TextField style={{background: 'white'}}
+          hiddenLabel
+          onChange={(event) => updateFilteredPlaceholders(event.target.value)}
+          placeholder="Search Placeholders"
+          fullWidth
+          variant="standard"
+          size="small"
+        />
+      </div>
+      {filteredPlaceholders.length > 0 ? (
+        filteredPlaceholders.map((pl) => card(pl))
       ) : (
         <Typography variant="h6" sx={{ opacity: 0.6, position: "relative", top: "35%" }}>
-          No Placeholders in the Template.
+          No matching placeholders found.
         </Typography>
       )}
     </>
