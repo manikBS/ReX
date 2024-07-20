@@ -98,7 +98,7 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
           onChange={(event) => setshowSelectedPlaceholders(event.target.checked)}
           checked={showSelectedPlaceholders}
         />
-        <Box sx={{ height: "26vh", flexGrow: 1, overflowY: "auto", background: "#f3f2f1" }}>
+        <Box sx={{ height: "28vh", flexGrow: 1, overflowY: "auto", overflowX: "hidden", background: "#f3f2f1" }}>
           {showSelectedPlaceholders ? <PlaceHolder readonly /> : <CurrentSelectionPlaceHolder />}
         </Box>
         <Footer />

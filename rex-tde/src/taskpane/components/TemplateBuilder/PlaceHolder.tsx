@@ -1,8 +1,12 @@
 import React, { useState } from "react";
 import {
+  Box,
+  Button,
   Card,
   CardActions,
   CardContent,
+  Collapse,
+  Grid,
   IconButton,
   Table,
   TableBody,
@@ -15,6 +19,8 @@ import {
 } from "@mui/material";
 import ContentCopySharpIcon from "@mui/icons-material/ContentCopySharp";
 import ContentPasteGoSharpIcon from "@mui/icons-material/ContentPasteGoSharp";
+import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import { useDispatch, useSelector } from "react-redux";
 import Fuse from "fuse.js"; // Import Fuse.js for fuzzy search
 import { allPlaceholders, setCurrentSelectionField, PlaceholderType } from "../../../stateManagement/placeholdersSlice";
@@ -29,6 +35,11 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
   const selectedPlaceholders: PlaceholderType[] = useSelector(allPlaceholders);
   const [searchQuery, setSearchQuery] = useState<string>(""); // State for search query
   const [filteredPlaceholders, setFilteredPlaceholders] = useState<PlaceholderType[]>(selectedPlaceholders); // State for filtered placeholders
+  const [showDetails, setShowDetails] = useState(false);
+
+  const toggleDetails = () => {
+    setShowDetails(prev => !prev);
+  };
 
   // Fuse.js configuration for fuzzy search
   const fuse = new Fuse(selectedPlaceholders, {
@@ -55,95 +66,116 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
 
   const card = (pl: PlaceholderType) => {
     return (
-      <Card variant="outlined" >
-        <CardContent>
-          <TableContainer>
-            <Table>
-              <TableBody>
-                <TableRow>
-                  <TableCell>Placeholder Name</TableCell>
-                  <TableCell>
-                    <TextField
-                      onChange={(event) => dispatch(setCurrentSelectionField({ placeholderName: event.target.value }))}
-                      variant="standard"
-                      size="small"
-                      disabled={readonly}
-                      value={pl.placeholderName}
-                      sx={{ marginTop: "0px", marginBottom: "2px" }}
-                    />
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>JSON Path</TableCell>
-                  <TableCell>
-                    <TextField
-                      onChange={(event) => dispatch(setCurrentSelectionField({ jsonPath: event.target.value }))}
-                      variant="standard"
-                      size="small"
-                      disabled={readonly}
-                      value={pl.jsonPath}
-                      sx={{ marginTop: "0px", marginBottom: "2px" }}
-                    />
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Data Type</TableCell>
-                  <TableCell>
-                    <TextField
-                      variant="standard"
-                      size="small"
-                      disabled
-                      value={pl.dataType}
-                      sx={{ marginTop: "0px", marginBottom: "2px" }}
-                    />
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Placeholder Type</TableCell>
-                  <TableCell>
-                    <TextField
-                      variant="standard"
-                      size="small"
-                      disabled
-                      value={pl.placeholderType}
-                      sx={{ marginTop: "0px", marginBottom: "2px" }}
-                    />
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>Format</TableCell>
-                  <TableCell>
-                    <TextField
-                      onChange={(event) => dispatch(setCurrentSelectionField({ format: event.target.value }))}
-                      variant="standard"
-                      size="small"
-                      disabled={readonly}
-                      value={pl.format}
-                      sx={{ marginTop: "0px", marginBottom: "2px" }}
-                    />
-                  </TableCell>
-                </TableRow>
-                <TableRow>
-                  <TableCell>To Type</TableCell>
-                  <TableCell>
-                    <TextField
-                      onChange={(event) => dispatch(setCurrentSelectionField({ toType: event.target.value }))}
-                      variant="standard"
-                      size="small"
-                      disabled={readonly}
-                      value={pl.toType}
-                      sx={{ marginTop: "0px", marginBottom: "2px" }}
-                    />
-                  </TableCell>
-                </TableRow>
-              </TableBody>
-            </Table>
-          </TableContainer>
+      <Card variant="outlined" sx={{ position: 'relative' }} 
+        onMouseOver={(e) => {
+          e.currentTarget.style.transform = 'scale(1.02)';
+        }}
+        onMouseOut={(e) => {
+          e.currentTarget.style.transform = 'scale(1)';
+        }}>
+        <CardContent sx={{ bgcolor: '#f5f5f5', boxShadow: 3 }}>
+          <Grid container spacing={2}>
+            <Grid item xs={12}>
+              <TableContainer>
+                <Table>
+                  <TableBody>
+                    <TableRow>
+                      <TableCell>Placeholder Name</TableCell>
+                      <TableCell>
+                        <TextField
+                          onChange={(event) => dispatch(setCurrentSelectionField({ placeholderName: event.target.value }))}
+                          variant="standard"
+                          size="small"
+                          disabled={readonly}
+                          value={pl.placeholderName}
+                          sx={{ marginTop: "0px", marginBottom: "2px" }}
+                        />
+                      </TableCell>
+                    </TableRow>
+                    <TableRow>
+                      <TableCell>JSON Path</TableCell>
+                      <TableCell>
+                        <TextField
+                          onChange={(event) => dispatch(setCurrentSelectionField({ jsonPath: event.target.value }))}
+                          variant="standard"
+                          size="small"
+                          disabled={readonly}
+                          value={pl.jsonPath}
+                          sx={{ marginTop: "0px", marginBottom: "2px" }}
+                        />
+                      </TableCell>
+                    </TableRow>
+                  </TableBody>
+                </Table>
+              </TableContainer>
+            </Grid>
+            <Collapse in={showDetails} timeout="auto" unmountOnExit sx={{width: '100%', marginLeft: '4px'}}>
+              <Grid item xs={12}>
+                <TableContainer>
+                  <Table>
+                    <TableBody>
+                      <TableRow>
+                        <TableCell>Data Type</TableCell>
+                        <TableCell>
+                          <TextField
+                            variant="standard"
+                            size="small"
+                            disabled
+                            value={pl.dataType}
+                            sx={{ marginTop: "0px", marginBottom: "2px" }}
+                          />
+                        </TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell>Placeholder Type</TableCell>
+                        <TableCell>
+                          <TextField
+                            variant="standard"
+                            size="small"
+                            disabled
+                            value={pl.placeholderType}
+                            sx={{ marginTop: "0px", marginBottom: "2px" }}
+                          />
+                        </TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell>Format</TableCell>
+                        <TableCell>
+                          <TextField
+                            onChange={(event) => dispatch(setCurrentSelectionField({ format: event.target.value }))}
+                            variant="standard"
+                            size="small"
+                            disabled={readonly}
+                            value={pl.format}
+                            sx={{ marginTop: "0px", marginBottom: "2px" }}
+                          />
+                        </TableCell>
+                      </TableRow>
+                      <TableRow>
+                        <TableCell>To Type</TableCell>
+                        <TableCell>
+                          <TextField
+                            onChange={(event) => dispatch(setCurrentSelectionField({ toType: event.target.value }))}
+                            variant="standard"
+                            size="small"
+                            disabled={readonly}
+                            value={pl.toType}
+                            sx={{ marginTop: "0px", marginBottom: "2px" }}
+                          />
+                        </TableCell>
+                      </TableRow>
+                    </TableBody>
+                  </Table>
+                </TableContainer>
+              </Grid>
+            </Collapse>
+          </Grid>
         </CardContent>
-        <CardActions>
+        <CardActions sx={{ bgcolor: '#e0e0e0', boxShadow: 3 }}>
           <Tooltip title="Paste it in the template">
             <IconButton
               sx={{ verticalAlign: "bottom", padding: 0 }}
+              size="small"
               onClick={() => handleSubmit(pl.placeholderName, "paste")}
             >
               <ContentPasteGoSharpIcon />
@@ -152,13 +184,22 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
           <Tooltip title="Copy to Clipboard">
             <IconButton
               sx={{ verticalAlign: "bottom", padding: 0 }}
+              size="small"
               onClick={() => handleSubmit(pl.placeholderName, "copy")}
             >
               <ContentCopySharpIcon />
             </IconButton>
           </Tooltip>
+          <Box sx={{ flexGrow: 1 }} />
+          <IconButton
+              sx={{ verticalAlign: "bottom", horizontalAlign: "right", padding: 0 }}
+              size="small"
+              onClick={toggleDetails}
+            >
+              {showDetails ? <ExpandLessIcon /> : <ExpandMoreIcon />}
+          </IconButton>
         </CardActions>
-      </Card>
+    </Card>
     );
   };
 
@@ -175,9 +216,19 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
         />
       </div>
       {filteredPlaceholders.length > 0 ? (
-        filteredPlaceholders.map((pl) => card(pl))
+        filteredPlaceholders.map((pl) => (
+            card(pl)
+        ))
       ) : (
-        <Typography variant="h6" sx={{ opacity: 0.6, position: "relative", top: "35%" }}>
+        <Typography
+          variant="h6"
+          sx={{
+            opacity: 0.6,
+            position: "relative",
+            top: "35%",
+            textAlign: 'center',
+          }}
+        >
           No matching placeholders found.
         </Typography>
       )}
