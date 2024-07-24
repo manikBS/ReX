@@ -56,6 +56,7 @@ export const rexThemeSpec = (host) => {
       MuiIconButton: {
         defaultProps: {
           size: "small",
+          padding: 0
         },
       },
       MuiInputBase: {
