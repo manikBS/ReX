@@ -89,7 +89,7 @@ const CurrentSelectionPlaceHolder: React.FC<IPlaceholderProps> = () => {
                   </TableCell>
                 </TableRow>
                 <TableRow>
-                  <TableCell>JSON Path</TableCell>
+                  <TableCell>Formula</TableCell>
                   <TableCell>
                     <TextField
                       name="jsonPath"

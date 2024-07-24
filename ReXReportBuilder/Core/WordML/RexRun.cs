@@ -57,17 +57,4 @@ public abstract class RexRun : Run
     {
         return string.Join("", run.Elements<Text>().Select(t=>t.Text));
     }
-    
-    private AlternateContent ResolveAlternateConent(AlternateContent alternateContent, ExternalDataContext externalDataContext,
-        ProcessingContext processingContext)
-    {
-        foreach (var textBoxContent in alternateContent.Descendants<TextBoxContent>())
-        {
-            var paragraph = textBoxContent.GetFirstChild<Paragraph>();
-            var newParagraph = RexParagraph.GetRexParaGraph(paragraph, externalDataContext, processingContext, true)[0];
-            textBoxContent.ReplaceChild(newParagraph, paragraph);
-        }
-
-        return alternateContent;
-    }
 }

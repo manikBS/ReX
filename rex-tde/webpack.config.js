@@ -57,6 +57,11 @@ module.exports = async (env, options) => {
             filename: "assets/[name][ext][query]",
           },
         },
+        {
+          test: /\.css$/i,
+          use: ['style-loader', 'css-loader'],
+        },
+        // Other loaders and rules can go here
       ],
     },
     plugins: [

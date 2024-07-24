@@ -46,9 +46,11 @@ public class ReportBuilderController : ControllerBase
     /// </summary>
     /// <param name="officeFile">The office file to use for report generation.</param>
     /// <param name="dataFile">The data file to use for report generation.</param>
+    /// <param name="isPdfConversionRequired">The office file to use for report generation.</param>
+    /// <param name="outputFileName">The data file to use for report generation.</param>
     /// <returns>The generated report.</returns>
     [HttpPost("generate")]
-    public IActionResult GenerateReport(IFormFile officeFile, IFormFile dataFile)
+    public IActionResult GenerateReport(IFormFile officeFile, IFormFile dataFile, bool isPdfConversion, string outputFileName)
     {
         _logger.LogInformation("Generating Report...");
         using var officeDataStream = new MemoryStream();
@@ -67,7 +69,7 @@ public class ReportBuilderController : ControllerBase
         var resultStream = generatedReportStream;
         var contentType = officeFile.ContentType;
 
-        if (Convert.ToBoolean(_configuration["isConversionRequired"]))
+        if (isPdfConversion)
         {
             switch (officeFile.ContentType)
             {
@@ -87,7 +89,7 @@ public class ReportBuilderController : ControllerBase
         return new FileStreamResult(resultStream ?? throw new InvalidOperationException(), contentType)
         {
             //TODO: Make it dynamic in nature
-            FileDownloadName = "example." + GetExtension(contentType)
+            FileDownloadName = outputFileName.Length==0 ? "example" : outputFileName + "." + GetExtension(contentType)
         };
     }
 
