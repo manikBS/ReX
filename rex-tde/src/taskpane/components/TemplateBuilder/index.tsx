@@ -1,4 +1,4 @@
-import { Box, Container, Divider, Grid, InputAdornment, Switch, TextField, Typography } from "@mui/material";
+import { Box, Container, Divider, Grid, IconButton, InputAdornment, Switch, TextField, Typography } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import ConstructionIcon from "@mui/icons-material/Construction";
 import Schema from "../Schema";
@@ -11,6 +11,8 @@ import OfficeInteropManager from "../../utils/officeFunctions";
 import PlaceHolder from "./PlaceHolder";
 import { generateRandomName } from "../../utils/randomUtils";
 import Footer from "./Footer";
+import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
+import ExpandLessIcon from "@mui/icons-material/ExpandLess";
 
 interface ITemplateBuilderProps {}
 
@@ -26,6 +28,7 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
   const [templateName, setTemplateName] = useState(generateRandomName());
   const [schemaDetails, setSchemaDetails] = useState<ISchemaDetails>(null);
   const [showSelectedPlaceholders, setshowSelectedPlaceholders] = useState(false);
+  const [isExpanded, setIsExpanded] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -51,56 +54,98 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
     setTemplateName(event.target.value);
   };
 
+  const showPlaceholders = (event) => {
+    setIsExpanded(false);
+    setshowSelectedPlaceholders(event.target.checked);
+  };
+
+  const handleExpandClick = () => {
+    setIsExpanded(!isExpanded);
+  };
+
   return (
     <>
-      <Container sx={{ background:"white" }}>
-        <div>
-          <Typography variant="caption" gutterBottom>
-            Template Name
-          </Typography>
-        </div>
-        <Grid container spacing={2}>
-          <Grid item xs={10}>
-            <TextField
-              id="template-name"
-              onChange={handleNameChange}
-              InputProps={{
-                startAdornment: (
-                  <InputAdornment position="start">
-                    <ConstructionIcon />
-                  </InputAdornment>
-                ),
-              }}
-              variant="standard"
-              size="small"
-              value={templateName}
-            />
-          </Grid>
-        </Grid>
-        <Divider variant="middle" />
-        <Typography variant="caption" gutterBottom>
-          Schema Binding
-        </Typography>
-        <Schema schemaDetails={schemaDetails} updateSchemaDetails={updateSchemaDetails} />
-        <Divider variant="middle" />
-        <Typography variant="caption" gutterBottom>
-          Schema Tree
-        </Typography>
-        <Box sx={{ height: "45vh", flexGrow: 1, overflowY: "auto", background: "#f3f2f1" }}>
-          <SchemaTree schemaDetails={schemaDetails} />
-        </Box>
-        <Divider variant="middle" />
-        <Typography variant="caption" gutterBottom>
-          Placeholders
-        </Typography>
-        <Switch
-          size="small"
-          onChange={(event) => setshowSelectedPlaceholders(event.target.checked)}
-          checked={showSelectedPlaceholders}
-        />
-        <Box sx={{ height: "28vh", flexGrow: 1, overflowY: "auto", overflowX: "hidden", background: "#f3f2f1" }}>
-          {showSelectedPlaceholders ? <PlaceHolder readonly /> : <CurrentSelectionPlaceHolder />}
-        </Box>
+      <Container sx={{ background: "white", display: 'flex', flexDirection: 'column', overflow: "hidden" }}>
+        {!isExpanded && (
+          <>
+            <div>
+              <Typography variant="caption" gutterBottom>
+                Template Name
+              </Typography>
+            </div>
+            <Grid container spacing={2}>
+              <Grid item xs={10}>
+                <TextField
+                  id="template-name"
+                  onChange={handleNameChange}
+                  InputProps={{
+                    startAdornment: (
+                      <InputAdornment position="start">
+                        <ConstructionIcon />
+                      </InputAdornment>
+                    ),
+                  }}
+                  variant="standard"
+                  size="small"
+                  value={templateName}
+                />
+              </Grid>
+            </Grid>
+            <Divider variant="middle" />
+            <Typography variant="caption" gutterBottom>
+              Schema Binding
+            </Typography>
+            <Schema schemaDetails={schemaDetails} updateSchemaDetails={updateSchemaDetails} />
+            <Divider variant="middle" />
+            <Typography variant="caption" gutterBottom>
+              Schema Tree
+            </Typography>
+            <Box sx={{ height: "46vh", flexGrow: 1, overflowY: "auto", background: "#f3f2f1" }}>
+              <SchemaTree schemaDetails={schemaDetails} />
+            </Box>
+            <Divider variant="middle" />
+            <Grid container alignItems="center" justifyContent="space-between">
+              <Typography variant="caption" gutterBottom>
+                Placeholders
+              </Typography>
+              <Grid item>
+                <Switch
+                  size="small"
+                  onChange={(event) => showPlaceholders(event)}
+                  checked={showSelectedPlaceholders}
+                />
+                <IconButton onClick={() => setIsExpanded(true)}>
+                  <ExpandLessIcon />
+                </IconButton>
+              </Grid>
+            </Grid>
+            <Box sx={{ height: "25vh", flexGrow: 1, overflowY: "auto", overflowX: "hidden", background: "#f3f2f1" }}>
+              {showSelectedPlaceholders ? <PlaceHolder readonly /> : <CurrentSelectionPlaceHolder />}
+            </Box>
+          </>
+        )}
+        {isExpanded && (
+          <Box sx={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100%", background: "white", zIndex: 1000, display: 'flex', flexDirection: 'column' }}>
+            <Grid container alignItems="center" justifyContent="space-between" sx={{ padding: 2 }}>
+              <Typography variant="caption" gutterBottom>
+                Placeholders
+              </Typography>
+              <Grid item>
+                <Switch
+                  size="small"
+                  onChange={(event) => showPlaceholders(event)}
+                  checked={showSelectedPlaceholders}
+                />
+                <IconButton onClick={() => setIsExpanded(false)}>
+                  <ExpandMoreIcon />
+                </IconButton>
+              </Grid>
+            </Grid>
+            <Box sx={{ flexGrow: 1, overflowY: "auto", background: "#f3f2f1" }}>
+              <PlaceHolder readonly />
+            </Box>
+          </Box>
+        )}
         <Footer />
       </Container>
     </>

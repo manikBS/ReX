@@ -191,7 +191,7 @@ const SchemaTree: React.FC<ISchemaTreeProps> = ({ schemaDetails }) => {
           defaultCollapseIcon={<MinusSquare />}
           defaultExpandIcon={<PlusSquare />}
           defaultEndIcon={<CloseSquare />}
-          sx={{ height: "100%", flexGrow: 1, overflowY: "auto" }}
+          sx={{ height: "100%", flexGrow: 1, overflowY: "auto", overflowX: 'hidden' }}
         >
           {false && <StyledTreeItem nodeId="formulas" labelText="Formulas" withAdd handleAdd={()=>handleAddFormula()}>
             {Object.entries(formulas).map(([key, value]) => (

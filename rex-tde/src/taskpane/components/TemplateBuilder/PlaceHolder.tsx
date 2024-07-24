@@ -16,6 +16,7 @@ import {
   TextField,
   Tooltip,
   Typography,
+  useTheme,
 } from "@mui/material";
 import ContentCopySharpIcon from "@mui/icons-material/ContentCopySharp";
 import ContentPasteGoSharpIcon from "@mui/icons-material/ContentPasteGoSharp";
@@ -31,6 +32,7 @@ interface IPlaceholderProps {
 }
 
 const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
+  const theme = useTheme();
   const dispatch = useDispatch();
   const selectedPlaceholders: PlaceholderType[] = useSelector(allPlaceholders);
   const [searchQuery, setSearchQuery] = useState<string>(""); // State for search query
@@ -66,12 +68,14 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
 
   const card = (pl: PlaceholderType) => {
     return (
-      <Card variant="outlined" sx={{ position: 'relative' }} 
+      <Card variant="outlined" sx={{ position: 'relative', borderBottom: '1px solid black' }} 
         onMouseOver={(e) => {
           e.currentTarget.style.transform = 'scale(1.02)';
+          e.currentTarget.style.borderBottom = `2px solid ${theme.palette.primary.main}`;
         }}
         onMouseOut={(e) => {
           e.currentTarget.style.transform = 'scale(1)';
+          e.currentTarget.style.borderBottom = `1px solid black`;
         }}>
         <CardContent sx={{ bgcolor: '#f5f5f5', boxShadow: 3 }}>
           <Grid container spacing={2}>
@@ -88,12 +92,12 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
                           size="small"
                           disabled={readonly}
                           value={pl.placeholderName}
-                          sx={{ marginTop: "0px", marginBottom: "2px" }}
+                          sx={{ marginTop: "0px", marginBottom: "2px", color: readonly ? "black" : "inherit" }}
                         />
                       </TableCell>
                     </TableRow>
                     <TableRow>
-                      <TableCell>JSON Path</TableCell>
+                      <TableCell>Formula</TableCell>
                       <TableCell>
                         <TextField
                           onChange={(event) => dispatch(setCurrentSelectionField({ jsonPath: event.target.value }))}
@@ -171,7 +175,7 @@ const PlaceHolder: React.FC<IPlaceholderProps> = ({ readonly }) => {
             </Collapse>
           </Grid>
         </CardContent>
-        <CardActions sx={{ bgcolor: '#e0e0e0', boxShadow: 3 }}>
+        <CardActions sx={{ bgcolor: '#f5f5f5', boxShadow: 3 }}>
           <Tooltip title="Paste it in the template">
             <IconButton
               sx={{ verticalAlign: "bottom", padding: 0 }}
