@@ -1,4 +1,4 @@
-﻿using ReXReportBuilder.Core.parser.antlr.Tree;
+﻿                         using ReXReportBuilder.Core.parser.antlr.Tree;
 
 namespace ReXReportBuilder.Core.parser.Functions;
 

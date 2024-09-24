@@ -1,15 +1,27 @@
-import { Box, Tabs, Tab, Button, TextField, InputAdornment, Container, Divider, Grid } from "@mui/material";
+import {
+  Box,
+  Button,
+  Container,
+  Divider,
+  Grid,
+  MenuItem,
+  TextField,
+  InputAdornment,
+  Select,
+  ListSubheader,
+  SelectChangeEvent,
+} from "@mui/material";
 import React, { ChangeEventHandler, useRef, useState } from "react";
 import { nanoid } from "@reduxjs/toolkit";
 import ConstructionIcon from "@mui/icons-material/Construction";
 import SettingsSuggestIcon from "@mui/icons-material/SettingsSuggest";
-import StackedBarChartIcon from "@mui/icons-material/StackedBarChart";
-import FileUploadIcon from "@mui/icons-material/FileUpload";
 import CloudDoneIcon from "@mui/icons-material/CloudDone";
+import FileUploadIcon from "@mui/icons-material/FileUpload";
 import SchemaIcon from "@mui/icons-material/Schema";
 import GenerateSchema from "generate-schema";
 import OfficeInteropManager from "../../utils/officeFunctions";
 import { generateRandomName } from "../../utils/randomUtils";
+import { StackedBarChart } from "@mui/icons-material";
 
 interface ISchemaFormProps {
   schemaDetails: {
@@ -20,56 +32,88 @@ interface ISchemaFormProps {
   };
   updateSchemaDetails: (schemaDetails: ISchemaFormProps["schemaDetails"]) => void;
 }
+
 interface IInferFromJsonProps {
   handleFileChange: ChangeEventHandler<HTMLInputElement>;
-  selectedFile;
+  selectedFile: string;
 }
+
 interface IJsonSchemaProps {
   handleFileChange: ChangeEventHandler<HTMLInputElement>;
-  selectedFile;
+  selectedFile: string;
 }
+
 interface IRedashProps {}
+
+const dataSourceOptions = [
+  {
+    category: "File",
+    options: [
+      { value: 0, label: "Infer from JSON", icon: <ConstructionIcon /> },
+      { value: 1, label: "JSON Schema", icon: <SettingsSuggestIcon /> },
+    ],
+  },
+  {
+    category: "API",
+    options: [
+      { value: 2, label: "API (OpenAPI Spec)", icon: <CloudDoneIcon /> },
+    ],
+  },
+  {
+    category: "Database",
+    options: [
+      { value: 3, label: "MongoDB", icon: <img src='./../../../../assets/mongodb.svg' alt="MongoDB" style={{ height: "20px", marginRight: "8px" }} /> },
+      { value: 4, label: "PostgreSQL", icon: <img src='./../../../../assets/postgresql.svg' alt="PostgreSQL" style={{ height: "20px", marginRight: "8px" }} /> },
+    ],
+  },
+  {
+    category: "Business Intelligence",
+    options: [
+      { value: 5, label: "PowerBI", icon: <img src='./../../../../assets/powerbi.svg' alt="PowerBI" style={{ height: "20px", marginRight: "8px" }} /> },
+      { value: 6, label: "Redash", icon: <StackedBarChart /> },
+    ],
+  },
+];
 
 const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDetails }) => {
   const updateMode = schemaDetails ? true : false;
   const [schemaName, setSchemaName] = useState(updateMode ? schemaDetails.schemaName : generateRandomName());
-  const [activeTab, setActiveTab] = useState(updateMode ? schemaDetails.schemaSource.type : 0);
+  const [selectedSchemaType, setSelectedSchemaType] = useState(updateMode ? schemaDetails.schemaSource.type : 0);
   const [schemaTree, setSchemaTree] = useState(updateMode ? schemaDetails.schemaTree : null);
   const [selectedFile, setSelectedFile] = useState(updateMode ? schemaDetails.schemaSource.uri : "");
 
   const createSchema = () => {
     console.log(schemaTree);
-    var schemaId = updateMode ? schemaDetails.schemaId : nanoid();
-    var sd = {
+    const schemaId = updateMode ? schemaDetails.schemaId : nanoid();
+    const sd = {
       schemaId,
       schemaName,
-      schemaSource: { type: activeTab, uri: selectedFile },
+      schemaSource: { type: selectedSchemaType, uri: selectedFile },
       schemaTree,
     };
     OfficeInteropManager().createRexSchemaBinding(sd);
     updateSchemaDetails(sd);
   };
 
-  const handleTabChange = (_event, newValue) => {
-    setActiveTab(newValue);
+  const handleSchemaTypeChange = (event: SelectChangeEvent<number>) => {
+    setSelectedSchemaType(Number(event.target.value));
   };
 
-  const handleNameChange = (event) => {
+  const handleNameChange = (event: React.ChangeEvent<HTMLInputElement>) => {
     setSchemaName(event.target.value);
   };
 
   const handleFileChange: ChangeEventHandler<HTMLInputElement> = (event) => {
-    const file = event.target.files[0];
+    const file = event.target.files?.[0];
     if (!file) return;
 
     const reader = new FileReader();
     reader.onload = (event) => {
       try {
-        const content = JSON.parse(event.target.result + "");
+        const content = JSON.parse(event.target?.result as string);
         setSchemaTree(GenerateSchema.json("root", content));
         setSelectedFile(file.name);
       } catch (error) {
-        // eslint-disable-next-line no-undef
         console.error("Error parsing JSON file:", error);
       }
     };
@@ -99,24 +143,58 @@ const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDet
       </Grid>
       <Divider variant="middle" />
       <Grid container>
-        <Tabs
-          value={activeTab}
-          onChange={handleTabChange}
-          indicatorColor="primary"
-          textColor="primary"
-          scrollButtons="auto"
-          variant="scrollable"
-          sx={{ height: "10px" }}
+        <Select
+          value={selectedSchemaType}
+          onChange={handleSchemaTypeChange}
+          displayEmpty
+          fullWidth
+          variant="outlined"
+          size="small"
+          sx={{
+            borderRadius: 0,
+            padding: "4px",
+            fontSize: "12px",
+            height: "30px", 
+            minHeight: "30px",
+          }}
         >
-          <Tab icon={<ConstructionIcon />} iconPosition="start" label="Infer from JSON"></Tab>
-          <Tab icon={<SettingsSuggestIcon />} iconPosition="start" label="JSON Schema" />
-          <Tab icon={<StackedBarChartIcon />} iconPosition="start" label="Redash" />
-        </Tabs>
+          {dataSourceOptions.map((group) => (
+            <>
+              <ListSubheader
+                key={group.category}
+                sx={{
+                  fontSize: "10px", 
+                  padding: "2px 8px", 
+                  lineHeight: "1", 
+                  backgroundColor: "transparent", 
+                }}
+              >
+                {group.category}
+              </ListSubheader>
+              {group.options.map((option) => (
+                <MenuItem
+                  key={option.value}
+                  value={option.value}
+                  sx={{
+                    padding: "4px 8px", 
+                    fontSize: "12px", 
+                    minHeight: "30px", 
+                  }}
+                >
+                  {option.icon}
+                  {option.label}
+                </MenuItem>
+              ))}
+            </>
+          ))}
+        </Select>
       </Grid>
+
       <Grid container>
-        {activeTab === 0 && <InferFromJson handleFileChange={handleFileChange} selectedFile={selectedFile} />}
-        {activeTab === 1 && <JsonSchema handleFileChange={handleFileChange} selectedFile={selectedFile} />}
-        {activeTab === 2 && <RedashSchema />}
+        {selectedSchemaType === 0 && <InferFromJson handleFileChange={handleFileChange} selectedFile={selectedFile} />}
+        {selectedSchemaType === 1 && <JsonSchema handleFileChange={handleFileChange} selectedFile={selectedFile} />}
+        {selectedSchemaType === 6 && <RedashSchema />}
+        {/* Add handling for the other schema types as necessary */}
       </Grid>
       <Divider variant="middle" />
 
@@ -127,17 +205,17 @@ const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDet
   );
 };
 
-const InferFromJson: React.FC<IInferFromJsonProps> = (props) => {
-  const fileInputRef = useRef(null);
+const InferFromJson: React.FC<IInferFromJsonProps> = ({ handleFileChange, selectedFile }) => {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const handleTextFieldClick = () => {
-    fileInputRef.current.click(); // Manually trigger the file selection dialog
+    fileInputRef.current?.click(); // Manually trigger the file selection dialog
   };
   return (
     <Box mt={2}>
-      <input ref={fileInputRef} type="file" onChange={props.handleFileChange} style={{ display: "none" }} />
+      <input ref={fileInputRef} type="file" onChange={handleFileChange} style={{ display: "none" }} />
       <TextField
         label="Upload JSON File"
-        value={props.selectedFile ? props.selectedFile : ""}
+        value={selectedFile ? selectedFile : ""}
         onClick={handleTextFieldClick}
         InputProps={{
           readOnly: true,
@@ -154,17 +232,17 @@ const InferFromJson: React.FC<IInferFromJsonProps> = (props) => {
   );
 };
 
-const JsonSchema: React.FC<IJsonSchemaProps> = (props) => {
-  const fileInputRef = useRef(null);
+const JsonSchema: React.FC<IJsonSchemaProps> = ({ handleFileChange, selectedFile }) => {
+  const fileInputRef = useRef<HTMLInputElement | null>(null);
   const handleTextFieldClick = () => {
-    fileInputRef.current.click(); // Manually trigger the file selection dialog
+    fileInputRef.current?.click(); // Manually trigger the file selection dialog
   };
   return (
     <Box mt={2}>
-      <input ref={fileInputRef} type="file" onChange={props.handleFileChange} style={{ display: "none" }} />
+      <input ref={fileInputRef} type="file" onChange={handleFileChange} style={{ display: "none" }} />
       <TextField
         label="Upload JSON Schema File"
-        value={props.selectedFile ? props.selectedFile : ""}
+        value={selectedFile ? selectedFile : ""}
         onClick={handleTextFieldClick}
         InputProps={{
           readOnly: true,
@@ -187,7 +265,6 @@ const RedashSchema: React.FC<IRedashProps> = () => {
       <TextField
         label="Add Redash URL"
         InputProps={{
-          readOnly: true,
           startAdornment: (
             <InputAdornment position="start">
               <CloudDoneIcon />
