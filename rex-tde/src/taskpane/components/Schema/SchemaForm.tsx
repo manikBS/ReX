@@ -21,7 +21,6 @@ import SchemaIcon from "@mui/icons-material/Schema";
 import GenerateSchema from "generate-schema";
 import OfficeInteropManager from "../../utils/officeFunctions";
 import { generateRandomName } from "../../utils/randomUtils";
-import { StackedBarChart } from "@mui/icons-material";
 
 interface ISchemaFormProps {
   schemaDetails: {
@@ -62,15 +61,15 @@ const dataSourceOptions = [
   {
     category: "Database",
     options: [
-      { value: 3, label: "MongoDB", icon: <img src='./../../../../assets/mongodb.svg' alt="MongoDB" style={{ height: "20px", marginRight: "8px" }} /> },
-      { value: 4, label: "PostgreSQL", icon: <img src='./../../../../assets/postgresql.svg' alt="PostgreSQL" style={{ height: "20px", marginRight: "8px" }} /> },
+      { value: 3, label: "MongoDB", icon: <img src={MongoDBLogo} alt="MongoDB" style={{ height: "20px", marginRight: "8px" }} /> },
+      { value: 4, label: "PostgreSQL", icon: <img src={PostgresLogo} alt="PostgreSQL" style={{ height: "20px", marginRight: "8px" }} /> },
     ],
   },
   {
     category: "Business Intelligence",
     options: [
-      { value: 5, label: "PowerBI", icon: <img src='./../../../../assets/powerbi.svg' alt="PowerBI" style={{ height: "20px", marginRight: "8px" }} /> },
-      { value: 6, label: "Redash", icon: <StackedBarChart /> },
+      { value: 5, label: "PowerBI", icon: <img src={PowerBILogo} alt="PowerBI" style={{ height: "20px", marginRight: "8px" }} /> },
+      { value: 6, label: "Redash", icon: <img src={RedashLogo} alt="Redash" style={{ height: "20px", marginRight: "8px" }} /> },
     ],
   },
 ];
@@ -153,40 +152,115 @@ const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDet
           sx={{
             borderRadius: 0,
             padding: "4px",
-            fontSize: "12px",
-            height: "30px", 
+            fontSize: "12px", // Smaller font size
+            height: "30px", // Adjust the height for compact size
             minHeight: "30px",
           }}
         >
-          {dataSourceOptions.map((group) => (
-            <>
-              <ListSubheader
-                key={group.category}
-                sx={{
-                  fontSize: "10px", 
-                  padding: "2px 8px", 
-                  lineHeight: "1", 
-                  backgroundColor: "transparent", 
-                }}
-              >
-                {group.category}
-              </ListSubheader>
-              {group.options.map((option) => (
-                <MenuItem
-                  key={option.value}
-                  value={option.value}
-                  sx={{
-                    padding: "4px 8px", 
-                    fontSize: "12px", 
-                    minHeight: "30px", 
-                  }}
-                >
-                  {option.icon}
-                  {option.label}
-                </MenuItem>
-              ))}
-            </>
-          ))}
+          <ListSubheader sx={{
+      fontSize: "10px", 
+      padding: "2px 8px",  
+      lineHeight: "1", 
+      backgroundColor: "transparent",  
+    }}>File</ListSubheader>
+          <MenuItem
+            value={0}
+            sx={{
+              padding: "4px 8px", // Less padding
+              fontSize: "12px",
+              minHeight: "30px", // Compact height
+            }}
+          >
+            <ConstructionIcon style={{ marginRight: "8px" }} />
+            Infer from JSON
+          </MenuItem>
+          <MenuItem
+            value={1}
+            sx={{
+              padding: "4px 8px",
+              fontSize: "12px",
+              minHeight: "30px",
+            }}
+          >
+            <SettingsSuggestIcon style={{ marginRight: "8px" }} />
+            JSON Schema
+          </MenuItem>
+
+          <ListSubheader sx={{
+      fontSize: "10px", 
+      padding: "2px 8px",  
+      lineHeight: "1", 
+      backgroundColor: "transparent",  
+    }}>API</ListSubheader>
+          <MenuItem
+            value={2}
+            sx={{
+              padding: "4px 8px",
+              fontSize: "12px",
+              minHeight: "30px",
+            }}
+          >
+            <CloudDoneIcon style={{ marginRight: "8px" }} />
+            API (OpenAPI Spec)
+          </MenuItem>
+
+          <ListSubheader sx={{
+      fontSize: "10px", 
+      padding: "2px 8px",  
+      lineHeight: "1", 
+      backgroundColor: "transparent",  
+    }}>Database</ListSubheader>
+          <MenuItem
+            value={3}
+            sx={{
+              padding: "4px 8px",
+              fontSize: "12px",
+              minHeight: "30px",
+            }}
+          >
+            <img src='./../../../../assets/mongodb.svg' alt="MongoDB" style={{ height: "20px", marginRight: "8px" }} />
+            MongoDB
+          </MenuItem>
+          <MenuItem
+            value={4}
+            sx={{
+              padding: "4px 8px",
+              fontSize: "12px",
+              minHeight: "30px",
+            }}
+          >
+            <img src='./../../../../assets/postgresql.svg' alt="Postgres" style={{ height: "20px", marginRight: "8px" }} />
+            PostgreSQL
+          </MenuItem>
+
+          <ListSubheader sx={{
+      fontSize: "10px", 
+      padding: "2px 8px",  
+      lineHeight: "1", 
+      backgroundColor: "transparent",  
+    }}>Business Intelligence</ListSubheader>
+          <MenuItem
+            value={5}
+            sx={{
+              padding: "4px 8px",
+              fontSize: "12px",
+              minHeight: "30px",
+            }}
+          >
+            <img src='./../../../../assets/powerbi.svg' alt="PowerBI" style={{ height: "20px", marginRight: "8px" }} />
+            PowerBI
+          </MenuItem>
+          <MenuItem
+            value={6}
+            sx={{
+              padding: "4px 8px",
+              fontSize: "12px",
+              minHeight: "30px",
+            }}
+          >
+            <img src='./../../../../assets/powerbi.svg' alt="Redash" style={{ height: "20px", marginRight: "8px" }} />
+            Redash
+          </MenuItem>
         </Select>
       </Grid>
 
