@@ -21,6 +21,7 @@ import SchemaIcon from "@mui/icons-material/Schema";
 import GenerateSchema from "generate-schema";
 import OfficeInteropManager from "../../utils/officeFunctions";
 import { generateRandomName } from "../../utils/randomUtils";
+import { StackedBarChart } from "@mui/icons-material";
 
 interface ISchemaFormProps {
   schemaDetails: {
@@ -43,36 +44,6 @@ interface IJsonSchemaProps {
 }
 
 interface IRedashProps {}
-
-const dataSourceOptions = [
-  {
-    category: "File",
-    options: [
-      { value: 0, label: "Infer from JSON", icon: <ConstructionIcon /> },
-      { value: 1, label: "JSON Schema", icon: <SettingsSuggestIcon /> },
-    ],
-  },
-  {
-    category: "API",
-    options: [
-      { value: 2, label: "API (OpenAPI Spec)", icon: <CloudDoneIcon /> },
-    ],
-  },
-  {
-    category: "Database",
-    options: [
-      { value: 3, label: "MongoDB", icon: <img src={MongoDBLogo} alt="MongoDB" style={{ height: "20px", marginRight: "8px" }} /> },
-      { value: 4, label: "PostgreSQL", icon: <img src={PostgresLogo} alt="PostgreSQL" style={{ height: "20px", marginRight: "8px" }} /> },
-    ],
-  },
-  {
-    category: "Business Intelligence",
-    options: [
-      { value: 5, label: "PowerBI", icon: <img src={PowerBILogo} alt="PowerBI" style={{ height: "20px", marginRight: "8px" }} /> },
-      { value: 6, label: "Redash", icon: <img src={RedashLogo} alt="Redash" style={{ height: "20px", marginRight: "8px" }} /> },
-    ],
-  },
-];
 
 const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDetails }) => {
   const updateMode = schemaDetails ? true : false;
@@ -258,7 +229,7 @@ const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDet
               minHeight: "30px",
             }}
           >
-            <img src='./../../../../assets/powerbi.svg' alt="Redash" style={{ height: "20px", marginRight: "8px" }} />
+            <StackedBarChart style={{ marginRight: "8px" }} />
             Redash
           </MenuItem>
         </Select>
