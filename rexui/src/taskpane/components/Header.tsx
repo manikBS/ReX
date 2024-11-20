@@ -1,106 +1,116 @@
-/* eslint-disable no-undef */
-import * as React from "react";
-import { AppBar, Toolbar, Typography, Button, MenuItem, Menu, IconButton } from "@mui/material";
-import AccountCircleIcon from '@mui/icons-material/AccountCircle';
-import { Link } from 'react-router-dom';
-import { useDispatch } from "react-redux";
-import { useAuth0 } from "@auth0/auth0-react";
+import React from 'react';
+import { AppBar, Toolbar, Typography, Button, Box } from '@mui/material';
+import { Link, useLocation } from 'react-router-dom';
+import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react';
 
-export interface HeaderProps {}
-
-const pages= [
-    {
-        title: "Templates",
-        href: "/"
-    },{
-        title: "Template Builder",
-        href: "/builder"
-    },
-];
-
-const Header: React.FC<HeaderProps> = () => {
-  const dipatch = useDispatch();
-    const { loginWithRedirect, logout, isAuthenticated, user } = useAuth0();
-    const [anchorEl, setAnchorEl] = React.useState(null);
-
-    const handleClick = (event) => {
-        setAnchorEl(event.currentTarget);
-    };
-
-    const handleClose = () => {
-        setAnchorEl(null);
-    };
-
-    const handleSettings = () => {
-        // Add logic for handling settings button click
-        handleClose();
-    };
-
-    const handleProfile = () => {
-        // Add logic for handling profile button click
-        handleClose();
-    };
+const Header: React.FC = () => {
+  const location = useLocation();
 
   return (
-    <div>
-      <AppBar position="static">
-        <Toolbar>
-          <img src={require("./../../../assets/logo-64.png")} alt="Logo" style={{ height: 30, marginRight: 16 }} />
-          <Typography variant="h6" component="div" sx={{ flexGrow: 1, maxWidth: "fit-content" }}>
-            ReX
-          </Typography>
-          {pages.map(page => (
-            <Button key={page.title} 
-                    component={Link}
-                    to={page.href} 
-                    sx={{ my: 2, color: "white", display: "block" }}>
-              {page.title}
-            </Button>
-          ))}
-            <IconButton
-                size="large"
-                edge="end"
-                color="inherit"
-                aria-label="account of current user"
-                aria-controls="menu-appbar"
-                aria-haspopup="true"
-                onClick={handleClick}
-                sx={{ ml: 2 }}
-            >
-                {user && user.picture ? (
-                    <img src={user.picture} alt="Profile" style={{ borderRadius: '50%', width: '32px', height: '32px' }} />
-                ) : (
-                    <AccountCircleIcon />
-                )}
-            </IconButton>
-            <Menu
-                id="menu-appbar"
-                anchorEl={anchorEl}
-                anchorOrigin={{
-                    vertical: 'top',
-                    horizontal: 'right',
+    <>
+      {location.pathname !== '/tde' && (
+        <AppBar 
+          position="sticky" 
+          sx={{ 
+            backgroundColor: '#fff', 
+            boxShadow: 3, // adds elevation for a futuristic look
+            color: '#333', // dark text color for contrast
+            borderBottom: '1px solid #ddd', // subtle border for separation
+          }}
+        >
+          <Toolbar>
+            {/* Logo and Navigation Links */}
+            <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, gap: 3 }}>
+              <Typography
+                variant="h6"
+                component={Link}
+                to="/home"
+                sx={{
+                  textDecoration: 'none',
+                  color: '#333', // dark text for logo
+                  fontWeight: 'bold',
+                  fontSize: '1.5rem', // modern font size
+                  letterSpacing: '1px',
+                  '&:hover': {
+                    color: '#007BFF', // hover color
+                  },
                 }}
-                keepMounted
-                transformOrigin={{
-                    vertical: 'top',
-                    horizontal: 'right',
+              >
+                ReX
+              </Typography>
+              <Button 
+                color="inherit" 
+                component={Link} 
+                to="/home" 
+                sx={{
+                  fontSize: '1rem', 
+                  '&:hover': {
+                    color: '#007BFF', // hover effect
+                    backgroundColor: 'rgba(0,123,255,0.1)', // soft hover background
+                  },
                 }}
-                open={Boolean(anchorEl)}
-                onClose={handleClose}
-            >
-                {isAuthenticated ? (
-                    <>
-                        <MenuItem onClick={handleProfile}>Profile</MenuItem>
-                        <MenuItem onClick={handleSettings}>Settings</MenuItem>
-                        <MenuItem onClick={() => logout()}>Logout</MenuItem>
-                    </>
-                ) : (
-                    <MenuItem onClick={() => loginWithRedirect()}>Login</MenuItem>
-                )}
-            </Menu>  
-        </Toolbar>
-      </AppBar>
-    </div>
+              >
+                Home
+              </Button>
+              <Button 
+                color="inherit" 
+                component={Link} 
+                to="/dashboard" 
+                sx={{
+                  fontSize: '1rem',
+                  '&:hover': {
+                    color: '#007BFF',
+                    backgroundColor: 'rgba(0,123,255,0.1)',
+                  },
+                }}
+              >
+                Dashboard
+              </Button>
+            </Box>
+
+            {/* Authentication Buttons */}
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <SignedOut>
+                <SignInButton mode="modal">
+                  <Button 
+                    color="inherit" 
+                    variant="outlined" 
+                    sx={{
+                      color: '#007BFF',
+                      borderColor: '#007BFF',
+                      '&:hover': {
+                        backgroundColor: '#007BFF',
+                        color: '#fff',
+                      },
+                    }}
+                  >
+                    Sign In
+                  </Button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <Button 
+                    color="inherit" 
+                    variant="contained" 
+                    sx={{
+                      backgroundColor: '#007BFF', 
+                      color: '#fff',
+                      '&:hover': {
+                        backgroundColor: '#0056b3',
+                      },
+                    }}
+                  >
+                    Sign Up
+                  </Button>
+                </SignUpButton>
+              </SignedOut>
+              <SignedIn>
+                <UserButton afterSignOutUrl="/home" />
+              </SignedIn>
+            </Box>
+          </Toolbar>
+        </AppBar>
+      )}
+    </>
   );
 };
 

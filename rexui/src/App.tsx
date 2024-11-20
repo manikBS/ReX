@@ -1,10 +1,14 @@
 import React, { useState, useEffect } from "react";
 import { ThemeProvider, createTheme } from "@mui/material";
-import { HashRouter, Route, Routes } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
 import { rexThemeSpec } from "./rexTheme.js";
 import Progress from "./taskpane/components/Progress.js";
 import TemplateBuilder from "./taskpane/components/TemplateBuilder/index.js";
 import logo from "./assets/logo-16.png";
+import Header from "./taskpane/components/Header.js";
+import { RedirectToSignIn, SignedIn, SignedOut } from "@clerk/clerk-react";
+import { Dashboard } from "@mui/icons-material";
+import Home from "./Home.js";
 
 export interface AppProps {
   title: string;
@@ -36,12 +40,39 @@ const App: React.FC<AppProps> = (props) => {
   return (
     <div className="ms-welcome">
       <ThemeProvider theme={theme}>
-        <HashRouter>
+        <BrowserRouter>
+          <Header />
           <Routes>
-            <Route path="/" element={<TemplateBuilder />} />
-            <Route path="/builder" element={<TemplateBuilder />} />
+            <Route path="/home" element={<Home />} />
+            <Route
+              path="/dashboard"
+              element={
+                <>
+                  <SignedIn>
+                    <Dashboard />
+                  </SignedIn>
+                  <SignedOut>
+                    <RedirectToSignIn />
+                  </SignedOut>
+                </>
+              }
+            />
+            <Route
+              path="/tde"
+              element={
+                <>
+                  <SignedIn>
+                    <TemplateBuilder />
+                  </SignedIn>
+                  <SignedOut>
+                    <RedirectToSignIn />
+                  </SignedOut>
+                </>
+              }
+            />
+            <Route path="/" element={<Navigate to="/home" replace />} />
           </Routes>
-        </HashRouter>
+        </BrowserRouter>
       </ThemeProvider>
     </div>
   );

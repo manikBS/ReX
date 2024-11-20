@@ -36,7 +36,9 @@
     "redux": "^4.2.1",
     "regenerator-runtime": "^0.13.7",
     "underscore": "^1.13.6",
-    "fuse.js": "^7.0.0"
+    "fuse.js": "^7.0.0",
+    "@clerk/clerk-react": "^5.16.0",
+    "@mui/x-data-grid": "^7.22.2"
   },
   "devDependencies": {
     "@eslint/js": "^9.13.0",
@@ -69,6 +71,7 @@
     "style-loader": "^4.0.0",
     "ts-loader": "^9.4.1",
     "vite-plugin-eslint": "^1.8.1",
-    "vite-plugin-office-addin": "^2.0.0"
+    "vite-plugin-office-addin": "^2.0.0",
+    "vite-plugin-static-copy": "^2.1.0"
   }
 }
