@@ -7,8 +7,8 @@ import TemplateBuilder from "./taskpane/components/TemplateBuilder/index.js";
 import logo from "./assets/logo-16.png";
 import Header from "./taskpane/components/Header.js";
 import { RedirectToSignIn, SignedIn, SignedOut } from "@clerk/clerk-react";
-import { Dashboard } from "@mui/icons-material";
 import Home from "./Home.js";
+import Dashboard from "./Dashboard.js";
 
 export interface AppProps {
   title: string;
