@@ -12,35 +12,19 @@ public class RexExecutionMetricRepository
         _context = context;
     }
 
-    // Create
-    public void CreateReportMetric(RexTemplateExecutionMetric reportMetric)
+    public void CreateExecutionMetric(RexTemplateExecutionMetric executionMetric)
     {
-        _context.RexTemplateExecutionMetric.Add(reportMetric);
+        executionMetric.Id = Guid.NewGuid();  // Manually generate GUID for the execution metric
+        _context.RexTemplateExecutionMetric.Add(executionMetric);
         _context.SaveChanges();
     }
 
-    // Read
-    public RexTemplateExecutionMetric GetReportMetric(int id)
+    public RexTemplateExecutionMetric? GetExecutionMetric(Guid id)
     {
-        return _context.RexTemplateExecutionMetric.FirstOrDefault(rm => rm.Id == id);
+        return _context.RexTemplateExecutionMetric.FirstOrDefault(em => em.Id == id);
     }
 
-    // Update
-    public void UpdateReportMetric(RexTemplateExecutionMetric executionMetric)
-    {
-        var existingReportMetric = _context.RexTemplateExecutionMetric.Find(executionMetric.Id);
-        if (existingReportMetric != null)
-        {
-            existingReportMetric.ReportTemplateId = executionMetric.ReportTemplateId;
-            existingReportMetric.ExecutionTime = executionMetric.ExecutionTime;
-            existingReportMetric.ExecutionDate = executionMetric.ExecutionDate;
-
-            _context.SaveChanges();
-        }
-    }
-
-    // Delete
-    public void DeleteReportMetric(int id)
+    public void DeleteReportMetric(Guid id)
     {
         var reportMetric = _context.RexTemplateExecutionMetric.Find(id);
         if (reportMetric != null)

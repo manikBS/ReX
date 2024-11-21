@@ -1,4 +1,5 @@
-﻿using Microsoft.AspNetCore.Mvc;
+﻿using Microsoft.AspNetCore.Authorization;
+using Microsoft.AspNetCore.Mvc;
 using ReXReportBuilder.Converter;
 using ReXReportBuilder.Core;
 using ReXReportBuilder.Model;
@@ -35,6 +36,7 @@ public class ReportBuilderController : ControllerBase
     /// </summary>
     /// <returns>Information about the controller.</returns>
     [HttpGet("whoami")]
+    [Authorize]
     public string WhoAmI()
     {
         _logger.LogInformation("[ReportBuilderController] I am ReX!!!");
