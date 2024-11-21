@@ -17,10 +17,4 @@ public class RexTemplateExecutionMetric
 
     public byte[] GeneratedReport { get; set; } 
 
-
-    // ToString() method
-    public override string ToString()
-    {
-        return $"ReportMetric{{Id={Id}, ReportTemplateId={ReportTemplateId}, ExecutionTime={ExecutionTime}, ExecutionDate={ExecutionDate}}}";
-    }
 }

@@ -9,7 +9,6 @@ namespace ReXReportBuilder.Controllers
 {
     [Route("api/[controller]")]
     [ApiController]
-    [Authorize]  
     public class ReportTemplatesController : ControllerBase
     {
         private readonly RexReportTemplateRepository _repository;
@@ -22,7 +21,7 @@ namespace ReXReportBuilder.Controllers
         [HttpGet("{id}")]
         public IActionResult Get(Guid id)  // id is now a Guid
         {
-            var userName = User?.Identity?.Name;
+            var userName = AuthUtility.GetUserIdFromIdentity(User);
 
             if (userName == null)
             {
@@ -45,13 +44,15 @@ namespace ReXReportBuilder.Controllers
             if (reportTemplate == null)
                 return BadRequest("Invalid report template.");
 
-            var userName = User?.Identity?.Name;
+            var userName = AuthUtility.GetUserIdFromIdentity(User);
+
             if (userName == null)
             {
                 return Unauthorized("User not authenticated.");
             }
+
             reportTemplate.CreatedBy = userName;
-            reportTemplate.CreatedOn = DateTime.Now;
+            reportTemplate.CreatedOn = DateTime.Now.ToUniversalTime();
             
             _repository.CreateReportTemplate(reportTemplate);
             return CreatedAtAction(nameof(Get), new { id = reportTemplate.Id }, reportTemplate);
@@ -60,10 +61,7 @@ namespace ReXReportBuilder.Controllers
         [HttpPut("{id}")]
         public IActionResult Put(Guid id, [FromBody] RexReportTemplate reportTemplate)
         {
-            if (id != reportTemplate.Id)
-                return BadRequest("Report template ID mismatch."); 
-
-            var userName = User?.Identity?.Name;
+            var userName = AuthUtility.GetUserIdFromIdentity(User);
 
             if (userName == null)
             {
@@ -78,7 +76,9 @@ namespace ReXReportBuilder.Controllers
                 return Forbid(); 
 
             reportTemplate.CreatedBy = existingTemplate.CreatedBy;  
-            reportTemplate.CreatedOn = existingTemplate.CreatedOn;
+            reportTemplate.CreatedOn = existingTemplate.CreatedOn.ToUniversalTime();
+            reportTemplate.LastModifiedOn = existingTemplate.LastModifiedOn.ToUniversalTime();
+
             _repository.UpdateReportTemplate(reportTemplate);
 
             return NoContent(); 
@@ -87,7 +87,7 @@ namespace ReXReportBuilder.Controllers
         [HttpDelete("{id}")]
         public IActionResult Delete(Guid id)  
         {
-            var userName = User?.Identity?.Name;
+            var userName = AuthUtility.GetUserIdFromIdentity(User);
 
             if (userName == null)
             {
@@ -108,7 +108,7 @@ namespace ReXReportBuilder.Controllers
         [HttpGet]
         public IActionResult GetAll()
         {
-            var userName = User?.Identity?.Name;
+            var userName = AuthUtility.GetUserIdFromIdentity(User);
 
             if (userName == null)
             {

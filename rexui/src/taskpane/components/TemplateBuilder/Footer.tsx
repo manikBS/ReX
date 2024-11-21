@@ -1,7 +1,8 @@
-import { IconButton, TextField, InputAdornment, Toolbar, Dialog, DialogTitle, DialogContent, DialogActions, Button, Tooltip, Switch, FormControlLabel } from "@mui/material";
-import React, { ChangeEvent, ChangeEventHandler, useRef, useState } from "react";
+import { IconButton, TextField, InputAdornment, Toolbar, Tooltip } from "@mui/material";
+import React, { ChangeEventHandler, useRef, useState } from "react";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
 import PlayArrowTwoToneIcon from "@mui/icons-material/PlayArrowTwoTone";
+import ReportRunModal from "../../../ReportRunModal";
 
 interface IFooterProps {}
 
@@ -105,51 +106,11 @@ const Footer: React.FC<IFooterProps> = () => {
             </IconButton>
           </Tooltip>
         </Toolbar>
-        <Dialog open={isRunDialogOpen} onClose={() => setIsRunDialogOpen(false)}>
-        <DialogTitle>Run Report</DialogTitle>
-        <DialogContent>
-          <input ref={dataFileInputRef} type="file" onChange={handleDataFileChange} style={{ display: "none" }} />
-          <TextField
-            hiddenLabel
-            placeholder="Select Data File"
-            value={currentDataFile ? currentDataFile.name : ""}
-            onClick={() => handleTextFieldClick(dataFileInputRef)}
-            InputProps={{
-              readOnly: true,
-              startAdornment: (
-                <InputAdornment position="start">
-                  <FileUploadIcon />
-                </InputAdornment>
-              ),
-            }}
-            variant="standard"
-            size="small"
-          />
-          <FormControlLabel
-            control={
-              <Switch
-                checked={isPdfConversion}
-                onChange={(e) => setIsPdfConversion(e.target.checked)}
-                color="primary"
-                inputProps={{ 'aria-label': 'pdf conversion switch' }}
-                size="small"
-              />
-            }
-            label="Is PDF Conversion Req."
-          />
-          <TextField
-            label="Output File Name"
-            value={outputFileName}
-            onChange={(e: ChangeEvent<HTMLInputElement>) => setOutputFileName(e.target.value)}
-            variant="standard"
-            fullWidth
-            size="small"
-          />
-        </DialogContent>
-        <DialogActions>
-          <Button onClick={handleRunAction}>Run</Button>
-        </DialogActions>
-      </Dialog>
+        <ReportRunModal
+          open={isRunDialogOpen}
+          onClose={() => setIsRunDialogOpen(false)}
+          officeFile={currentOfficeFile}
+        />
     </>
   );
 };

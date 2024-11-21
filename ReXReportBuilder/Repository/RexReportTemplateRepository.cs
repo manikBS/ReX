@@ -14,8 +14,8 @@ public class RexReportTemplateRepository
 
     public void CreateReportTemplate(RexReportTemplate reportTemplate)
     {
-        reportTemplate.LastModifiedOn = DateTime.Now;
-        reportTemplate.CreatedOn = DateTime.Now;
+        reportTemplate.LastModifiedOn = DateTime.Now.ToUniversalTime();
+        reportTemplate.CreatedOn = DateTime.Now.ToUniversalTime();
         _context.RexReportTemplate.Add(reportTemplate);
         _context.SaveChanges();
     }

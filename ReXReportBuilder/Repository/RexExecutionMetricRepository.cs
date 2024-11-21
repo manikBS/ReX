@@ -24,7 +24,7 @@ public class RexExecutionMetricRepository
         return _context.RexTemplateExecutionMetric.FirstOrDefault(em => em.Id == id);
     }
 
-    public void DeleteReportMetric(Guid id)
+    public void DeleteExecutionMetric(Guid id)
     {
         var reportMetric = _context.RexTemplateExecutionMetric.Find(id);
         if (reportMetric != null)

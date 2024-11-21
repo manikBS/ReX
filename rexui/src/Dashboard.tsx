@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import {
   Box,
   Button,
@@ -7,45 +7,60 @@ import {
   Collapse,
   Alert,
   Tooltip,
-  IconButton,
+  IconButton
 } from '@mui/material';
 import { DataGrid, GridActionsCellItem } from '@mui/x-data-grid';
-import { useUser } from '@clerk/clerk-react';
+import { useAuth, useUser } from '@clerk/clerk-react';
 import ContentCopyIcon from '@mui/icons-material/ContentCopy';
 import DeleteIcon from '@mui/icons-material/Delete';
 import DownloadIcon from '@mui/icons-material/Download';
 import EditIcon from '@mui/icons-material/Edit';
 import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
+import ReportTemplateModal from './ReportTemplateModal';
+import ReportRunModal from './ReportRunModal';
 
 const Dashboard: React.FC = () => {
   const { user } = useUser();
   const [reportTemplates, setReportTemplates] = useState<any[]>([]);
+  const [selectedReportTemplate, setSelectedReportTemplate] = useState<string | null>(null);
   const [reportExecutions, setReportExecutions] = useState<any[]>([]);
   const [loading, setLoading] = useState(false);
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [alertType, setAlertType] = useState<'success' | 'error'>('success');
   const [helpOpen, setHelpOpen] = useState(false);
+  const [openCreateModal, setOpenCreateModal] = useState(false);
+  const [openEditModal, setOpenEditModal] = useState(false);
+  const [openRunModal, setOpenRunModal] = useState(false);
+  const { getToken } = useAuth();
+
 
   // Dummy Data for Demonstration
   useEffect(() => {
-    // Report Templates
-    setReportTemplates([
-      {
-        id: '1',
-        name: 'Monthly Sales Report',
-        createdBy: user?.fullName || 'Anonymous',
-        createdOn: '2024-11-15',
-        type: 'xlsx',
-      },
-      {
-        id: '2',
-        name: 'Employee Performance Review',
-        createdBy: user?.fullName || 'Anonymous',
-        createdOn: '2024-11-10',
-        type: 'ppt',
-      },
-    ]);
+    const fetchReportTemplates = async () => {
+      try {
+        const response = await fetch('https://localhost:7069/api/ReportTemplates', {
+          method: 'GET',
+          headers: {
+            'accept': '*/*',
+            'Authorization': `Bearer ${await getToken({template: "default"})}` 
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch report templates');
+        }
+
+        const templates = await response.json();
+        setReportTemplates(templates); // Store templates in the state
+      } catch (error) {
+        setError(error.message); // Handle error
+      } finally {
+        setLoading(false); // Stop loading
+      }
+    };
+
+    fetchReportTemplates();   
 
     // Report Executions
     setReportExecutions([
@@ -78,6 +93,8 @@ const Dashboard: React.FC = () => {
   };
 
   const handleRunTemplate = (id: string) => {
+    setSelectedReportTemplate(id);
+    setOpenRunModal(true);
     handleActionFeedback(`Running template ID: ${id}`, 'success');
   };
 
@@ -90,6 +107,8 @@ const Dashboard: React.FC = () => {
   };
 
   const handleEditTemplate = (id: string) => {
+    setSelectedReportTemplate(id);
+    setOpenEditModal(true);
     handleActionFeedback(`Editing template ID: ${id}`, 'success');
   };
 
@@ -151,7 +170,6 @@ const Dashboard: React.FC = () => {
     },
   ];
 
-
   const handleDownloadReport = (id: string) => {
     handleActionFeedback(`Downloading report for Execution ID: ${id}`, 'success');
   };
@@ -173,18 +191,18 @@ const Dashboard: React.FC = () => {
       flex: 2,
       getActions: (params: any) => [
         <Tooltip title="Download Logs">
-            <GridActionsCellItem
-                icon={<DownloadIcon />}
-                label="Download Logs"
-                onClick={() => handleDownloadLogs(params.row.executionId)}
-            />
+          <GridActionsCellItem
+            icon={<DownloadIcon />}
+            label="Download Logs"
+            onClick={() => handleDownloadLogs(params.row.executionId)}
+          />
         </Tooltip>,
         <Tooltip title="Download Generated Report">
-            <GridActionsCellItem
+          <GridActionsCellItem
             icon={<DownloadIcon />}
             label="Download Report"
             onClick={() => handleDownloadReport(params.row.executionId)}
-            />
+          />
         </Tooltip>,
       ],
     },
@@ -237,7 +255,16 @@ const Dashboard: React.FC = () => {
         </Alert>
       )}
 
-      {/* Report Templates Table */}
+      <Box mb={4}>
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={() => setOpenCreateModal(true)}
+        >
+          Create Report Template
+        </Button>
+      </Box>
+
       <Box mb={6}>
         <Typography variant="h6" gutterBottom>
           Report Templates
@@ -260,15 +287,14 @@ const Dashboard: React.FC = () => {
               pageSize={5}
               sx={{
                 '& .MuiDataGrid-virtualScroller': {
-                  overflowY: 'auto', // Scroll when content exceeds height
-                }
+                  overflowY: 'auto',
+                },
               }}
             />
           </Box>
         )}
       </Box>
 
-      {/* Report Executions Table */}
       <Box>
         <Typography variant="h6" gutterBottom>
           Report Executions
@@ -292,13 +318,30 @@ const Dashboard: React.FC = () => {
               getRowId={(row) => row.executionId}
               sx={{
                 '& .MuiDataGrid-virtualScroller': {
-                  overflowY: 'auto', // Scroll when content exceeds height
-                }
+                  overflowY: 'auto',
+                },
               }}
             />
           </Box>
         )}
       </Box>
+
+      <ReportTemplateModal
+        open={openCreateModal}
+        onClose={() => setOpenCreateModal(false)}
+      />
+
+      <ReportTemplateModal
+        open={openEditModal}
+        onClose={() => setOpenEditModal(false)}
+        reportTemplateId={selectedReportTemplate}
+      />
+
+      <ReportRunModal
+          open={openRunModal}
+          onClose={() => setOpenRunModal(false)}
+          reportTemplateId={selectedReportTemplate}
+      />
     </Box>
   );
 };
