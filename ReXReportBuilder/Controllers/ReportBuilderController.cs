@@ -1,5 +1,6 @@
 ﻿namespace ReXReportBuilder.Controllers;
 
+using System.Text;
 using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using ReXReportBuilder.Converter;
@@ -7,6 +8,7 @@ using ReXReportBuilder.Core;
 using ReXReportBuilder.Model;
 using ReXReportBuilder.Repository;
 
+[Authorize]
 [ApiController]
 [Route("[controller]")]
 public class ReportBuilderController : ControllerBase
@@ -45,8 +47,6 @@ public class ReportBuilderController : ControllerBase
     }
 
     [HttpGet("whoami1")]
-    [Authorize]
-    [Authorize(Roles = "Admin")]
     public string WhoAmI1()
     {
         _logger.LogInformation("[ReportBuilderController] I am ReX!!!");
@@ -65,116 +65,207 @@ public class ReportBuilderController : ControllerBase
     public IActionResult GenerateReport(IFormFile officeFile, IFormFile dataFile, bool isPdfConversion, string outputFileName)
     {
         _logger.LogInformation("Generating Report...");
-        using var officeDataStream = new MemoryStream();
-        officeFile.CopyTo(officeDataStream);
 
-        using var dataStream = dataFile.OpenReadStream();
-        var officeReportBuilder = OfficeReportBuilder.GetOfficeReportBuilder(officeDataStream, dataStream, officeFile.ContentType );
-        var generatedReport = officeReportBuilder.GenerateReport();
-        var generatedReportStream = new MemoryStream();
-        generatedReport.Item1.Clone(generatedReportStream);
-        
-        generatedReportStream.Seek(0, SeekOrigin.Begin);
-        
-        _logger.LogInformation("Report generated successfully");
+        var userName = AuthUtility.GetUserIdFromIdentity(User);
 
-        var resultStream = generatedReportStream;
-        var contentType = officeFile.ContentType;
-
-        if (isPdfConversion)
+        if (userName == null)
         {
-            switch (officeFile.ContentType)
-            {
-                case Constants.PresentationContentType:
-                    _logger.LogInformation("Initiating report conversion from PPTX to PDF");
-                    resultStream = _converterStrategy?.ConvertPptxToPdf(generatedReportStream);
-                    break;
-                case Constants.WordContentType:
-                    _logger.LogInformation("Initiating report conversion from DOCX to PDF");
-                    resultStream = _converterStrategy?.ConvertDocxToPdf(generatedReportStream);
-                    break;
-            }
-
-            contentType = Constants.PdfContentType;
+            return Unauthorized("User not authenticated.");
         }
 
-        return new FileStreamResult(resultStream ?? throw new InvalidOperationException(), contentType)
+        var executionMetric = new RexTemplateExecutionMetric
         {
-            //TODO: Make it dynamic in nature
-            FileDownloadName = outputFileName.Length==0 ? "example" : outputFileName + "." + GetExtension(contentType)
+            Id = Guid.NewGuid(),
+            ReportTemplateId = Guid.Empty,
+            TriggeredBy = userName,
+            ExecutionStartTime = DateTime.UtcNow,
+            Status = "In Progress",
         };
+        _repository.CreateExecutionMetric(executionMetric);
+
+        try
+        {
+            using var officeDataStream = new MemoryStream();
+            officeFile.CopyTo(officeDataStream);
+
+            using var dataStream = dataFile.OpenReadStream();
+            var officeReportBuilder = OfficeReportBuilder.GetOfficeReportBuilder(officeDataStream, dataStream, officeFile.ContentType );
+            var generatedReport = officeReportBuilder.GenerateReport();
+            var generatedReportStream = new MemoryStream();
+            generatedReport.Item1.Clone(generatedReportStream);
+            
+            generatedReportStream.Seek(0, SeekOrigin.Begin);
+            
+            _logger.LogInformation("Report generated successfully");
+
+            var resultStream = generatedReportStream;
+            var contentType = officeFile.ContentType;
+
+            if (isPdfConversion)
+            {
+                switch (officeFile.ContentType)
+                {
+                    case Constants.PresentationContentType:
+                        _logger.LogInformation("Initiating report conversion from PPTX to PDF");
+                        resultStream = _converterStrategy?.ConvertPptxToPdf(generatedReportStream);
+                        break;
+                    case Constants.WordContentType:
+                        _logger.LogInformation("Initiating report conversion from DOCX to PDF");
+                        resultStream = _converterStrategy?.ConvertDocxToPdf(generatedReportStream);
+                        break;
+                }
+
+                contentType = Constants.PdfContentType;
+            }
+
+            executionMetric.Status = "Completed";
+            executionMetric.GeneratedReport = resultStream.ToArray();
+            _repository.UpdateExecutionMetric(executionMetric);
+
+            return new FileStreamResult(resultStream ?? throw new InvalidOperationException(), contentType)
+            {
+                //TODO: Make it dynamic in nature
+                FileDownloadName = outputFileName.Length==0 ? "example" : outputFileName + "." + GetExtension(contentType)
+            };
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "Error generating report");
+
+            executionMetric.ExecutionEndTime = DateTime.UtcNow;
+            executionMetric.Status = "Failed";
+            executionMetric.Logs = Encoding.UTF8.GetBytes(ex.ToString());
+            _repository.UpdateExecutionMetric(executionMetric); 
+
+            return StatusCode(500, "An error occurred while generating the report." + ex.Message);
+        }
     }
 
     [HttpPost("generateById")]
-    public IActionResult GenerateReportById(Guid reportTemplateId, IFormFile dataFile, bool isPdfConversion, string outputFileName)
+    public IActionResult GenerateReportById(
+        [FromForm] string reportTemplateId,
+        [FromForm] IFormFile dataFile, 
+        [FromForm] bool isPdfConversion, 
+        [FromForm] string outputFileName)
     {
+        var userName = AuthUtility.GetUserIdFromIdentity(User);
+
+        if (userName == null)
+        {
+            return Unauthorized("User not authenticated.");
+        }
+
+
         _logger.LogInformation("Generating Report...");
-        RexReportTemplate? rexReportTemplate = _templateRepository.GetReportTemplate(reportTemplateId);
+        if (!Guid.TryParse(reportTemplateId, out var templateGuid))
+        {
+            return BadRequest("Invalid report template ID.");
+        }
+        RexReportTemplate? rexReportTemplate = _templateRepository.GetReportTemplate(templateGuid);
         if (rexReportTemplate == null)
         {
             return NotFound(); 
         }
 
-        using var officeDataStream = new MemoryStream(rexReportTemplate.Content);
-
-        using var dataStream = dataFile.OpenReadStream();
-        var officeReportBuilder = OfficeReportBuilder.GetOfficeReportBuilder(officeDataStream, dataStream, rexReportTemplate.ContentType );
-        var generatedReport = officeReportBuilder.GenerateReport();
-        var generatedReportStream = new MemoryStream();
-        generatedReport.Item1.Clone(generatedReportStream);
-        
-        generatedReportStream.Seek(0, SeekOrigin.Begin);
-        
-        _logger.LogInformation("Report generated successfully");
-
-        var resultStream = generatedReportStream;
-        var contentType = rexReportTemplate.ContentType;
-
-        if (isPdfConversion)
+        // Initialize execution metric
+        var executionMetric = new RexTemplateExecutionMetric
         {
-            switch (rexReportTemplate.ContentType)
+            Id = Guid.NewGuid(),
+            ReportTemplateId = templateGuid,
+            TriggeredBy = userName,
+            ExecutionStartTime = DateTime.UtcNow,
+            Status = "In Progress",
+        };
+        _repository.CreateExecutionMetric(executionMetric);
+
+        try
+        {
+            using var officeDataStream = new MemoryStream(rexReportTemplate.Content);
+
+            using var dataStream = dataFile.OpenReadStream();
+            var officeReportBuilder = OfficeReportBuilder.GetOfficeReportBuilder(officeDataStream, dataStream, rexReportTemplate.ContentType );
+            var generatedReport = officeReportBuilder.GenerateReport();
+            var generatedReportStream = new MemoryStream();
+            generatedReport.Item1.Clone(generatedReportStream);
+            
+            generatedReportStream.Seek(0, SeekOrigin.Begin);
+            
+            _logger.LogInformation("Report generated successfully");
+
+            var resultStream = generatedReportStream;
+            var contentType = rexReportTemplate.ContentType;
+
+            if (isPdfConversion)
             {
-                case Constants.PresentationContentType:
-                    _logger.LogInformation("Initiating report conversion from PPTX to PDF");
-                    resultStream = _converterStrategy?.ConvertPptxToPdf(generatedReportStream);
-                    break;
-                case Constants.WordContentType:
-                    _logger.LogInformation("Initiating report conversion from DOCX to PDF");
-                    resultStream = _converterStrategy?.ConvertDocxToPdf(generatedReportStream);
-                    break;
+                switch (rexReportTemplate.ContentType)
+                {
+                    case Constants.PresentationContentType:
+                        _logger.LogInformation("Initiating report conversion from PPTX to PDF");
+                        resultStream = _converterStrategy?.ConvertPptxToPdf(generatedReportStream);
+                        break;
+                    case Constants.WordContentType:
+                        _logger.LogInformation("Initiating report conversion from DOCX to PDF");
+                        resultStream = _converterStrategy?.ConvertDocxToPdf(generatedReportStream);
+                        break;
+                }
+
+                contentType = Constants.PdfContentType;
             }
 
-            contentType = Constants.PdfContentType;
-        }
+            executionMetric.Status = "Completed";
+            executionMetric.GeneratedReport = resultStream.ToArray();
+            _repository.UpdateExecutionMetric(executionMetric);
 
-        return new FileStreamResult(resultStream ?? throw new InvalidOperationException(), contentType)
+            return new FileStreamResult(resultStream ?? throw new InvalidOperationException(), contentType)
+            {
+                //TODO: Make it dynamic in nature
+                FileDownloadName = outputFileName.Length==0 ? "example" : outputFileName + "." + GetExtension(contentType)
+            };
+        }
+        catch (Exception ex)
         {
-            //TODO: Make it dynamic in nature
-            FileDownloadName = outputFileName.Length==0 ? "example" : outputFileName + "." + GetExtension(contentType)
-        };
+            _logger.LogError(ex, "Error generating report");
+
+            executionMetric.ExecutionEndTime = DateTime.UtcNow;
+            executionMetric.Status = "Failed";
+            executionMetric.Logs = Encoding.UTF8.GetBytes(ex.ToString());
+            _repository.UpdateExecutionMetric(executionMetric); 
+
+            return StatusCode(500, "An error occurred while generating the report." + ex.Message);
+        }
     }
 
     [HttpGet("{id}")]
     public IActionResult Get(Guid id)
     {
+        var userName = AuthUtility.GetUserIdFromIdentity(User);
+
+        if (userName == null)
+        {
+            return Unauthorized("User not authenticated.");
+        }
+
         var reportMetric = _repository.GetExecutionMetric(id);
         if (reportMetric == null)
             return NotFound();
         return Ok(reportMetric);
     }
 
-    [HttpPost]
-    public IActionResult Post([FromBody] RexTemplateExecutionMetric reportMetric)
+    [HttpGet]
+    public IActionResult GetAll()
     {
-        _repository.CreateExecutionMetric(reportMetric);
-        return CreatedAtAction(nameof(Get), new { id = reportMetric.Id }, reportMetric);
-    }
+        var userName = AuthUtility.GetUserIdFromIdentity(User);
 
-    [HttpDelete("{id}")]
-    public IActionResult Delete(Guid id)
-    {
-        _repository.DeleteExecutionMetric(id);
-        return NoContent();
+        if (userName == null)
+        {
+            return Unauthorized("User not authenticated.");
+        }
+
+        var executionMetrics = _repository.GetAllExecutionMetrics()
+            .Where(rt => rt.TriggeredBy == userName)
+            .OrderByDescending(rt => rt.ExecutionStartTime)
+            .Take(50) ; 
+        return Ok(executionMetrics); 
     }
 
     private string GetExtension(string officeFileContentType)

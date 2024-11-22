@@ -14,14 +14,37 @@ public class RexExecutionMetricRepository
 
     public void CreateExecutionMetric(RexTemplateExecutionMetric executionMetric)
     {
-        executionMetric.Id = Guid.NewGuid();  // Manually generate GUID for the execution metric
         _context.RexTemplateExecutionMetric.Add(executionMetric);
+        _context.SaveChanges();
+    }
+
+    public void UpdateExecutionMetric(RexTemplateExecutionMetric executionMetric)
+    {
+        var existingMetric = _context.RexTemplateExecutionMetric.Find(executionMetric.Id);
+
+        if (existingMetric == null)
+        {
+            throw new KeyNotFoundException("Execution metric not found.");
+        }
+
+        // Update properties
+        existingMetric.ExecutionEndTime = DateTime.UtcNow;
+        existingMetric.Status = executionMetric.Status;
+        existingMetric.Logs = executionMetric.Logs;
+        existingMetric.GeneratedReport = executionMetric.GeneratedReport;
+
+        _context.RexTemplateExecutionMetric.Update(existingMetric);
         _context.SaveChanges();
     }
 
     public RexTemplateExecutionMetric? GetExecutionMetric(Guid id)
     {
         return _context.RexTemplateExecutionMetric.FirstOrDefault(em => em.Id == id);
+    }
+
+    public IQueryable<RexTemplateExecutionMetric> GetAllExecutionMetrics()
+    {
+        return _context.RexTemplateExecutionMetric.AsQueryable();
     }
 
     public void DeleteExecutionMetric(Guid id)

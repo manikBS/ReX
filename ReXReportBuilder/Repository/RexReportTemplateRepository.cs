@@ -38,8 +38,7 @@ public class RexReportTemplateRepository
             existingReportTemplate.Name = reportTemplate.Name;
             existingReportTemplate.Content = reportTemplate.Content;
             existingReportTemplate.ContentType = reportTemplate.ContentType;
-            existingReportTemplate.CreatedBy = reportTemplate.CreatedBy;
-            existingReportTemplate.LastModifiedOn = DateTime.Now;
+            existingReportTemplate.LastModifiedOn = DateTime.Now.ToUniversalTime();
 
             _context.SaveChanges();
         }

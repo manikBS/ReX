@@ -11,6 +11,7 @@ import {
   InputAdornment,
 } from '@mui/material';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
+import { useAuth } from '@clerk/clerk-react';
 
 interface RunReportModalProps {
   open: boolean;
@@ -24,6 +25,7 @@ const RunReportModal: React.FC<RunReportModalProps> = ({ open, onClose, reportTe
   const [outputFileName, setOutputFileName] = useState('');
   const [isPdfConversion, setIsPdfConversion] = useState(false);
   const dataFileInputRef = useRef<HTMLInputElement | null>(null);
+  const { getToken } = useAuth();
 
   const handleDataFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files ? e.target.files[0] : null;
@@ -50,13 +52,13 @@ const RunReportModal: React.FC<RunReportModalProps> = ({ open, onClose, reportTe
     formData.append('DataFile', currentDataFile);
     formData.append('IsPdfConversion', isPdfConversion.toString());
     formData.append('OutputFileName', outputFileName);
-    console.log(`Calling https://localhost:7069/ReportBuilder/generate?isPdfConversion=${isPdfConversion}&outputFileName=${outputFileName} ...`)
     try {
-      const response = await fetch(`https://localhost:7069/ReportBuilder/generate?isPdfConversion=${isPdfConversion}&outputFileName=${outputFileName}`, {
+      const response = await fetch(`https://localhost:7069/ReportBuilder/${reportTemplateId?"generateById":"generate"}?isPdfConversion=${isPdfConversion}&outputFileName=${outputFileName}`, {
         method: 'POST',
         body: formData,
         headers: {
           "access-control-allow-origin": "*",
+          'Authorization': `Bearer ${await getToken({template: "default"})}` 
         }
       });
 

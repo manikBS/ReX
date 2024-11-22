@@ -34,8 +34,6 @@ const Dashboard: React.FC = () => {
   const [openRunModal, setOpenRunModal] = useState(false);
   const { getToken } = useAuth();
 
-
-  // Dummy Data for Demonstration
   useEffect(() => {
     const fetchReportTemplates = async () => {
       try {
@@ -62,23 +60,33 @@ const Dashboard: React.FC = () => {
 
     fetchReportTemplates();   
 
-    // Report Executions
-    setReportExecutions([
-      {
-        templateId: '1',
-        templateName: 'Monthly Sales Report',
-        executionId: 'E-001',
-        runOn: '2024-11-18 10:00:00',
-        completedAt: '2024-11-18 10:15:00',
-      },
-      {
-        templateId: '2',
-        templateName: 'Employee Performance Review',
-        executionId: 'E-002',
-        runOn: '2024-11-19 14:00:00',
-        completedAt: '2024-11-19 14:20:00',
-      },
-    ]);
+    const fetchReportExecutions = async () => {
+      setLoading(true);
+      try {
+        // Fetching report executions from the API
+        const response = await fetch('https://localhost:7069/ReportBuilder', {
+          method: 'GET',
+          headers: {
+            'accept': '*/*',
+            'Authorization': `Bearer ${await getToken({ template: "default" })}`, 
+          },
+        });
+
+        if (!response.ok) {
+          throw new Error('Failed to fetch report executions');
+        }
+
+        const executions = await response.json();
+        // Set the fetched report executions data
+        setReportExecutions(executions);
+      } catch (error) {
+        console.error('Error fetching report executions:', error);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchReportExecutions();
   }, [user]);
 
   const handleActionFeedback = (message: string, type: 'success' | 'error') => {
@@ -98,8 +106,29 @@ const Dashboard: React.FC = () => {
     handleActionFeedback(`Running template ID: ${id}`, 'success');
   };
 
-  const handleDeleteTemplate = (id: string) => {
-    handleActionFeedback(`Deleted template ID: ${id}`, 'success');
+  const handleDeleteTemplate = async (id: string) => {
+    try {
+      const response = await fetch(`https://localhost:7069/api/ReportTemplates/${id}`, {
+        method: 'DELETE',
+        headers: {
+          'Authorization': `Bearer ${await getToken({template: "default"})}`,
+          'accept': '*/*',
+        },
+      });
+  
+      if (!response.ok) {
+        throw new Error('Failed to delete the report template');
+      }
+  
+      // Update the state to remove the deleted template
+      setReportTemplates((prevTemplates) =>
+        prevTemplates.filter((template) => template.id !== id)
+      );
+  
+      handleActionFeedback(`Successfully deleted template ID: ${id}`, 'success');
+    } catch (error: any) {
+      handleActionFeedback(`Error deleting template ID: ${id}. ${error.message}`, 'error');
+    }
   };
 
   const handleDownloadTemplate = (name: string) => {
@@ -116,22 +145,22 @@ const Dashboard: React.FC = () => {
     {
       field: 'id',
       headerName: 'ID',
-      flex: 1,
+      flex: 1.5,
       renderCell: (params: any) => (
         <Box sx={{ display: 'flex', alignItems: 'center', gap: 1 }}>
-          <Typography>{params.value}</Typography>
           <Tooltip title="Copy ID">
             <IconButton onClick={() => handleCopyId(params.value)}>
               <ContentCopyIcon fontSize="small" />
             </IconButton>
           </Tooltip>
+          <Typography>{params.value}</Typography>
         </Box>
       ),
     },
-    { field: 'name', headerName: 'Report Template Name', flex: 2 },
+    { field: 'name', headerName: 'Report Template Name', flex: 1 },
     { field: 'createdBy', headerName: 'Created By', flex: 1 },
     { field: 'createdOn', headerName: 'Created On', flex: 1 },
-    { field: 'type', headerName: 'Type', flex: 1 },
+    { field: 'contentType', headerName: 'Type', flex: 1 },
     {
       field: 'actions',
       headerName: 'Actions',
@@ -179,11 +208,12 @@ const Dashboard: React.FC = () => {
   };
 
   const reportExecutionColumns = [
-    { field: 'templateId', headerName: 'Template ID', flex: 1 },
-    { field: 'templateName', headerName: 'Template Name', flex: 2 },
-    { field: 'executionId', headerName: 'Execution ID', flex: 1 },
-    { field: 'runOn', headerName: 'Report Run On', flex: 1 },
-    { field: 'completedAt', headerName: 'Completed At', flex: 1 },
+    { field: 'id', headerName: 'Execution ID', flex: 1 },
+    { field: 'reportTemplateId', headerName: 'Template ID', flex: 1 },
+    { field: 'executionStartTime', headerName: 'Report Run On', flex: 1 },
+    { field: 'executionEndTime', headerName: 'Completed At', flex: 1 },
+    { field: 'triggeredBy', headerName: 'Triggered By', flex: 1 },
+    { field: 'status', headerName: 'Status', flex: 1 },
     {
       field: 'actions',
       headerName: 'Actions',
@@ -194,14 +224,14 @@ const Dashboard: React.FC = () => {
           <GridActionsCellItem
             icon={<DownloadIcon />}
             label="Download Logs"
-            onClick={() => handleDownloadLogs(params.row.executionId)}
+            onClick={() => handleDownloadLogs(params.row.id)}
           />
         </Tooltip>,
         <Tooltip title="Download Generated Report">
           <GridActionsCellItem
             icon={<DownloadIcon />}
             label="Download Report"
-            onClick={() => handleDownloadReport(params.row.executionId)}
+            onClick={() => handleDownloadReport(params.row.id)}
           />
         </Tooltip>,
       ],
@@ -315,7 +345,7 @@ const Dashboard: React.FC = () => {
               autoHeight
               disableSelectionOnClick
               pageSize={5}
-              getRowId={(row) => row.executionId}
+              getRowId={(row) => row.id}
               sx={{
                 '& .MuiDataGrid-virtualScroller': {
                   overflowY: 'auto',

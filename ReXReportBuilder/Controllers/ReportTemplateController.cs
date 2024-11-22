@@ -68,16 +68,8 @@ namespace ReXReportBuilder.Controllers
                 return Unauthorized("User not authenticated.");
             }
 
-            var existingTemplate = _repository.GetReportTemplate(id);
-            if (existingTemplate == null)
-                return NotFound(); 
-
-            if (existingTemplate.CreatedBy != userName)
-                return Forbid(); 
-
-            reportTemplate.CreatedBy = existingTemplate.CreatedBy;  
-            reportTemplate.CreatedOn = existingTemplate.CreatedOn.ToUniversalTime();
-            reportTemplate.LastModifiedOn = existingTemplate.LastModifiedOn.ToUniversalTime();
+            reportTemplate.Id = id;
+            reportTemplate.CreatedBy = userName;
 
             _repository.UpdateReportTemplate(reportTemplate);
 

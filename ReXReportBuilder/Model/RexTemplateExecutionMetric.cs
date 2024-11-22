@@ -13,8 +13,12 @@ public class RexTemplateExecutionMetric
     public DateTime ExecutionStartTime { get; set; }  // Execution start time
     public DateTime ExecutionEndTime { get; set; }  // Execution end time
 
-    public byte[] Logs { get; set; }  // Logs stored as byte array (or BLOB)
+    public string Status { get; set; } 
+    
+    public string TriggeredBy { get; set; } 
 
-    public byte[] GeneratedReport { get; set; } 
+    public byte[]? Logs { get; set; }  
+
+    public byte[]? GeneratedReport { get; set; } 
 
 }
