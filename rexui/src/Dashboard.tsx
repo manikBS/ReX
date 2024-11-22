@@ -239,7 +239,6 @@ const Dashboard: React.FC = () => {
 
   return (
     <Box p={4}>
-      {/* Welcome Message */}
       <Typography variant="h4" gutterBottom>
         Welcome{' '}
         <Box
@@ -255,7 +254,6 @@ const Dashboard: React.FC = () => {
         !!
       </Typography>
 
-      {/* How to Use ReX Section */}
       <Box mb={4}>
         <Button
           variant="outlined"

@@ -189,7 +189,7 @@ const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDet
               minHeight: "30px",
             }}
           >
-            <img src='./../../../../assets/mongodb.svg' alt="MongoDB" style={{ height: "20px", marginRight: "8px" }} />
+            <img src='mongodb.svg' alt="MongoDB" style={{ height: "20px", marginRight: "8px" }} />
             MongoDB
           </MenuItem>
           <MenuItem
@@ -200,7 +200,7 @@ const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDet
               minHeight: "30px",
             }}
           >
-            <img src='./../../../../assets/postgresql.svg' alt="Postgres" style={{ height: "20px", marginRight: "8px" }} />
+            <img src='postgresql.svg' alt="Postgres" style={{ height: "20px", marginRight: "8px" }} />
             PostgreSQL
           </MenuItem>
 
@@ -218,7 +218,7 @@ const SchemaForm: React.FC<ISchemaFormProps> = ({ schemaDetails, updateSchemaDet
               minHeight: "30px",
             }}
           >
-            <img src='./../../../../assets/powerbi.svg' alt="PowerBI" style={{ height: "20px", marginRight: "8px" }} />
+            <img src='powerbi.svg' alt="PowerBI" style={{ height: "20px", marginRight: "8px" }} />
             PowerBI
           </MenuItem>
           <MenuItem

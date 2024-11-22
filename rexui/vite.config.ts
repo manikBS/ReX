@@ -3,7 +3,7 @@ import react from '@vitejs/plugin-react-swc'
 
 export default defineConfig(async () => ({
   plugins: [react()],
-  root: "src",
+  publicDir: 'public',
   server: {
     proxy: {
       '/api': {

@@ -1,21 +1,16 @@
 import React, { useState, useEffect } from "react";
 import { ThemeProvider, createTheme } from "@mui/material";
-import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-router-dom';
+import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { rexThemeSpec } from "./rexTheme.js";
 import Progress from "./taskpane/components/Progress.js";
 import TemplateBuilder from "./taskpane/components/TemplateBuilder/index.js";
-import logo from "./assets/logo-16.png";
 import Header from "./taskpane/components/Header.js";
 import { RedirectToSignIn, SignedIn, SignedOut } from "@clerk/clerk-react";
 import Home from "./Home.js";
 import Dashboard from "./Dashboard.js";
 
-export interface AppProps {
-  title: string;
-}
 
-const App: React.FC<AppProps> = (props) => {
-  const { title } = props;
+const App: React.FC = () => {
   const theme = createTheme(rexThemeSpec(Office.context===undefined || Office.context.host===undefined
       ?"Web"
       :Office.context.host));;
@@ -30,9 +25,7 @@ const App: React.FC<AppProps> = (props) => {
   if (!isOfficeInitialised) {
     return (
       <Progress
-        title={title}
-        logo={logo}
-        message="Please sideload your addin to see app body."
+        title={"ReX TDE"}
       />
     );
   }

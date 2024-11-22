@@ -2,7 +2,7 @@ import React from 'react';
 import { AppBar, Toolbar, Typography, Button, Box } from '@mui/material';
 import { Link, useLocation } from 'react-router-dom';
 import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react';
-import RexLogo from './../../assets/rex.svg'
+import RexLogo from 'rex.svg'
 
 const Header: React.FC = () => {
   const location = useLocation();
@@ -21,7 +21,7 @@ const Header: React.FC = () => {
         >
           <Toolbar>
             {/* Logo and Navigation Links */}
-            <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, gap: 3 }}>
+            <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, gap: 1 }}>
               <Typography
                 variant="h6"
                 component={Link}
@@ -37,7 +37,7 @@ const Header: React.FC = () => {
                   },
                 }}
               >
-                <img src='./../../assets/rex.svg' alt="Logo" style={{ marginTop: '10px', marginRight: '50px', height: '10rem' }} />
+                <img src='rex.svg' alt="Logo" style={{ marginTop: '10px', marginRight: '50px', height: '10rem' }} />
               </Typography>
               <Button 
                 color="inherit" 
