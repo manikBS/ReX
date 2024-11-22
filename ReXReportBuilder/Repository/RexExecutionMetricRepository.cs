@@ -12,35 +12,42 @@ public class RexExecutionMetricRepository
         _context = context;
     }
 
-    // Create
-    public void CreateReportMetric(RexTemplateExecutionMetric reportMetric)
+    public void CreateExecutionMetric(RexTemplateExecutionMetric executionMetric)
     {
-        _context.RexTemplateExecutionMetric.Add(reportMetric);
+        _context.RexTemplateExecutionMetric.Add(executionMetric);
         _context.SaveChanges();
     }
 
-    // Read
-    public RexTemplateExecutionMetric GetReportMetric(int id)
+    public void UpdateExecutionMetric(RexTemplateExecutionMetric executionMetric)
     {
-        return _context.RexTemplateExecutionMetric.FirstOrDefault(rm => rm.Id == id);
-    }
+        var existingMetric = _context.RexTemplateExecutionMetric.Find(executionMetric.Id);
 
-    // Update
-    public void UpdateReportMetric(RexTemplateExecutionMetric executionMetric)
-    {
-        var existingReportMetric = _context.RexTemplateExecutionMetric.Find(executionMetric.Id);
-        if (existingReportMetric != null)
+        if (existingMetric == null)
         {
-            existingReportMetric.ReportTemplateId = executionMetric.ReportTemplateId;
-            existingReportMetric.ExecutionTime = executionMetric.ExecutionTime;
-            existingReportMetric.ExecutionDate = executionMetric.ExecutionDate;
-
-            _context.SaveChanges();
+            throw new KeyNotFoundException("Execution metric not found.");
         }
+
+        // Update properties
+        existingMetric.ExecutionEndTime = DateTime.UtcNow;
+        existingMetric.Status = executionMetric.Status;
+        existingMetric.Logs = executionMetric.Logs;
+        existingMetric.GeneratedReport = executionMetric.GeneratedReport;
+
+        _context.RexTemplateExecutionMetric.Update(existingMetric);
+        _context.SaveChanges();
     }
 
-    // Delete
-    public void DeleteReportMetric(int id)
+    public RexTemplateExecutionMetric? GetExecutionMetric(Guid id)
+    {
+        return _context.RexTemplateExecutionMetric.FirstOrDefault(em => em.Id == id);
+    }
+
+    public IQueryable<RexTemplateExecutionMetric> GetAllExecutionMetrics()
+    {
+        return _context.RexTemplateExecutionMetric.AsQueryable();
+    }
+
+    public void DeleteExecutionMetric(Guid id)
     {
         var reportMetric = _context.RexTemplateExecutionMetric.Find(id);
         if (reportMetric != null)

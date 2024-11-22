@@ -12,21 +12,24 @@ public class RexReportTemplateRepository
         _context = context;
     }
 
-    // Create
     public void CreateReportTemplate(RexReportTemplate reportTemplate)
     {
-        reportTemplate.LastModified = DateTime.Now;
+        reportTemplate.LastModifiedOn = DateTime.Now.ToUniversalTime();
+        reportTemplate.CreatedOn = DateTime.Now.ToUniversalTime();
         _context.RexReportTemplate.Add(reportTemplate);
         _context.SaveChanges();
     }
 
-    // Read
-    public RexReportTemplate? GetReportTemplate(int id)
+    public RexReportTemplate? GetReportTemplate(Guid id)
     {
         return _context.RexReportTemplate.FirstOrDefault(rt => rt.Id == id);
     }
 
-    // Update
+    public IQueryable<RexReportTemplate> GetAllReportTemplates()
+    {
+        return _context.RexReportTemplate.AsQueryable();
+    }
+
     public void UpdateReportTemplate(RexReportTemplate reportTemplate)
     {
         var existingReportTemplate = _context.RexReportTemplate.Find(reportTemplate.Id);
@@ -34,16 +37,14 @@ public class RexReportTemplateRepository
         {
             existingReportTemplate.Name = reportTemplate.Name;
             existingReportTemplate.Content = reportTemplate.Content;
-            existingReportTemplate.Type = reportTemplate.Type;
-            existingReportTemplate.Owner = reportTemplate.Owner;
-            existingReportTemplate.LastModified = DateTime.Now;
+            existingReportTemplate.ContentType = reportTemplate.ContentType;
+            existingReportTemplate.LastModifiedOn = DateTime.Now.ToUniversalTime();
 
             _context.SaveChanges();
         }
     }
 
-    // Delete
-    public void DeleteReportTemplate(int id)
+    public void DeleteReportTemplate(Guid id)
     {
         var reportTemplate = _context.RexReportTemplate.Find(id);
         if (reportTemplate != null)

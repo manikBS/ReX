@@ -1,26 +1,24 @@
 ﻿namespace ReXReportBuilder.Model;
 
-public class RexTemplateExecutionMetric {
-    public int Id { get; set; }
-    public int ReportTemplateId { get; set; }
-    public long ExecutionTime { get; set; }
-    public DateTime ExecutionDate { get; set; }
+using System.ComponentModel.DataAnnotations;
+using System.ComponentModel.DataAnnotations.Schema;
 
-    // Constructors
-    public RexTemplateExecutionMetric()
-    {
-    }
+public class RexTemplateExecutionMetric
+{
+    [Key]
+    public Guid Id { get; set; } 
 
-    public RexTemplateExecutionMetric(int reportTemplateId, long executionTime, DateTime executionDate)
-    {
-        ReportTemplateId = reportTemplateId;
-        ExecutionTime = executionTime;
-        ExecutionDate = executionDate;
-    }
+    public Guid ReportTemplateId { get; set; }  // Foreign key to RexReportTemplate
 
-    // ToString() method
-    public override string ToString()
-    {
-        return $"ReportMetric{{Id={Id}, ReportTemplateId={ReportTemplateId}, ExecutionTime={ExecutionTime}, ExecutionDate={ExecutionDate}}}";
-    }
+    public DateTime ExecutionStartTime { get; set; }  // Execution start time
+    public DateTime ExecutionEndTime { get; set; }  // Execution end time
+
+    public string Status { get; set; } 
+    
+    public string TriggeredBy { get; set; } 
+
+    public byte[]? Logs { get; set; }  
+
+    public byte[]? GeneratedReport { get; set; } 
+
 }

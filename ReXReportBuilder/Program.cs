@@ -3,21 +3,9 @@ using Microsoft.IdentityModel.Tokens;
 using Microsoft.EntityFrameworkCore;
 using ReXReportBuilder.Config;
 using ReXReportBuilder.Repository;
+using Microsoft.IdentityModel.Logging;
 
 var builder = WebApplication.CreateBuilder(args);
-
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-        .AddJwtBearer(options =>
-        {
-            options.Authority = builder.Configuration["Auth0:Authority"];
-            options.Audience = builder.Configuration["Auth0:Audience"];
-            options.TokenValidationParameters = new TokenValidationParameters
-            {
-                NameClaimType = "name",
-                RoleClaimType = "http://schemas.microsoft.com/ws/2008/06/identity/claims/role",
-            };
-        });
-
 
 builder.Services.AddControllers();
 
@@ -27,28 +15,65 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddCors();
 
 builder.Services.AddDbContext<RexDbContext>(options =>
-    options.UseNpgsql(builder.Configuration.GetConnectionString("YourConnectionString")));
+    options.UseNpgsql("Host=localhost;Port=54320;Database=backend;Username=backend;Password=backend"));
 
 builder.Services.AddScoped<RexReportTemplateRepository>();
 builder.Services.AddScoped<RexExecutionMetricRepository>();
 
+IdentityModelEventSource.ShowPII = true;
+
+builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
+    .AddJwtBearer(options => {
+        options.Authority = "https://sweeping-boa-3.clerk.accounts.dev";
+        options.Audience = "localhost:3000";
+        options.RequireHttpsMetadata = false;
+        options.TokenValidationParameters = new TokenValidationParameters {
+            ValidIssuer = "https://sweeping-boa-3.clerk.accounts.dev",
+            ValidateIssuer = true,
+            ValidAudience = "localhost:3000",
+            ValidateAudience = true,
+            ValidateLifetime = true,
+        };
+
+        options.Events = new JwtBearerEvents
+        {
+            OnAuthenticationFailed = context =>
+            {
+                var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                logger.LogError($"Authentication failed: {context.Exception.Message}");
+                return Task.CompletedTask;
+            },
+            OnChallenge = context =>
+            {
+                var logger = context.HttpContext.RequestServices.GetRequiredService<ILogger<Program>>();
+                logger.LogWarning($"Authentication challenge triggered: {context.Error}");
+
+                var token = context.Request.Headers["Authorization"];
+                logger.LogWarning($"Authorization Header: {token}");
+                return Task.CompletedTask;
+            }
+        };
+    });
+
+/*builder.Services.AddAuthorization(options =>
+{
+    options.AddPolicy("CustomPolicy", policy =>
+        policy.RequireClaim("roles", "Admin"));
+});*/
 var app = builder.Build();
 
 app.UseCors(cors => cors.AllowAnyHeader().AllowAnyMethod().AllowAnyOrigin());
 
-// Configure the HTTP request pipeline.
-if (app.Environment.IsDevelopment())
-{
-    app.UseSwagger();
-    app.UseSwaggerUI();
-}
+
+app.UseSwagger();
+app.UseSwaggerUI();
+
 
 app.UseHttpsRedirection();
 
-app.UseAuthorization();
-
 app.MapControllers();
 
-//app.UseAuthentication();
+app.UseAuthentication();
+app.UseAuthorization();
 
 app.Run();

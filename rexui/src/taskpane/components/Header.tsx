@@ -1,0 +1,118 @@
+import React from 'react';
+import { AppBar, Toolbar, Typography, Button, Box } from '@mui/material';
+import { Link, useLocation } from 'react-router-dom';
+import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react';
+import RexLogo from './../../assets/rex.svg'
+
+const Header: React.FC = () => {
+  const location = useLocation();
+
+  return (
+    <>
+      {location.pathname !== '/tde' && (
+        <AppBar 
+          position="sticky" 
+          sx={{ 
+            backgroundColor: '#fff', 
+            boxShadow: 3, // adds elevation for a futuristic look
+            color: '#333', // dark text color for contrast
+            borderBottom: '1px solid #ddd', // subtle border for separation
+          }}
+        >
+          <Toolbar>
+            {/* Logo and Navigation Links */}
+            <Box sx={{ display: 'flex', alignItems: 'center', flexGrow: 1, gap: 3 }}>
+              <Typography
+                variant="h6"
+                component={Link}
+                to="/home"
+                sx={{
+                  textDecoration: 'none',
+                  color: '#333', // dark text for logo
+                  fontWeight: 'bold',
+                  fontSize: '1.5rem', // modern font size
+                  letterSpacing: '1px',
+                  '&:hover': {
+                    color: '#007BFF', // hover color
+                  },
+                }}
+              >
+                <img src='./../../assets/rex.svg' alt="Logo" style={{ marginTop: '10px', marginRight: '50px', height: '10rem' }} />
+              </Typography>
+              <Button 
+                color="inherit" 
+                component={Link} 
+                to="/home" 
+                sx={{
+                  fontSize: '1rem', 
+                  '&:hover': {
+                    color: '#007BFF', // hover effect
+                    backgroundColor: 'rgba(0,123,255,0.1)', // soft hover background
+                  },
+                }}
+              >
+                Home
+              </Button>
+              <Button 
+                color="inherit" 
+                component={Link} 
+                to="/dashboard" 
+                sx={{
+                  fontSize: '1rem',
+                  '&:hover': {
+                    color: '#007BFF',
+                    backgroundColor: 'rgba(0,123,255,0.1)',
+                  },
+                }}
+              >
+                Dashboard
+              </Button>
+            </Box>
+
+            {/* Authentication Buttons */}
+            <Box sx={{ display: 'flex', gap: 1 }}>
+              <SignedOut>
+                <SignInButton mode="modal">
+                  <Button 
+                    color="inherit" 
+                    variant="outlined" 
+                    sx={{
+                      color: '#007BFF',
+                      borderColor: '#007BFF',
+                      '&:hover': {
+                        backgroundColor: '#007BFF',
+                        color: '#fff',
+                      },
+                    }}
+                  >
+                    Sign In
+                  </Button>
+                </SignInButton>
+                <SignUpButton mode="modal">
+                  <Button 
+                    color="inherit" 
+                    variant="contained" 
+                    sx={{
+                      backgroundColor: '#007BFF', 
+                      color: '#fff',
+                      '&:hover': {
+                        backgroundColor: '#0056b3',
+                      },
+                    }}
+                  >
+                    Sign Up
+                  </Button>
+                </SignUpButton>
+              </SignedOut>
+              <SignedIn>
+                <UserButton afterSignOutUrl="/home" />
+              </SignedIn>
+            </Box>
+          </Toolbar>
+        </AppBar>
+      )}
+    </>
+  );
+};
+
+export default Header;
