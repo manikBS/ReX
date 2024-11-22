@@ -6,8 +6,8 @@
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ReX TDE"/>
   <Description DefaultValue="IDE to build template!"/>
-  <IconUrl DefaultValue="https://61a6-2405-201-d032-707a-4cad-cc65-193a-86b5.ngrok-free.app/assets/logo-32.png"/>
-  <HighResolutionIconUrl DefaultValue="https://61a6-2405-201-d032-707a-4cad-cc65-193a-86b5.ngrok-free.app/assets/logo-64.png"/>
+  <IconUrl DefaultValue="https://add9-2405-201-d032-707a-4071-34b8-29eb-9c2.ngrok-free.app/assets/logo-32.png"/>
+  <HighResolutionIconUrl DefaultValue="https://add9-2405-201-d032-707a-4071-34b8-29eb-9c2.ngrok-free.app/assets/logo-64.png"/>
   <SupportUrl DefaultValue="https://github.com/manikBS"/>
   <AppDomains>
     <AppDomain>https://github.com/manikBS</AppDomain>
@@ -18,7 +18,7 @@
     <Host Name="Presentation"/>
   </Hosts>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://61a6-2405-201-d032-707a-4cad-cc65-193a-86b5.ngrok-free.app/tde"/>
+    <SourceLocation DefaultValue="https://add9-2405-201-d032-707a-4071-34b8-29eb-9c2.ngrok-free.app/tde"/>
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -140,14 +140,14 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Icon.16x16" DefaultValue="https://61a6-2405-201-d032-707a-4cad-cc65-193a-86b5.ngrok-free.app/assets/logo-16.png"/>
-        <bt:Image id="Icon.32x32" DefaultValue="https://61a6-2405-201-d032-707a-4cad-cc65-193a-86b5.ngrok-free.app/assets/logo-32.png"/>
-        <bt:Image id="Icon.80x80" DefaultValue="https://61a6-2405-201-d032-707a-4cad-cc65-193a-86b5.ngrok-free.app/assets/logo-80.png"/>
+        <bt:Image id="Icon.16x16" DefaultValue="https://add9-2405-201-d032-707a-4071-34b8-29eb-9c2.ngrok-free.app/assets/logo-16.png"/>
+        <bt:Image id="Icon.32x32" DefaultValue="https://add9-2405-201-d032-707a-4071-34b8-29eb-9c2.ngrok-free.app/assets/logo-32.png"/>
+        <bt:Image id="Icon.80x80" DefaultValue="https://add9-2405-201-d032-707a-4071-34b8-29eb-9c2.ngrok-free.app/assets/logo-80.png"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://go.microsoft.com/fwlink/?LinkId=276812"/>
-        <bt:Url id="Commands.Url" DefaultValue="https://61a6-2405-201-d032-707a-4cad-cc65-193a-86b5.ngrok-free.app/commands.html"/>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://61a6-2405-201-d032-707a-4cad-cc65-193a-86b5.ngrok-free.app/tde"/>
+        <bt:Url id="Commands.Url" DefaultValue="https://add9-2405-201-d032-707a-4071-34b8-29eb-9c2.ngrok-free.app/commands.html"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="https://add9-2405-201-d032-707a-4071-34b8-29eb-9c2.ngrok-free.app/tde"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GetStarted.Title" DefaultValue="Get started with your sample add-in!"/>

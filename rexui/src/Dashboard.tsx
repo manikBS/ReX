@@ -37,7 +37,7 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     const fetchReportTemplates = async () => {
       try {
-        const response = await fetch('https://localhost:7069/api/ReportTemplates', {
+        const response = await fetch('/api/ReportTemplates', {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -63,8 +63,7 @@ const Dashboard: React.FC = () => {
     const fetchReportExecutions = async () => {
       setLoading(true);
       try {
-        // Fetching report executions from the API
-        const response = await fetch('https://localhost:7069/ReportBuilder', {
+        const response = await fetch('/api/ReportBuilder', {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -108,7 +107,7 @@ const Dashboard: React.FC = () => {
 
   const handleDeleteTemplate = async (id: string) => {
     try {
-      const response = await fetch(`https://localhost:7069/api/ReportTemplates/${id}`, {
+      const response = await fetch(`/api/ReportTemplates/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${await getToken({template: "default"})}`,

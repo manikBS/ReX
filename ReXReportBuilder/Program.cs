@@ -15,7 +15,7 @@ builder.Services.AddSwaggerGen();
 builder.Services.AddCors();
 
 builder.Services.AddDbContext<RexDbContext>(options =>
-    options.UseNpgsql("Host=localhost;Port=54320;Database=backend;Username=backend;Password=backend"));
+    options.UseNpgsql("Host=db;Port=5432;Database=backend;Username=backend;Password=backend"));
 
 builder.Services.AddScoped<RexReportTemplateRepository>();
 builder.Services.AddScoped<RexExecutionMetricRepository>();
