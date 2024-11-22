@@ -13,7 +13,8 @@
     "start:desktop": "office-addin-debugging start src/manifest.xml desktop",
     "start:web": "office-addin-debugging start src/manifest.xml web",
     "stop": "office-addin-debugging stop src/manifest.xml",
-    "validate": "office-addin-manifest validate src/manifest.xml"
+    "validate": "office-addin-manifest validate src/manifest.xml",
+    "deploy": "aws s3 sync dist s3://rexui"
   },
   "dependencies": {
     "react": "^18.3.1",

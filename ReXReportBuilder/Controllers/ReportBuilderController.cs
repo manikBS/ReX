@@ -10,7 +10,7 @@ using ReXReportBuilder.Repository;
 
 [Authorize]
 [ApiController]
-[Route("[controller]")]
+[Route("api/[controller]")]
 public class ReportBuilderController : ControllerBase
 {
     private readonly ILogger<ReportBuilderController> _logger;
