@@ -53,7 +53,7 @@ const RunReportModal: React.FC<RunReportModalProps> = ({ open, onClose, reportTe
     formData.append('IsPdfConversion', isPdfConversion.toString());
     formData.append('OutputFileName', outputFileName);
     try {
-      const response = await fetch(`/api/ReportBuilder/${reportTemplateId?"generateById":"generate"}?isPdfConversion=${isPdfConversion}&outputFileName=${outputFileName}`, {
+      const response = await fetch(`https://d1635wk9i9xvey.cloudfront.net/api/ReportBuilder/${reportTemplateId?"generateById":"generate"}?isPdfConversion=${isPdfConversion}&outputFileName=${outputFileName}`, {
         method: 'POST',
         body: formData,
         headers: {

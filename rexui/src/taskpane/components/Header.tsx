@@ -2,10 +2,11 @@ import React from 'react';
 import { AppBar, Toolbar, Typography, Button, Box } from '@mui/material';
 import { Link, useLocation } from 'react-router-dom';
 import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react';
-import RexLogo from 'rex.svg'
+import { useAuth, useUser } from '@clerk/clerk-react';
 
 const Header: React.FC = () => {
   const location = useLocation();
+  const { user } = useUser();
 
   return (
     <>
@@ -37,7 +38,7 @@ const Header: React.FC = () => {
                   },
                 }}
               >
-                <img src='rex.svg' alt="Logo" style={{ marginTop: '10px', marginRight: '50px', height: '10rem' }} />
+                <img src='rex.svg' alt="Logo" style={{ marginTop: '10px', marginRight: '50px', height: '2rem' }} />
               </Typography>
               <Button 
                 color="inherit" 
@@ -71,6 +72,17 @@ const Header: React.FC = () => {
 
             {/* Authentication Buttons */}
             <Box sx={{ display: 'flex', gap: 1 }}>
+              <Typography gutterBottom sx={{ marginRight: '1rem', marginBottom: '0rem', marginTop: '0.3rem' }}>
+                Welcome{' '}
+                <Box
+                  component="span"
+                  sx={{
+                    color: 'grey',
+                  }}
+                >
+                  {user?.fullName || 'Guest'}
+                </Box>
+              </Typography>
               <SignedOut>
                 <SignInButton mode="modal">
                   <Button 

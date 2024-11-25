@@ -37,7 +37,7 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     const fetchReportTemplates = async () => {
       try {
-        const response = await fetch('/api/ReportTemplates', {
+        const response = await fetch('https://d1635wk9i9xvey.cloudfront.net/api/ReportTemplates', {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -63,7 +63,7 @@ const Dashboard: React.FC = () => {
     const fetchReportExecutions = async () => {
       setLoading(true);
       try {
-        const response = await fetch('/api/ReportBuilder', {
+        const response = await fetch('https://d1635wk9i9xvey.cloudfront.net/api/ReportBuilder', {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -107,7 +107,7 @@ const Dashboard: React.FC = () => {
 
   const handleDeleteTemplate = async (id: string) => {
     try {
-      const response = await fetch(`/api/ReportTemplates/${id}`, {
+      const response = await fetch(`https://d1635wk9i9xvey.cloudfront.net/api/ReportTemplates/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${await getToken({template: "default"})}`,
@@ -239,20 +239,6 @@ const Dashboard: React.FC = () => {
 
   return (
     <Box p={4}>
-      <Typography variant="h4" gutterBottom>
-        Welcome{' '}
-        <Box
-          component="span"
-          sx={{
-            fontFamily: `'Caveat', cursive`,
-            fontStyle: 'italic',
-            color: 'blue',
-          }}
-        >
-          {user?.fullName || 'Guest'}
-        </Box>
-        !!
-      </Typography>
 
       <Box mb={4}>
         <Button
@@ -264,38 +250,92 @@ const Dashboard: React.FC = () => {
         </Button>
         <Collapse in={helpOpen}>
           <Alert severity="info" sx={{ mt: 2 }}>
-            ReX helps you manage report templates and executions effectively. You can:
-            <ul>
-              <li>Create and edit templates.</li>
-              <li>Run reports and view execution logs.</li>
-              <li>Download generated reports and execution logs.</li>
-            </ul>
-            Explore the actions in the tables below to start managing your data!
+          <Typography variant="h5" gutterBottom>
+  How to Use <Box component="span" sx={{ fontWeight: 'bold', color: 'primary.main' }}>ReX</Box>
+</Typography>
+<Typography variant="body1" gutterBottom>
+  ReX helps you manage <Box component="span" sx={{ fontWeight: 'bold' }}>report templates</Box> and 
+  <Box component="span" sx={{ fontWeight: 'bold' }}>executions</Box> effectively. Follow these steps to get started:
+</Typography>
+
+<Box component="ol" sx={{ pl: 2 }}>
+  <li>
+    <Typography variant="body1" gutterBottom>
+      Use the <Box component="span" sx={{ fontWeight: 'bold', color: 'primary.main' }}>manifest file</Box> to add the ReX add-in to your Microsoft application (desktop or Office 365).
+    </Typography>
+  </li>
+  <li>
+    <Typography variant="body1" gutterBottom>
+      Create a template by adding <Box component="span" sx={{ fontWeight: 'bold' }}>placeholders</Box> using the 
+      <Box component="span" sx={{ fontStyle: 'italic', color: 'secondary.main' }}>TDE add-in</Box>. 
+      All Microsoft Office features are supported.
+    </Typography>
+  </li>
+  <li>
+    <Typography variant="body1" gutterBottom>
+      Once the template is created, you can <Box component="span" sx={{ fontWeight: 'bold', color: 'primary.main' }}>run reports</Box> in TDE.
+    </Typography>
+  </li>
+  <li>
+    <Typography variant="body1" gutterBottom>
+      If the template looks good, <Box component="span" sx={{ fontWeight: 'bold', color: 'secondary.main' }}>create a new template</Box> here. 
+      Use the template ID to generate reports by sending the required data.
+    </Typography>
+  </li>
+</Box>
+
+<Typography variant="h6" gutterBottom sx={{ mt: 3 }}>
+  Future Enhancements
+</Typography>
+
+<Box component="ul" sx={{ pl: 2 }}>
+  <li>
+    <Typography variant="body1" gutterBottom>
+      Add support for <Box component="span" sx={{ fontWeight: 'bold', color: 'primary.main' }}>scheduling reports</Box>.
+    </Typography>
+  </li>
+  <li>
+    <Typography variant="body1" gutterBottom>
+      Include <Box component="span" sx={{ fontWeight: 'bold', color: 'secondary.main' }}>more connectors</Box> to integrate with diverse data sources.
+    </Typography>
+  </li>
+  <li>
+    <Typography variant="body1" gutterBottom>
+      Enable <Box component="span" sx={{ fontWeight: 'bold', color: 'primary.main' }}>automated delivery</Box> of reports to various destinations.
+    </Typography>
+  </li>
+</Box>
+
           </Alert>
         </Collapse>
       </Box>
 
-      {/* Action Feedback Alert */}
       {alertMessage && (
         <Alert severity={alertType} sx={{ mb: 3 }}>
           {alertMessage}
         </Alert>
       )}
 
-      <Box mb={4}>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={() => setOpenCreateModal(true)}
-        >
-          Create Report Template
-        </Button>
-      </Box>
-
       <Box mb={6}>
-        <Typography variant="h6" gutterBottom>
-          Report Templates
-        </Typography>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            mb: 2, // optional, adds margin-bottom for spacing
+          }}
+        >
+          <Typography variant="h6" gutterBottom>
+            Report Templates
+          </Typography>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={() => setOpenCreateModal(true)}
+          >
+            Create
+          </Button>
+        </Box>
         {loading ? (
           <CircularProgress />
         ) : (
