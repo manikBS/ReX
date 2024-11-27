@@ -73,7 +73,7 @@ const ReportTemplateModal: React.FC<CreateReportTemplateModalProps> = ({
     try {
       if (reportTemplateId) {
         // PUT request for editing an existing template
-        await fetch(`/api/ReportTemplates/${reportTemplateId}`, {
+        await fetch(`https://d1635wk9i9xvey.cloudfront.net/api/ReportTemplates/${reportTemplateId}`, {
           method: 'PUT',
           headers: {
             'accept': '*/*',
@@ -84,7 +84,7 @@ const ReportTemplateModal: React.FC<CreateReportTemplateModalProps> = ({
         });
       } else {
         // POST request for creating a new template
-        await fetch('/api/ReportTemplates', {
+        await fetch('https://d1635wk9i9xvey.cloudfront.net/api/ReportTemplates', {
           method: 'POST',
           headers: {
             'accept': '*/*',

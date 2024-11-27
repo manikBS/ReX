@@ -19,24 +19,6 @@ const Auth: React.FC = () => {
             console.error('Error fetching ID Token:', error);
         }
     };
-    
-    const fetchUserDetails = async () => {
-        const response = await fetch('/api/get-user-details', {
-            method: 'POST',
-            headers: {
-                'Content-Type': 'application/json',
-                Authorization: `Bearer ${idToken.__raw}`,
-            },
-        });
-
-        if (response.ok) {
-            const userDetails = await response.json();
-            setFetchedUser(userDetails);
-            console.log('Fetched User Details:', userDetails);
-        } else {
-            console.error('Error fetching user details:', response.statusText);
-        }
-    };
 
     const handleLogin = () => {
         // Check if an ID Token is provided

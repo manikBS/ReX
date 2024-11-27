@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>ReX Tde Launcher</title>
+    <style>
+      body {
+        font-family: Arial, sans-serif;
+        text-align: center;
+        margin: 50px;
+      }
+      button {
+        padding: 10px 20px;
+        margin: 10px;
+        font-size: 16px;
+        cursor: pointer;
+      }
+    </style>
+  </head>
+  <body>
+    <h1>ReX TDE Launcher</h1>
+    <p>Select the Office app to launch:</p>
+    <button onclick="startDebugging('Excel')">Excel</button>
+    <button onclick="startDebugging('Word')">Word</button>
+    <button onclick="startDebugging('PowerPoint')">PowerPoint</button>
+    <p id="status"></p>
+    <script src="./src/renderer.js"></script>
+  </body>
+</html>

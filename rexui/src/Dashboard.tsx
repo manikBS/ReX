@@ -4,10 +4,12 @@ import {
   Button,
   Typography,
   CircularProgress,
-  Collapse,
   Alert,
   Tooltip,
-  IconButton
+  IconButton,
+  Accordion,
+  AccordionDetails,
+  AccordionSummary
 } from '@mui/material';
 import { DataGrid, GridActionsCellItem } from '@mui/x-data-grid';
 import { useAuth, useUser } from '@clerk/clerk-react';
@@ -19,6 +21,10 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ReportTemplateModal from './ReportTemplateModal';
 import ReportRunModal from './ReportRunModal';
+import PlayCircleOutlineIcon from '@mui/icons-material/PlayCircleOutline';
+import DesktopWindowsIcon from '@mui/icons-material/DesktopWindows';
+import AppleIcon from '@mui/icons-material/Apple'
+import ComputerIcon from '@mui/icons-material/Computer';
 
 const Dashboard: React.FC = () => {
   const { user } = useUser();
@@ -28,7 +34,6 @@ const Dashboard: React.FC = () => {
   const [loading, setLoading] = useState(false);
   const [alertMessage, setAlertMessage] = useState<string | null>(null);
   const [alertType, setAlertType] = useState<'success' | 'error'>('success');
-  const [helpOpen, setHelpOpen] = useState(false);
   const [openCreateModal, setOpenCreateModal] = useState(false);
   const [openEditModal, setOpenEditModal] = useState(false);
   const [openRunModal, setOpenRunModal] = useState(false);
@@ -37,7 +42,7 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     const fetchReportTemplates = async () => {
       try {
-        const response = await fetch('/api/ReportTemplates', {
+        const response = await fetch('https://d1635wk9i9xvey.cloudfront.net/api/ReportTemplates', {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -63,7 +68,7 @@ const Dashboard: React.FC = () => {
     const fetchReportExecutions = async () => {
       setLoading(true);
       try {
-        const response = await fetch('/api/ReportBuilder', {
+        const response = await fetch('https://d1635wk9i9xvey.cloudfront.net/api/ReportBuilder', {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -107,7 +112,7 @@ const Dashboard: React.FC = () => {
 
   const handleDeleteTemplate = async (id: string) => {
     try {
-      const response = await fetch(`/api/ReportTemplates/${id}`, {
+      const response = await fetch(`https://d1635wk9i9xvey.cloudfront.net/api/ReportTemplates/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${await getToken({template: "default"})}`,
@@ -239,63 +244,174 @@ const Dashboard: React.FC = () => {
 
   return (
     <Box p={4}>
-      <Typography variant="h4" gutterBottom>
-        Welcome{' '}
-        <Box
-          component="span"
-          sx={{
-            fontFamily: `'Caveat', cursive`,
-            fontStyle: 'italic',
-            color: 'blue',
-          }}
-        >
-          {user?.fullName || 'Guest'}
-        </Box>
-        !!
+
+<Box mb={4} sx={{borderRadius: 0}}>
+  <Accordion
+    sx={{
+      borderRadius: 0, 
+      border: '1px solid',
+      borderColor: 'divider',
+    }}
+  >
+    <AccordionSummary
+      expandIcon={<ExpandMoreIcon />}
+      aria-controls="rex-documentation-content"
+      id="rex-documentation-header"
+    >
+      <Typography variant="h6" gutterBottom>
+          How to Use <Box component="span" sx={{ fontWeight: 'bold', color: 'primary.main' }}>ReX</Box>
       </Typography>
+    </AccordionSummary>
+    <AccordionDetails>
+      <Box sx={{ p: 3, bgcolor: 'background.paper', borderRadius: 0, borderLeft: '4px solid', borderColor: 'primary.main'}}>
+        <Typography variant="body1" gutterBottom>
+          ReX simplifies the management of <Box component="span" sx={{ fontWeight: 'bold' }}>report templates</Box> and <Box component="span" sx={{ fontWeight: 'bold' }}>executions</Box>. Follow the steps below to integrate and start using ReX effectively.
+        </Typography>
 
-      <Box mb={4}>
-        <Button
-          variant="outlined"
-          startIcon={<ExpandMoreIcon />}
-          onClick={() => setHelpOpen(!helpOpen)}
-        >
-          How to Use ReX
-        </Button>
-        <Collapse in={helpOpen}>
-          <Alert severity="info" sx={{ mt: 2 }}>
-            ReX helps you manage report templates and executions effectively. You can:
-            <ul>
-              <li>Create and edit templates.</li>
-              <li>Run reports and view execution logs.</li>
-              <li>Download generated reports and execution logs.</li>
-            </ul>
-            Explore the actions in the tables below to start managing your data!
-          </Alert>
-        </Collapse>
+        <Box sx={{ mt: 4 }}>
+          <Typography variant="h6" gutterBottom>
+            Step 1: Install TDE(Template Development Environment) in Microsoft Office
+          </Typography>
+          <Typography variant="body1">
+            For web applications, download the manifest file by clicking the button below and upload it to your Microsoft Office application.
+          </Typography>
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<DownloadIcon />}
+            href="https://d1ky8bh11jlyuq.cloudfront.net/manifest.xml"
+            target="_blank"
+            rel="noopener noreferrer"
+            sx={{ mt: 2 }}
+          >
+            Download Manifest File
+          </Button>
+          <Typography variant="body1" sx={{ mt: 2 }}>
+            For desktop applications, download the appropriate installer based on your operating system:
+          </Typography>
+          <Box sx={{ display: 'flex', gap: 2, mt: 2 }}>
+            <Button
+              variant="contained"
+              startIcon={<DesktopWindowsIcon />}
+              href="https://d1ky8bh11jlyuq.cloudfront.net/rex-tde-win.exe"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download for Windows
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<AppleIcon />}
+              href="https://d1ky8bh11jlyuq.cloudfront.net/rex-tde-macos"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download for macOS
+            </Button>
+            <Button
+              variant="contained"
+              startIcon={<ComputerIcon />}
+              href="https://d1ky8bh11jlyuq.cloudfront.net/rex-tde-linux"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Download for Linux
+            </Button>
+          </Box>
+          <Typography variant="body1" sx={{ mt: 4, fontStyle: 'italic' }}>
+            <strong>Note:</strong> This is a temporary solution until the TDE add-in becomes available on the Microsoft Store.
+          </Typography>
+        </Box>
+
+        <Box sx={{ mt: 4 }}>
+          <Typography variant="h6" gutterBottom>
+            Step 2: Create Templates in TDE
+          </Typography>
+          <Typography variant="body1">
+            Use the TDE add-in to create templates by adding <Box component="span" sx={{ fontWeight: 'bold' }}>placeholders</Box>. TDE supports all standard Microsoft Office features for template creation and design.
+          </Typography>
+          <Typography variant="body1" gutterBottom>
+            Learn how to use TDE for templating by watching the following videos:
+          </Typography>
+          <Box sx={{ display: 'flex', flexDirection: 'column', gap: 2, mt: 2 }}>
+            <Button
+              variant="outlined"
+              startIcon={<PlayCircleOutlineIcon />}
+              href="https://www.youtube.com/watch?v=cX9eZ6JaXrI"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Watch: How Templating Works with ReX
+            </Button>
+            <Button
+              variant="outlined"
+              startIcon={<PlayCircleOutlineIcon />}
+              href="https://www.youtube.com/watch?v=9J6nXdzq_lA"
+              target="_blank"
+              rel="noopener noreferrer"
+            >
+              Watch: Advanced Templating in ReX
+            </Button>
+          </Box>
+        </Box>
+
+        <Box sx={{ mt: 4 }}>
+          <Typography variant="h6" gutterBottom>
+            Step 3: Test and Execute Reports
+          </Typography>
+          <Typography variant="body1">
+            Once your template is created, test and execute reports within TDE. If the output meets your expectations, create a new template in ReX. Use the template ID to generate reports by sending the required data.
+          </Typography>
+        </Box>
+
+        <Box sx={{ mt: 4, p: 2, color: 'text.primary', borderLeft: '4px solid', borderColor: 'primary.main' }}>
+          <Typography variant="body1" gutterBottom>
+             We are constantly working to enhance ReX with additional features. This UI will be further used for below features
+          </Typography>
+          <Box sx={{ mt: 2, ml: 2 }}>
+            <Typography variant="body1">
+              - Support for scheduling reports.
+            </Typography>
+            <Typography variant="body1">
+              - Integration with more data source connectors.
+            </Typography>
+            <Typography variant="body1">
+              - Automated delivery of reports to various destinations.
+            </Typography>
+          </Box>
+        </Box>
       </Box>
+    </AccordionDetails>
+  </Accordion>
+</Box>
 
-      {/* Action Feedback Alert */}
+
       {alertMessage && (
         <Alert severity={alertType} sx={{ mb: 3 }}>
           {alertMessage}
         </Alert>
       )}
 
-      <Box mb={4}>
-        <Button
-          variant="contained"
-          color="primary"
-          onClick={() => setOpenCreateModal(true)}
-        >
-          Create Report Template
-        </Button>
-      </Box>
-
       <Box mb={6}>
-        <Typography variant="h6" gutterBottom>
-          Report Templates
-        </Typography>
+        <Box
+          sx={{
+            display: 'flex',
+            justifyContent: 'space-between',
+            alignItems: 'center',
+            mb: 2, // optional, adds margin-bottom for spacing
+          }}
+        >
+          <Typography variant="h6" gutterBottom>
+            Report Templates
+          </Typography>
+          <Button
+            variant="contained"
+            color="primary"
+            onClick={() => setOpenCreateModal(true)}
+          >
+            Create
+          </Button>
+        </Box>
         {loading ? (
           <CircularProgress />
         ) : (
