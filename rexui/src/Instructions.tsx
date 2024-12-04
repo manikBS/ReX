@@ -22,7 +22,7 @@ const Instructions = () => {
     <Box
       mb={4}
       sx={{
-        boxShadow: 6,
+        boxShadow: 4,
         backgroundColor: 'background.paper',
         borderRadius: 0,
       }}
@@ -56,10 +56,10 @@ const Instructions = () => {
             sx={{
               backgroundColor: 'white',
               mb: 6,
-              boxShadow: 6,
-              ml: 2, // Left margin for child accordion
+              boxShadow: 4,
+              ml: 2,
             }}
-            defaultExpanded={false} // Closed by default
+            defaultExpanded={false} 
           >
             <AccordionSummary
               expandIcon={<ExpandMoreIcon />}
@@ -125,10 +125,10 @@ const Instructions = () => {
             sx={{
               backgroundColor: 'white',
               mb: 6,
-              boxShadow: 6,
-              ml: 2, // Left margin for child accordion
+              boxShadow: 4,
+              ml: 2, 
             }}
-            defaultExpanded={false} // Closed by default
+            defaultExpanded={false} 
           >
             <AccordionSummary
               expandIcon={<ExpandMoreIcon />}
@@ -172,10 +172,10 @@ const Instructions = () => {
             sx={{
               backgroundColor: 'white',
               mb: 6,
-              boxShadow: 6,
-              ml: 2, // Left margin for child accordion
+              boxShadow: 4,
+              ml: 2, 
             }}
-            defaultExpanded={false} // Closed by default
+            defaultExpanded={false} 
           >
             <AccordionSummary
               expandIcon={<ExpandMoreIcon />}
