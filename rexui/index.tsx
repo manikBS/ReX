@@ -5,7 +5,6 @@ import App from './src/App.tsx'
 import { Provider } from "react-redux";
 import { store } from "./src/stateManagement/store.tsx";
 import { ClerkProvider } from '@clerk/clerk-react';
-import React from 'react';
 
 createRoot(document.getElementById('container')!).render(
   <StrictMode>

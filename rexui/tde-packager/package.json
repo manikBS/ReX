@@ -3,44 +3,43 @@
     "version": "1.0.0",
     "main": "src/main.js",
     "scripts": {
-      "start": "electron .",
-      "build": "electron-builder",
-      "build-linux": "electron-builder --linux",
-      "build-mac": "electron-builder --mac",
-      "build-win": "electron-builder --win",
-      "package-win": "npx electron-packager . rex-launcher --platform=win32 --arch=x64 --out=dist --overwrite --prune=false",
-      "package-linux": "npx electron-packager . rex-launcher --platform=linux --arch=x64 --out=dist --overwrite --prune=false",
-      "package-mac": "npx electron-packager . rex-launcher --platform=darwin --arch=x64 --out=dist --overwrite --prune=false"
+        "start": "electron .",
+        "build": "electron-builder",
+        "build-linux": "electron-builder --linux",
+        "build-mac": "electron-builder --mac",
+        "build-win": "electron-builder --win",
+        "package-win": "npx electron-packager . rex-launcher --platform=win32 --arch=x64 --out=dist --overwrite --prune=false",
+        "package-linux": "npx electron-packager . rex-launcher --platform=linux --arch=x64 --out=dist --overwrite --prune=false",
+        "package-mac": "npx electron-packager . rex-launcher --platform=darwin --arch=x64 --out=dist --overwrite --prune=false"
     },
     "dependencies": {
-      "office-addin-debugging": "^5.0.0",
-      "tslib": "^2.6.2"
+        "office-addin-debugging": "^5.0.0",
+        "semver": "^7.6.3",
+        "tslib": "^2.6.2"
     },
     "devDependencies": {
-      "electron": "^25.0.0",
-      "electron-builder": "^24.6.2"
+        "electron": "^25.0.0",
+        "electron-builder": "^24.6.2"
     },
     "build": {
-      "appId": "com.rex.ui.officelauncher",
-      "files": [
-        "dist/**/*",
-        "src/**/*",
-        "node_modules/**/*",
-        "package.json",
-        "manifest.xml"
-      ],
-      "directories": {
-        "output": "dist"
-      },
-      "win": {
-      "target": "nsis"
-      },
-      "mac": {
-        "target": "dmg"
-      },
-      "linux": {
-        "target": "AppImage"
-      }
+        "appId": "com.rex.ui.officelauncher",
+        "files": [
+            "dist/**/*",
+            "src/**/*",
+            "package.json",
+            "manifest.xml"
+        ],
+        "directories": {
+            "output": "dist"
+        },
+        "win": {
+            "target": "nsis"
+        },
+        "mac": {
+            "target": "dmg"
+        },
+        "linux": {
+            "target": "AppImage"
+        }
     }
-  }
-  
+}
