@@ -17,7 +17,7 @@ export const rexThemeSpec = (host) => {
       }
     },
     shape: {
-      borderRadius: 10,
+      borderRadius: 0,
     },
     typography: {
       fontSize: 12,
@@ -176,6 +176,47 @@ export const rexThemeSpec = (host) => {
             padding: 0,
             paddingLeft: "8px",
             paddingBottom: "4px",
+          },
+        },
+      },
+      MuiAccordion: {
+        styleOverrides: {
+          root: {
+            borderRadius: 0, // Removes border-radius for all accordions
+            '&:first-of-type': {
+              borderTopLeftRadius: 0, // Ensures square edges for the first accordion
+              borderTopRightRadius: 0,
+            },
+            '&:last-of-type': {
+              borderBottomLeftRadius: 0, // Ensures square edges for the last accordion
+              borderBottomRightRadius: 0,
+            },
+          },
+        },
+      },
+      MuiAccordionSummary: {
+        styleOverrides: {
+          root: {
+            borderBottom: '1px solid', // Adds a bottom border for separation
+            marginLeft: '5px',
+            marginBottom: 0,
+            '&.Mui-expanded': {
+              minHeight: '48px', // Adjust the height when expanded
+            },
+          },
+          content: {
+            margin: '12px 0', // Adjusts inner spacing
+            '&.Mui-expanded': {
+              margin: '12px 0',
+            },
+          },
+        },
+      },
+      MuiAccordionDetails: {
+        styleOverrides: {
+          root: {
+            margin: '16px', // Consistent padding for content
+            backgroundColor: 'background.paper', // Ensure same background
           },
         },
       },

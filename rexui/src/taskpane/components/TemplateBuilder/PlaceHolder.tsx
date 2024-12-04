@@ -1,7 +1,6 @@
 import React, { useState } from "react";
 import {
   Box,
-  Button,
   Card,
   CardActions,
   CardContent,
@@ -23,7 +22,7 @@ import ContentPasteGoSharpIcon from "@mui/icons-material/ContentPasteGoSharp";
 import ExpandMoreIcon from '@mui/icons-material/ExpandMore';
 import ExpandLessIcon from '@mui/icons-material/ExpandLess';
 import { useDispatch, useSelector } from "react-redux";
-import Fuse from "fuse.js"; // Import Fuse.js for fuzzy search
+import Fuse from "fuse.js"; 
 import { allPlaceholders, setCurrentSelectionField, PlaceholderType } from "../../../stateManagement/placeholdersSlice";
 import OfficeInteropManager from "../../utils/officeFunctions";
 
