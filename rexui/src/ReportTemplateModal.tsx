@@ -8,6 +8,8 @@ import {
   Button,
   LinearProgress,
   InputAdornment,
+  Alert,
+  Slide,
 } from '@mui/material';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import { useAuth } from '@clerk/clerk-react';
@@ -27,6 +29,7 @@ const ReportTemplateModal: React.FC<CreateReportTemplateModalProps> = ({
   const [file, setFile] = useState<File | null>(null);
   const [contentType, setContentType] = useState('');
   const [isUploading, setIsUploading] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const [fileContent, setFileContent] = useState<string | null>(null);
   const fileInputRef = useRef<HTMLInputElement | null>(null);
   const { getToken } = useAuth();
@@ -94,10 +97,11 @@ const ReportTemplateModal: React.FC<CreateReportTemplateModalProps> = ({
           body: JSON.stringify(payload),
         });
       }
-
+      setErrorMessage(null)
       onClose();
     } catch (error) {
       console.error('Error creating/editing report template:', error);
+      setErrorMessage('Error creating/editing report template:' + error)
     } finally {
       setIsUploading(false);
     }
@@ -145,6 +149,13 @@ const ReportTemplateModal: React.FC<CreateReportTemplateModalProps> = ({
 
         {/* Display progress bar during upload */}
         {isUploading && <LinearProgress />}
+        {!isUploading && errorMessage!==null && (
+            <Slide in={true} direction="down">
+              <Alert severity="error" sx={{ mb: 2 }} onClose={()=>setErrorMessage(null)} >
+                {errorMessage}
+              </Alert>
+            </Slide>
+        )}
       </DialogContent>
       <DialogActions>
         <Button onClick={onClose} color="primary">
@@ -154,7 +165,7 @@ const ReportTemplateModal: React.FC<CreateReportTemplateModalProps> = ({
           onClick={handleCreateOrEdit}
           color="primary"
           variant="contained"
-          disabled={isUploading}  // Disable button during upload
+          disabled={isUploading}  
         >
           {reportTemplateId ? 'Save Changes' : 'Create'}
         </Button>

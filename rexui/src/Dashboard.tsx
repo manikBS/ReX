@@ -52,11 +52,11 @@ const Dashboard: React.FC = () => {
         }
 
         const templates = await response.json();
-        setReportTemplates(templates); // Store templates in the state
+        setReportTemplates(templates); 
       } catch (error) {
-        setError(error.message); // Handle error
+        setError(error.message); 
       } finally {
-        setLoading(false); // Stop loading
+        setLoading(false); 
       }
     };
 
@@ -132,8 +132,19 @@ const Dashboard: React.FC = () => {
     }
   };
 
-  const handleDownloadTemplate = (name: string) => {
-    handleActionFeedback(`Downloading template: ${name}`, 'success');
+  const handleDownloadTemplate = (id: string) => {
+    const template = reportTemplates.find((t) => t.id === id);
+
+  if (template) {
+    const blob = new Blob([template.content], { type: template.contentType });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `${template.name}.pptx`; 
+    link.click();
+    URL.revokeObjectURL(link.href); 
+  } else {
+    console.error('Template with ID ', id, 'not found.');
+  }
   };
 
   const handleEditTemplate = (id: string) => {
@@ -186,7 +197,7 @@ const Dashboard: React.FC = () => {
           <GridActionsCellItem
             icon={<DownloadIcon />}
             label="Download"
-            onClick={() => handleDownloadTemplate(params.row.name)}
+            onClick={() => handleDownloadTemplate(params.row.id)}
           />
         </Tooltip>,
         <Tooltip title="Delete Template">
@@ -264,7 +275,7 @@ const Dashboard: React.FC = () => {
       <Box mb={6}>
         <Box
           sx={{
-            boxShadow: 6,
+            boxShadow: 4,
             overflow: 'hidden',
           }}
         >
@@ -325,7 +336,7 @@ const Dashboard: React.FC = () => {
         <Box>
           <Box
             sx={{
-              boxShadow: 6,
+              boxShadow: 4,
               overflow: 'hidden',
             }}
           >

@@ -1,8 +1,10 @@
 import React from 'react';
-import { AppBar, Toolbar, Typography, Button, Box } from '@mui/material';
+import { AppBar, Toolbar, Typography, Button, Box, IconButton } from '@mui/material';
 import { Link, useLocation } from 'react-router-dom';
 import { SignedIn, SignedOut, SignInButton, SignUpButton, UserButton } from '@clerk/clerk-react';
-import { useAuth, useUser } from '@clerk/clerk-react';
+import { useUser } from '@clerk/clerk-react';
+import { LinkedIn, GitHub } from '@mui/icons-material';
+
 
 const Header: React.FC = () => {
   const location = useLocation();
@@ -70,8 +72,35 @@ const Header: React.FC = () => {
               </Button>
             </Box>
 
-            {/* Authentication Buttons */}
             <Box sx={{ display: 'flex', gap: 1 }}>
+            <IconButton 
+                component="a" 
+                href="https://linkedin.comhttps://www.linkedin.com/company/99073957/admin/dashboard/" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                sx={{
+                  color: '#0077B5',
+                  '&:hover': {
+                    color: '#005582',
+                  },
+                }}
+              >
+                <LinkedIn fontSize="medium" />
+              </IconButton>
+              <IconButton 
+                component="a" 
+                href="https://github.com/manikBS/ReX" 
+                target="_blank" 
+                rel="noopener noreferrer"
+                sx={{
+                  color: '#333',
+                  '&:hover': {
+                    color: '#000',
+                  },
+                }}
+              >
+                <GitHub fontSize="medium" />
+              </IconButton>
               <Typography gutterBottom sx={{ marginRight: '1rem', marginBottom: '0rem', marginTop: '0.3rem' }}>
                 Welcome{' '}
                 <Box
@@ -83,6 +112,7 @@ const Header: React.FC = () => {
                   {user?.fullName || 'Guest'}
                 </Box>
               </Typography>
+              
               <SignedOut>
                 <SignInButton mode="modal">
                   <Button 

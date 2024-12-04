@@ -8,7 +8,10 @@ import {
   FormControlLabel,
   Switch,
   Button,
+  LinearProgress,
   InputAdornment,
+  Alert,
+  Slide,
 } from '@mui/material';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import { useAuth } from '@clerk/clerk-react';
@@ -24,6 +27,8 @@ const RunReportModal: React.FC<RunReportModalProps> = ({ open, onClose, reportTe
   const [currentDataFile, setCurrentDataFile] = useState<File | null>(null);
   const [outputFileName, setOutputFileName] = useState('');
   const [isPdfConversion, setIsPdfConversion] = useState(false);
+  const [isExecuting, setIsExecuting] = useState(false);
+  const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const dataFileInputRef = useRef<HTMLInputElement | null>(null);
   const { getToken } = useAuth();
 
@@ -43,6 +48,7 @@ const RunReportModal: React.FC<RunReportModalProps> = ({ open, onClose, reportTe
       console.error('Either Office file or reportTemplated should be present.');
       return;
     }
+    setIsExecuting(true);
 
     const formData = new FormData();
     if(reportTemplateId)
@@ -78,8 +84,13 @@ const RunReportModal: React.FC<RunReportModalProps> = ({ open, onClose, reportTe
       document.body.appendChild(a);
       a.click();
       window.URL.revokeObjectURL(url);
+      setErrorMessage(null)
+      onClose();
     } catch (error) {
       console.error('Error downloading file:', error);
+      setErrorMessage('Error downloading file:' +  error)
+    } finally {
+      setIsExecuting(false);
     }
   };
 
@@ -129,9 +140,17 @@ const RunReportModal: React.FC<RunReportModalProps> = ({ open, onClose, reportTe
           fullWidth
           size="small"
         />
+        {isExecuting && <LinearProgress />}
+        {!isExecuting && errorMessage!==null && (
+            <Slide in={true} direction="down">
+              <Alert severity="error" sx={{ mb: 2 }} onClose={()=>setErrorMessage(null)} >
+                {errorMessage}
+              </Alert>
+            </Slide>
+        )}
       </DialogContent>
       <DialogActions>
-        <Button onClick={handleRunAction}>Run</Button>
+        <Button onClick={handleRunAction} disabled={isExecuting}>Run</Button>
       </DialogActions>
     </Dialog>
   );

@@ -112,7 +112,7 @@ const HomePage: React.FC = () => {
             {
               title: 'Advanced Template Editing',
               description:
-                'Utilize our robust, browser-based template editor to design visually compelling reports. Save time and resources with intuitive editing capabilities, requiring no additional software installation.',
+                'Utilize our robust, template editor to design visually compelling reports. Save time and resources with intuitive editing capabilities, requiring no additional software installation.',
               icon: <DesignServices fontSize="large" color="primary" />,
             },
             {
@@ -202,7 +202,7 @@ const HomePage: React.FC = () => {
                   [
                     'User Experience',
                     'Desktop-based, reliant on outdated interfaces',
-                    'Complex and unintuitive design',
+                    'Complex and slow learning curve',
                     'Seamless integration with MS Office desktop and web environments',
                   ],
                   [
@@ -219,8 +219,8 @@ const HomePage: React.FC = () => {
                   ],
                   [
                     'Report Types',
-                    'Pixel-perfect PDFs',
-                    'Focused on transactional reporting',
+                    'Supports all major formats, including PDFs, Excel, PowerPoint, and Word',
+                    'Focused only on PDFs',
                     'Supports all major formats, including PDFs, Excel, PowerPoint, and Word',
                   ],
                 ].map((row, rowIndex) => (
