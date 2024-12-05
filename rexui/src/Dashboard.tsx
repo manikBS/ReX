@@ -136,10 +136,13 @@ const Dashboard: React.FC = () => {
     const template = reportTemplates.find((t) => t.id === id);
 
   if (template) {
-    const blob = new Blob([template.content], { type: template.contentType });
+    const byteString = atob(template.content);
+    const byteNum = Array.from(byteString, (char) => char.charCodeAt(0));
+    const byteArray = new Uint8Array(byteNum);
+    const blob = new Blob([byteArray], { type: template.contentType });
     const link = document.createElement('a');
     link.href = URL.createObjectURL(blob);
-    link.download = `${template.name}.pptx`; 
+    link.download = `${template.name}`; 
     link.click();
     URL.revokeObjectURL(link.href); 
   } else {
