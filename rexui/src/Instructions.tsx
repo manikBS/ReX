@@ -71,7 +71,7 @@ const Instructions = () => {
             </AccordionSummary>
             <AccordionDetails>
               <Typography variant="body1" gutterBottom>
-                For web applications, download the manifest file and upload it to Microsoft Office.
+                For web applications, download the manifest file and upload it to Microsoft Office. Refer <a href="https://learn.microsoft.com/en-us/office/dev/add-ins/testing/sideload-office-add-ins-for-testing#manually-sideload-an-add-in-to-office-on-the-web">here</a>
               </Typography>
               <Button
                 variant="contained"
