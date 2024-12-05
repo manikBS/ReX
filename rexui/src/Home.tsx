@@ -19,6 +19,7 @@ import {
   DesignServices, 
   Report 
 } from '@mui/icons-material';
+import Instructions from './Instructions';
 
 // Custom Theme
 const theme = createTheme({
@@ -157,7 +158,7 @@ const HomePage: React.FC = () => {
             </Grid>
           ))}
         </Grid>
-
+        <Instructions />
         {/* Comparison Section */}
         <Box sx={{ my: 6 }}>
           <Typography

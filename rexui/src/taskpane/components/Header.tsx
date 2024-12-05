@@ -75,7 +75,7 @@ const Header: React.FC = () => {
             <Box sx={{ display: 'flex', gap: 1 }}>
             <IconButton 
                 component="a" 
-                href="https://linkedin.comhttps://www.linkedin.com/company/99073957/admin/dashboard/" 
+                href="https://www.linkedin.com/company/99073957/admin/dashboard/" 
                 target="_blank" 
                 rel="noopener noreferrer"
                 sx={{
