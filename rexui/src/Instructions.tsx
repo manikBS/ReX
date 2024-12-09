@@ -14,7 +14,7 @@ import {
   Computer as ComputerIcon,
   PlayCircleOutline as PlayCircleOutlineIcon,
 } from '@mui/icons-material';
-const backendUrl = import.meta.env.BACKEND_URL;
+const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
 const Instructions = () => {
   return (

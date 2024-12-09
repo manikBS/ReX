@@ -15,6 +15,7 @@ import {
 } from '@mui/material';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import { useAuth } from '@clerk/clerk-react';
+const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
 interface RunReportModalProps {
   open: boolean;
@@ -59,7 +60,7 @@ const RunReportModal: React.FC<RunReportModalProps> = ({ open, onClose, reportTe
     formData.append('IsPdfConversion', isPdfConversion.toString());
     formData.append('OutputFileName', outputFileName);
     try {
-      const response = await fetch(`https://d1635wk9i9xvey.cloudfront.net/api/ReportBuilder/${reportTemplateId?"generateById":"generate"}?isPdfConversion=${isPdfConversion}&outputFileName=${outputFileName}`, {
+      const response = await fetch(`${backendUrl}/api/ReportBuilder/${reportTemplateId?"generateById":"generate"}?isPdfConversion=${isPdfConversion}&outputFileName=${outputFileName}`, {
         method: 'POST',
         body: formData,
         headers: {

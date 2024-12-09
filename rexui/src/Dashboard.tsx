@@ -21,6 +21,7 @@ import ViewAgendaTwoToneIcon from '@mui/icons-material/ViewAgendaTwoTone';
 import ReportTemplateModal from './ReportTemplateModal';
 import ReportRunModal from './ReportRunModal';
 import Instructions from './Instructions';
+const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
 const Dashboard: React.FC = () => {
   const { user } = useUser();
@@ -39,7 +40,7 @@ const Dashboard: React.FC = () => {
   useEffect(() => {
     const fetchReportTemplates = async () => {
       try {
-        const response = await fetch('https://d1635wk9i9xvey.cloudfront.net/api/ReportTemplates', {
+        const response = await fetch(`${backendUrl}/api/ReportTemplates`, {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -65,7 +66,7 @@ const Dashboard: React.FC = () => {
     const fetchReportExecutions = async () => {
       setLoading(true);
       try {
-        const response = await fetch('https://d1635wk9i9xvey.cloudfront.net/api/ReportBuilder', {
+        const response = await fetch(`${backendUrl}/api/ReportBuilder`, {
           method: 'GET',
           headers: {
             'accept': '*/*',
@@ -109,7 +110,7 @@ const Dashboard: React.FC = () => {
 
   const handleDeleteTemplate = async (id: string) => {
     try {
-      const response = await fetch(`https://d1635wk9i9xvey.cloudfront.net/api/ReportTemplates/${id}`, {
+      const response = await fetch(`${backendUrl}/api/ReportTemplates/${id}`, {
         method: 'DELETE',
         headers: {
           'Authorization': `Bearer ${await getToken({template: "default"})}`,

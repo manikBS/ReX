@@ -13,7 +13,7 @@ import {
 } from '@mui/material';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import { useAuth } from '@clerk/clerk-react';
-const backendUrl = import.meta.env.BACKEND_URL;
+const backendUrl = import.meta.env.VITE_BACKEND_URL;
 
 interface CreateReportTemplateModalProps {
   open: boolean;
