@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import FileUploadIcon from '@mui/icons-material/FileUpload';
 import { useAuth } from '@clerk/clerk-react';
+const backendUrl = import.meta.env.BACKEND_URL;
 
 interface CreateReportTemplateModalProps {
   open: boolean;
@@ -76,7 +77,7 @@ const ReportTemplateModal: React.FC<CreateReportTemplateModalProps> = ({
     try {
       if (reportTemplateId) {
         // PUT request for editing an existing template
-        await fetch(`https://d1635wk9i9xvey.cloudfront.net/api/ReportTemplates/${reportTemplateId}`, {
+        await fetch(`${backendUrl}/api/ReportTemplates/${reportTemplateId}`, {
           method: 'PUT',
           headers: {
             'accept': '*/*',
@@ -87,7 +88,7 @@ const ReportTemplateModal: React.FC<CreateReportTemplateModalProps> = ({
         });
       } else {
         // POST request for creating a new template
-        await fetch('https://d1635wk9i9xvey.cloudfront.net/api/ReportTemplates', {
+        await fetch(`${backendUrl}/api/ReportTemplates`, {
           method: 'POST',
           headers: {
             'accept': '*/*',

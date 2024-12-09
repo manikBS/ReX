@@ -1,4 +1,3 @@
-import React from 'react';
 import {
   Accordion,
   AccordionSummary,
@@ -6,7 +5,6 @@ import {
   Typography,
   Box,
   Button,
-  Alert,
 } from '@mui/material';
 import {
   ExpandMore as ExpandMoreIcon,
@@ -16,6 +14,7 @@ import {
   Computer as ComputerIcon,
   PlayCircleOutline as PlayCircleOutlineIcon,
 } from '@mui/icons-material';
+const backendUrl = import.meta.env.BACKEND_URL;
 
 const Instructions = () => {
   return (
@@ -77,7 +76,7 @@ const Instructions = () => {
                 variant="contained"
                 color="primary"
                 startIcon={<DownloadIcon />}
-                href="https://d1ky8bh11jlyuq.cloudfront.net/manifest.xml"
+                href={`${backendUrl}/manifest.xml`}
                 target="_blank"
                 rel="noopener noreferrer"
                 sx={{ mt: 2 }}
@@ -90,7 +89,7 @@ const Instructions = () => {
                 <Button
                   variant="contained"
                   startIcon={<DesktopWindowsIcon />}
-                  href="https://d1ky8bh11jlyuq.cloudfront.net/rex-launcher-win32-x64.zip"
+                  href={`${backendUrl}/rex-launcher-win32-x64.zip`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -99,7 +98,7 @@ const Instructions = () => {
                 <Button
                   variant="contained"
                   startIcon={<AppleIcon />}
-                  href="https://d1ky8bh11jlyuq.cloudfront.net/rex-launcher-darwin-x64.zip"
+                  href={`${backendUrl}/rex-launcher-darwin-x64.zip`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -108,7 +107,7 @@ const Instructions = () => {
                 <Button
                   variant="contained"
                   startIcon={<ComputerIcon />}
-                  href="https://d1ky8bh11jlyuq.cloudfront.net/rex-launcher-linux-x64.zip"
+                  href={`${backendUrl}/rex-launcher-linux-x64.zip`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

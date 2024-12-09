@@ -8,7 +8,7 @@ using ReXReportBuilder.Core;
 using ReXReportBuilder.Model;
 using ReXReportBuilder.Repository;
 
-[Authorize]
+//[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class ReportBuilderController : ControllerBase

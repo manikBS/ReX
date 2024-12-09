@@ -87,5 +87,8 @@
     "vite-plugin-eslint": "^1.8.1",
     "vite-plugin-office-addin": "^2.0.0",
     "vite-plugin-static-copy": "^2.1.0"
+  },
+  "optionalDependencies": {
+    "@rollup/rollup-darwin-arm64": "4.28.1" 
   }
 }
