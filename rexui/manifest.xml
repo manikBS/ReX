@@ -6,8 +6,8 @@
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="ReX TDE"/>
   <Description DefaultValue="IDE to build template!"/>
-  <IconUrl DefaultValue="https://d1ky8bh11jlyuq.cloudfront.net/logo-32.png"/>
-  <HighResolutionIconUrl DefaultValue="https://d1ky8bh11jlyuq.cloudfront.net/logo-64.png"/>
+  <IconUrl DefaultValue="http://localhost:3000/logo-32.png"/>
+  <HighResolutionIconUrl DefaultValue="http://localhost:3000/logo-64.png"/>
   <SupportUrl DefaultValue="https://github.com/manikBS"/>
   <AppDomains>
     <AppDomain>https://github.com/manikBS</AppDomain>
@@ -18,7 +18,7 @@
     <Host Name="Presentation"/>
   </Hosts>
   <DefaultSettings>
-    <SourceLocation DefaultValue="https://d1ky8bh11jlyuq.cloudfront.net/#/tde"/>
+    <SourceLocation DefaultValue="http://localhost:3000/#/tde"/>
   </DefaultSettings>
   <Permissions>ReadWriteDocument</Permissions>
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
@@ -140,13 +140,13 @@
     </Hosts>
     <Resources>
       <bt:Images>
-        <bt:Image id="Icon.16x16" DefaultValue="https://d1ky8bh11jlyuq.cloudfront.net/logo-16.png"/>
-        <bt:Image id="Icon.32x32" DefaultValue="https://d1ky8bh11jlyuq.cloudfront.net/logo-32.png"/>
-        <bt:Image id="Icon.80x80" DefaultValue="https://d1ky8bh11jlyuq.cloudfront.net/logo-80.png"/>
+        <bt:Image id="Icon.16x16" DefaultValue="http://localhost:3000/logo-16.png"/>
+        <bt:Image id="Icon.32x32" DefaultValue="http://localhost:3000/logo-32.png"/>
+        <bt:Image id="Icon.80x80" DefaultValue="http://localhost:3000/logo-80.png"/>
       </bt:Images>
       <bt:Urls>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://go.microsoft.com/fwlink/?LinkId=276812"/>
-        <bt:Url id="Taskpane.Url" DefaultValue="https://d1ky8bh11jlyuq.cloudfront.net/#/tde"/>
+        <bt:Url id="Taskpane.Url" DefaultValue="http://localhost:3000/#/tde"/>
       </bt:Urls>
       <bt:ShortStrings>
         <bt:String id="GetStarted.Title" DefaultValue="Get started with your sample add-in!"/>

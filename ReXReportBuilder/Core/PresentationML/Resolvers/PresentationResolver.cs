@@ -77,7 +77,12 @@ public class PresentationResolver : IMsObjectResolver<PresentationDocument>
         var paragraphs = textBody.Elements<Paragraph>().ToArray();
         foreach (var paragraph in paragraphs)
         {
-            if (paragraph.ParagraphProperties?.GetFirstChild<BulletFont>() != null)
+            if (paragraph.ParagraphProperties != null &&
+    (paragraph.ParagraphProperties.GetFirstChild<BulletFont>() != null ||
+     paragraph.ParagraphProperties.GetFirstChild<CharacterBullet>() != null ||
+     paragraph.ParagraphProperties.GetFirstChild<BulletColor>() != null ||
+     paragraph.ParagraphProperties.GetFirstChild<BulletSizePercentage>() != null ||
+     paragraph.ParagraphProperties.GetFirstChild<BulletSizePoints>() != null))
             {
                 RexParagraph.GetRexParaGraph(paragraph, externalDataContext, processingContext, false)
                     .ForEach(par => textBody.InsertBefore(par, paragraph));

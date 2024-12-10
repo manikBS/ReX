@@ -21,7 +21,8 @@ builder.Services.AddScoped<RexReportTemplateRepository>();
 builder.Services.AddScoped<RexExecutionMetricRepository>();
 
 IdentityModelEventSource.ShowPII = true;
-
+builder.Services.AddAuthentication();
+/*
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
     .AddJwtBearer(options => {
         options.Authority = "https://sweeping-boa-3.clerk.accounts.dev";
