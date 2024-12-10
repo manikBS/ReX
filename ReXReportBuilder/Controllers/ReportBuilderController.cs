@@ -8,7 +8,7 @@ using ReXReportBuilder.Core;
 using ReXReportBuilder.Model;
 using ReXReportBuilder.Repository;
 
-//[Authorize]
+[Authorize]
 [ApiController]
 [Route("api/[controller]")]
 public class ReportBuilderController : ControllerBase
@@ -66,14 +66,14 @@ public class ReportBuilderController : ControllerBase
     {
         _logger.LogInformation("Generating Report...");
 
-        var userName = "sss";//AuthUtility.GetUserIdFromIdentity(User);
+        var userName = AuthUtility.GetUserIdFromIdentity(User);
 
         if (userName == null)
         {
             return Unauthorized("User not authenticated.");
         }
 
-        /*var executionMetric = new RexTemplateExecutionMetric
+        var executionMetric = new RexTemplateExecutionMetric
         {
             Id = Guid.NewGuid(),
             ReportTemplateId = Guid.Empty,
@@ -82,7 +82,7 @@ public class ReportBuilderController : ControllerBase
             Status = "In Progress",
         };
         _repository.CreateExecutionMetric(executionMetric);
-*/
+
         try
         {
             using var officeDataStream = new MemoryStream();
@@ -118,9 +118,9 @@ public class ReportBuilderController : ControllerBase
                 contentType = Constants.PdfContentType;
             }
 
-            /*executionMetric.Status = "Completed";
+            executionMetric.Status = "Completed";
             executionMetric.GeneratedReport = resultStream.ToArray();
-            _repository.UpdateExecutionMetric(executionMetric);*/
+            _repository.UpdateExecutionMetric(executionMetric);
 
             return new FileStreamResult(resultStream ?? throw new InvalidOperationException(), contentType)
             {
@@ -132,10 +132,10 @@ public class ReportBuilderController : ControllerBase
         {
             _logger.LogError(ex, "Error generating report");
 
-            /*executionMetric.ExecutionEndTime = DateTime.UtcNow;
+            executionMetric.ExecutionEndTime = DateTime.UtcNow;
             executionMetric.Status = "Failed";
             executionMetric.Logs = Encoding.UTF8.GetBytes(ex.ToString());
-            _repository.UpdateExecutionMetric(executionMetric); */
+            _repository.UpdateExecutionMetric(executionMetric); 
 
             return StatusCode(500, "An error occurred while generating the report." + ex.Message);
         }
