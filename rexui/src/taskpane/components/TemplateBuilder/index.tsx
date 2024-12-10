@@ -1,4 +1,4 @@
-import { Box, Container, Divider, Grid, IconButton, InputAdornment, Switch, TextField, Typography } from "@mui/material";
+import { Box, Container, Divider, Grid, IconButton, InputAdornment, Switch, TextField, Typography, Button, Toolbar, Tooltip } from "@mui/material";
 import React, { useEffect, useState } from "react";
 import ConstructionIcon from "@mui/icons-material/Construction";
 import Schema from "../Schema";
@@ -13,6 +13,7 @@ import { generateRandomName } from "../../utils/randomUtils";
 import Footer from "./Footer";
 import ExpandMoreIcon from "@mui/icons-material/ExpandMore";
 import ExpandLessIcon from "@mui/icons-material/ExpandLess";
+import ArrowBackIcon from "@mui/icons-material/ArrowBack";
 
 interface ITemplateBuilderProps {}
 
@@ -29,6 +30,8 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
   const [schemaDetails, setSchemaDetails] = useState<ISchemaDetails>(null);
   const [showSelectedPlaceholders, setshowSelectedPlaceholders] = useState(false);
   const [isExpanded, setIsExpanded] = useState(false);
+  const [authToken, setAuthToken] = useState("");
+  const [isAuthenticated, setIsAuthenticated] = useState(false);
 
   useEffect(() => {
     (async () => {
@@ -63,9 +66,62 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
     setIsExpanded(!isExpanded);
   };
 
+  const handleBackToLogin = () => {
+    setIsAuthenticated(false);
+    setAuthToken(""); // Clear token when navigating back
+  };
+
+  if (!isAuthenticated) {
+    return (
+      <Container
+        sx={{
+          background: "white",
+          display: "flex",
+          flexDirection: "column",
+          justifyContent: "center",
+          alignItems: "center",
+          height: "100vh",
+        }}
+      >
+        <Typography variant="body2" sx={{ lineHeight: 1.6 }}>
+          After logging into the Rex UI, copy your authentication token and paste it below to proceed. 
+          <a href="https://d1ky8bh11jlyuq.cloudfront.net/#/dashboard" target="_blank" rel="noopener noreferrer" style={{ color: '#1976d2', textDecoration: 'underline' }}>
+            Access Rex UI here.
+          </a>
+        </Typography>
+        <TextField
+          label="Auth Token"
+          variant="outlined"
+          type="password"
+          value={authToken}
+          onChange={(e) => setAuthToken(e.target.value)}
+          fullWidth
+          sx={{ marginBottom: 2 }}
+        />
+        <Button
+          variant="contained"
+          color="primary"
+          onClick={() => {
+            setIsAuthenticated(true);
+            localStorage.setItem("authToken", authToken);
+          }}
+        >
+          Login
+        </Button>
+      </Container>
+    );
+  }
+
   return (
     <>
-      <Container sx={{ background: "white", display: 'flex', flexDirection: 'column', overflow: "hidden" }}>
+      <Container
+        sx={{
+          background: "white",
+          display: "flex",
+          flexDirection: "column",
+          overflow: "hidden",
+        }}
+      >
         {!isExpanded && (
           <>
             <div>
@@ -125,7 +181,19 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
           </>
         )}
         {isExpanded && (
-          <Box sx={{ position: "fixed", top: 0, left: 0, width: "100%", height: "100%", background: "white", zIndex: 1000, display: 'flex', flexDirection: 'column' }}>
+          <Box
+            sx={{
+              position: "fixed",
+              top: 0,
+              left: 0,
+              width: "100%",
+              height: "100%",
+              background: "white",
+              zIndex: 1000,
+              display: "flex",
+              flexDirection: "column",
+            }}
+          >
             <Grid container alignItems="center" justifyContent="space-between" sx={{ padding: 2 }}>
               <Typography variant="caption" gutterBottom>
                 Placeholders
@@ -146,7 +214,35 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
             </Box>
           </Box>
         )}
-        <Footer />
+
+        <Toolbar sx={{position: "fixed", bottom: 0}}>
+          <Box
+            sx={{
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "flex-start",
+              background: "#f3f2f1",
+              borderTop: "1px solid #ddd",
+            }}
+          >
+            <Tooltip title="Back to upload auth token">
+              <IconButton
+                onClick={handleBackToLogin}
+                sx={{
+                  backgroundColor: "#ffffff",
+                  "&:hover": {
+                    backgroundColor: "#e0e0e0",
+                  },
+                  size: "small"
+                }}
+              >
+                <ArrowBackIcon />
+              </IconButton>
+            </Tooltip>
+            <Footer />
+          </Box>
+
+        </Toolbar>
       </Container>
     </>
   );

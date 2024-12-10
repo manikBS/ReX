@@ -91,6 +91,21 @@ const Dashboard: React.FC = () => {
     fetchReportExecutions();
   }, [user]);
 
+  const copyAuthToClipboard = async () => {
+    try {
+      const token = await getToken({ template: 'default' });
+      if (token) {
+        navigator.clipboard.writeText(token);
+        alert("Auth token copied to clipboard!");
+      } else {
+        alert("Failed to retrieve auth token!");
+      }
+    } catch (error) {
+      console.error("Error copying token:", error);
+      alert("Error copying token. Check console for details.");
+    }
+  };
+
   const handleActionFeedback = (message: string, type: 'success' | 'error') => {
     setAlertMessage(message);
     setAlertType(type);
@@ -275,6 +290,23 @@ const Dashboard: React.FC = () => {
           </Alert>
       </Collapse>
       <Instructions />
+
+      <Box mb={6}
+          display="flex"
+          alignItems="center"
+          justifyContent="flex-end">
+        <Tooltip title="Copy Auth Tokens">
+          <Button
+            variant="contained"
+            color="primary"
+            startIcon={<ContentCopyIcon />}
+            onClick={copyAuthToClipboard}
+            size="small"
+          >
+            Copy Tokens
+          </Button>
+        </Tooltip>
+      </Box>
 
       <Box mb={6}>
         <Box

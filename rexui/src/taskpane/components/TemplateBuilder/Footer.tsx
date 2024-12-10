@@ -8,12 +8,8 @@ interface IFooterProps {}
 
 const Footer: React.FC<IFooterProps> = () => {
   const officeFileInputRef = useRef(null);
-  const dataFileInputRef = useRef(null);
   const [isRunDialogOpen, setIsRunDialogOpen] = useState(false);
   const [currentOfficeFile, setCurrentOfficeFile] = useState<File | null>(null);
-  const [currentDataFile, setCurrentDataFile] = useState<File | null>(null);
-  const [isPdfConversion, setIsPdfConversion] = useState(false);
-  const [outputFileName, setOutputFileName] = useState("");
 
   const handleTextFieldClick = (ref: React.RefObject<HTMLInputElement>) => {
     if (ref.current) {
@@ -27,58 +23,8 @@ const Footer: React.FC<IFooterProps> = () => {
     if (file) setCurrentOfficeFile(file);
   };
 
-  const handleDataFileChange: ChangeEventHandler<HTMLInputElement> = (event) => {
-    const file = event.target.files?.[0];
-    if (file) setCurrentDataFile(file);
-  };
-
-  const handleRunAction = async () => {
-    if (!currentOfficeFile || !currentDataFile) {
-      console.error('Office file or data file not selected.');
-      return;
-    }
-
-    const formData = new FormData();
-    formData.append('OfficeFile', currentOfficeFile);
-    formData.append('DataFile', currentDataFile);
-    formData.append('IsPdfConversion', isPdfConversion.toString());
-    formData.append('OutputFileName', outputFileName);
-    console.log(`Calling https://localhost:7069/ReportBuilder/generate?isPdfConversion=${isPdfConversion}&outputFileName=${outputFileName} ...`)
-    try {
-      const response = await fetch(`https://localhost:7069/ReportBuilder/generate?isPdfConversion=${isPdfConversion}&outputFileName=${outputFileName}`, {
-        method: 'POST',
-        body: formData,
-        headers: {
-          "access-control-allow-origin": "*",
-        }
-      });
-
-      if (!response.ok) {
-        throw new Error('Network response was not ok');
-      }
-
-      const filename = outputFileName || 'downloaded-file';
-      const blob = await response.blob();
-
-      const url = window.URL.createObjectURL(blob);
-      const a = document.createElement('a');
-      a.style.display = 'none';
-      a.href = url;
-      a.download = filename;
-
-      document.body.appendChild(a);
-      a.click();
-      window.URL.revokeObjectURL(url);
-    } catch (error) {
-      console.error('Error downloading file:', error);
-    }
-
-    setIsRunDialogOpen(false);
-  };
-
   return (
     <>
-        <Toolbar sx={{position: "fixed", bottom: 0}}>
           <input ref={officeFileInputRef} type="file" onChange={handleOfficeFileChange} style={{ display: "none" }} />
           <TextField
             hiddenLabel
@@ -105,7 +51,6 @@ const Footer: React.FC<IFooterProps> = () => {
               <PlayArrowTwoToneIcon />
             </IconButton>
           </Tooltip>
-        </Toolbar>
         <ReportRunModal
           open={isRunDialogOpen}
           onClose={() => setIsRunDialogOpen(false)}

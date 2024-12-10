@@ -31,6 +31,7 @@
   "dependencies": {
     "16": "^0.0.2",
     "@clerk/clerk-react": "^5.16.0",
+    "@clerk/clerk-sdk-node": "^5.0.77",
     "@emotion/react": "^11.11.1",
     "@emotion/styled": "^11.11.0",
     "@fluentui/react": "^8.110.11",
@@ -46,6 +47,7 @@
     "es6-promise": "^4.2.8",
     "fuse.js": "^7.0.0",
     "generate-schema": "^2.6.0",
+    "js-cookie": "^3.0.5",
     "react": "^18.3.1",
     "react-dom": "^18.3.1",
     "react-redux": "^8.1.2",
@@ -89,6 +91,6 @@
     "vite-plugin-static-copy": "^2.1.0"
   },
   "optionalDependencies": {
-    "@rollup/rollup-darwin-arm64": "4.28.1" 
+    "@rollup/rollup-darwin-arm64": "4.28.1"
   }
 }

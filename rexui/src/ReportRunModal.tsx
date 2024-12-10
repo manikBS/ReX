@@ -31,7 +31,7 @@ const RunReportModal: React.FC<RunReportModalProps> = ({ open, onClose, reportTe
   const [isExecuting, setIsExecuting] = useState(false);
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
   const dataFileInputRef = useRef<HTMLInputElement | null>(null);
-  const { getToken } = useAuth();
+  const { getToken, isSignedIn } = useAuth();
 
   const handleDataFileChange = (e: ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files ? e.target.files[0] : null;
@@ -65,7 +65,7 @@ const RunReportModal: React.FC<RunReportModalProps> = ({ open, onClose, reportTe
         body: formData,
         headers: {
           "access-control-allow-origin": "*",
-          'Authorization': `Bearer ${await getToken({template: "default"})}` 
+          'Authorization': `Bearer ${isSignedIn ? await getToken({template: "default"}) : localStorage.getItem('authToken')}` 
         }
       });
 

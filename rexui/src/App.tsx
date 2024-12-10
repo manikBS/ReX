@@ -1,6 +1,6 @@
 import React, { useState, useEffect } from "react";
 import { ThemeProvider, createTheme } from "@mui/material";
-import { BrowserRouter, HashRouter, Navigate, Route, Routes } from 'react-router-dom';
+import { HashRouter, Navigate, Route, Routes } from 'react-router-dom';
 import { rexThemeSpec } from "./rexTheme.js";
 import Progress from "./taskpane/components/Progress.js";
 import TemplateBuilder from "./taskpane/components/TemplateBuilder/index.js";
@@ -53,14 +53,7 @@ const App: React.FC = () => {
             <Route
               path="/tde"
               element={
-                <>
-                  <SignedIn>
                     <TemplateBuilder />
-                  </SignedIn>
-                  <SignedOut>
-                    <RedirectToSignIn />
-                  </SignedOut>
-                </>
               }
             />
             <Route path="/" element={<Navigate to="/home" replace />} />
