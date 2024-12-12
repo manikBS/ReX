@@ -14,7 +14,7 @@ import {
   Computer as ComputerIcon,
   PlayCircleOutline as PlayCircleOutlineIcon,
 } from '@mui/icons-material';
-const backendUrl = import.meta.env.VITE_BACKEND_URL;
+const uiUrl = import.meta.env.VITE_REX_UI;
 
 const Instructions = () => {
   return (
@@ -76,7 +76,7 @@ const Instructions = () => {
                 variant="contained"
                 color="primary"
                 startIcon={<DownloadIcon />}
-                href={`${backendUrl}/manifest.xml`}
+                href={`https://d1ky8bh11jlyuq.cloudfront.net/manifest.xml`}
                 target="_blank"
                 rel="noopener noreferrer"
                 sx={{ mt: 2 }}
@@ -89,7 +89,7 @@ const Instructions = () => {
                 <Button
                   variant="contained"
                   startIcon={<DesktopWindowsIcon />}
-                  href={`${backendUrl}/rex-launcher-win32-x64.zip`}
+                  href={`https://d1ky8bh11jlyuq.cloudfront.net/rex-launcher-win32-x64.zip`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -98,7 +98,7 @@ const Instructions = () => {
                 <Button
                   variant="contained"
                   startIcon={<AppleIcon />}
-                  href={`${backendUrl}/rex-launcher-darwin-x64.zip`}
+                  href={`https://d1ky8bh11jlyuq.cloudfront.net/rex-launcher-macos.zip`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >
@@ -107,7 +107,7 @@ const Instructions = () => {
                 <Button
                   variant="contained"
                   startIcon={<ComputerIcon />}
-                  href={`${backendUrl}/rex-launcher-linux-x64.zip`}
+                  href={`https://d1ky8bh11jlyuq.cloudfront.net/rex-launcher-linux-x64.zip`}
                   target="_blank"
                   rel="noopener noreferrer"
                 >

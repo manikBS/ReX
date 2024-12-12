@@ -62,13 +62,9 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
     setshowSelectedPlaceholders(event.target.checked);
   };
 
-  const handleExpandClick = () => {
-    setIsExpanded(!isExpanded);
-  };
-
   const handleBackToLogin = () => {
     setIsAuthenticated(false);
-    setAuthToken(""); // Clear token when navigating back
+    setAuthToken("");
   };
 
   if (!isAuthenticated) {
@@ -120,6 +116,7 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
           display: "flex",
           flexDirection: "column",
           overflow: "hidden",
+          bgcolor: 'white'
         }}
       >
         {!isExpanded && (
@@ -187,9 +184,9 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
               top: 0,
               left: 0,
               width: "100%",
-              height: "100%",
+              height: "95%",
               background: "white",
-              zIndex: 1000,
+              zIndex: 100,
               display: "flex",
               flexDirection: "column",
             }}
@@ -215,14 +212,12 @@ const TemplateBuilder: React.FC<ITemplateBuilderProps> = () => {
           </Box>
         )}
 
-        <Toolbar sx={{position: "fixed", bottom: 0}}>
+        <Toolbar sx={{position: "fixed", bottom: 0, zIndex: 1000, bgcolor: 'white'}}>
           <Box
             sx={{
               display: "flex",
               alignItems: "center",
               justifyContent: "flex-start",
-              background: "#f3f2f1",
-              borderTop: "1px solid #ddd",
             }}
           >
             <Tooltip title="Back to upload auth token">

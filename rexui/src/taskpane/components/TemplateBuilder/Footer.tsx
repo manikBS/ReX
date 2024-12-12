@@ -1,4 +1,4 @@
-import { IconButton, TextField, InputAdornment, Toolbar, Tooltip } from "@mui/material";
+import { IconButton, TextField, InputAdornment, Toolbar, Tooltip, Box } from "@mui/material";
 import React, { ChangeEventHandler, useRef, useState } from "react";
 import FileUploadIcon from "@mui/icons-material/FileUpload";
 import PlayArrowTwoToneIcon from "@mui/icons-material/PlayArrowTwoTone";
@@ -13,8 +13,8 @@ const Footer: React.FC<IFooterProps> = () => {
 
   const handleTextFieldClick = (ref: React.RefObject<HTMLInputElement>) => {
     if (ref.current) {
-      ref.current.click(); // Manually trigger the file selection dialog
-      ref.current.value = ""; // Reset input value
+      ref.current.click();
+      ref.current.value = ""; 
     }
   };
 
