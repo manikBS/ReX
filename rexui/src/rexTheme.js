@@ -101,6 +101,7 @@ export const rexThemeSpec = (host) => {
         },
         styleOverrides: {
           root: {
+            width: "100%",
             display: "flex",
             marginTop: "2px",
           },

@@ -174,35 +174,34 @@ const SchemaTree: React.FC<ISchemaTreeProps> = ({ schemaDetails }) => {
     });
   }
 
-  return schemaDetails == null ? (
+  return (
     <>
-      <Typography variant="h6" sx={{ opacity: 0.5, position: "relative", top: "35%" }}>
-        Looks like there is no schema binding.
-        <br />
-        Please add schema binding!!
-      </Typography>
-    </>
-  ) : (
-    <>
-      <Box sx={{ display: "flex", flexDirection: "column", height: "100%" }}>
-        <TreeView
-          aria-label="customized"
-          defaultExpanded={["2"]}
-          defaultCollapseIcon={<MinusSquare />}
-          defaultExpandIcon={<PlusSquare />}
-          defaultEndIcon={<CloseSquare />}
-          sx={{ height: "100%", flexGrow: 1, overflowY: "auto", overflowX: 'hidden' }}
-        >
-          {false && <StyledTreeItem nodeId="formulas" labelText="Formulas" withAdd handleAdd={()=>handleAddFormula()}>
-            {Object.entries(formulas).map(([key, value]) => (
-              <StyledTreeItem key={key} nodeId={key} labelText={value.placeholderName} onClick={() => {
-                handleClick("", "Formula", "Column");
-                setSelectedNode("");
-              }}/>
-            ))}
-          </StyledTreeItem>}
-          {renderTree(schemaDetails.schemaTree, true, "")}
-        </TreeView>
+      <Box sx={{ display: "flex", flexDirection: "column", height: "100%", background: "#f3f2f1" }}>
+        {schemaDetails == null ? 
+          <Typography variant="h6" sx={{ opacity: 0.5, position: "relative", top: "35%", background: "#f3f2f1" }}>
+            Looks like there is no schema binding.
+            <br />
+            Please add schema binding!!
+          </Typography> :
+          <TreeView
+            aria-label="customized"
+            defaultExpanded={["2"]}
+            defaultCollapseIcon={<MinusSquare />}
+            defaultExpandIcon={<PlusSquare />}
+            defaultEndIcon={<CloseSquare />}
+            sx={{ height: "100%", flexGrow: 1, overflowY: "auto", overflowX: 'hidden' }}
+          >
+            {false && <StyledTreeItem nodeId="formulas" labelText="Formulas" withAdd handleAdd={()=>handleAddFormula()}>
+              {Object.entries(formulas).map(([key, value]) => (
+                <StyledTreeItem key={key} nodeId={key} labelText={value.placeholderName} onClick={() => {
+                  handleClick("", "Formula", "Column");
+                  setSelectedNode("");
+                }}/>
+              ))}
+            </StyledTreeItem>}
+            {renderTree(schemaDetails.schemaTree, true, "")}
+          </TreeView>
+        }
       </Box>
     </>
   );

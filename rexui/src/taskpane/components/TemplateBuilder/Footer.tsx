@@ -45,7 +45,7 @@ const Footer: React.FC<IFooterProps> = () => {
           <Tooltip title="Click to Run Report">
             <IconButton 
               onClick={()=>{setIsRunDialogOpen(true)}} 
-              sx={{ verticalAlign: "bottom", padding: 0 }} 
+              sx={{ verticalAlign: "bottom", padding: '5px', marginRight: '10px' }} 
               disabled={null===currentOfficeFile}
             >
               <PlayArrowTwoToneIcon />
